@@ -1,13 +1,18 @@
 // Escalação (jogo 1) e Caminho da Taça (jogo 4) na regra antiga; a nova está no zz_claude_taca.js. Dados em jogos-dados.js; nomes para a busca em nomes.js.
 const COPAS={cdb:'Copa do Brasil',lib:'Libertadores',sul:'Copa Sul-Americana',bra:'Brasileirão'};
+Object.assign(COPAS,{pau:'Campeonato Paulista',car:'Campeonato Carioca',rsp:'Torneio Rio-São Paulo',mun:'Mundial de Clubes'});   // só na Escalação, sem emblema: aparece o nome
 const CHANCES=6,JOGOS_ESC=ESCALACOES.filter(e=>!e.r);
 const VAGAS={GOL:['Goleiro','GOL','gol'],LD:['Lateral-direito','LD','ld'],ZAG:['Zagueiro','ZAG','def'],LAT:['Lateral','LAT','def'],DEF:['Defensor','DEF','def'],LE:['Lateral-esquerdo','LE','le'],VOL:['Volante','VOL','meio'],MC:['Meio-campo','MEIO','meio'],MEI:['Meia','MEIA','meio'],ATA:['Atacante','ATA','ata'],TEC:['Técnico','TEC','tec']};
 // Técnico (pedido do Marcos, 26/12/2026): a 12ª vaga da Escalação, com o nome e a fonte de cada um no zz_claude_tecnicos.js. Vale no treino, no dia e no duelo de 27/12/2026 em diante; o que já foi publicado continua com 11.
 const TEC_DESDE='2026-12-27',TEM_TEC=typeof TECNICOS!=='undefined';
 function comTecnico(e){
+ if(e.tc)return {...e,x:[...e.x,['TEC',e.tc[0],idTecnico(e.tc[0])]],ft:e.tc[1]};   // partida do zz_claude_escalacoes_extra.js: o técnico vem com ela
  const t=TEM_TEC&&TECNICOS.de[[e.c,e.d,e.f,e.t].join('|')];if(!t)return e;
  const n=TECNICOS.nomes[t[0]];return {...e,x:[...e.x,['TEC',n[0],n[3]||-9001-t[0]]],ft:TECNICOS.fontes[t[1]]}
 }
+// Técnicos das duas listas, sem repetir nome. O número de quem não foi jogador é negativo e só serve para a busca.
+const listaTecnicos=()=>[...TECNICOS.nomes.map((n,i)=>[n,n[3]||-9001-i]),...(typeof TECNICOS_EXTRA==='undefined'?[]:TECNICOS_EXTRA.map((n,i)=>[n,n[3]||-9501-i]).filter(([n])=>!TECNICOS.nomes.some(m=>m[0]===n[0])))];
+const idTecnico=nome=>listaTecnicos().find(([n])=>n[0]===nome)[1];
 // Cada volta passa por todos os desafios, em ordem embaralhada e igual para todo mundo. As duas metades são fixas e só a ordem dentro
 // delas muda: assim um desafio só volta depois de pelo menos meia volta.
 function daVez(total,seed,sal){
@@ -15,6 +20,13 @@ function daVez(total,seed,sal){
  return [todos.slice(0,meio),todos.slice(meio)].flatMap((b,i)=>mix(b,random((volta*7907+i*3571+sal)%2147483646)))[seed%total]
 }
 function sorteioClassico(k,seed){return k===1?JOGOS_ESC[daVez(JOGOS_ESC.length,seed,4111)]:CAMPANHAS[daVez(CAMPANHAS.length,seed,7253)]}
+// Desafio do dia: as partidas novas entram no sorteio de 25/04/2027 em diante (número de dias desde 1970). Fica de fora o que saiu nos dias fixados antes disso.
+const NOVOS_DESDE=Date.parse('2027-04-25')/864e5;
+function escalacaoDoDia(t){
+ if(t<NOVOS_DESDE||typeof ESCALACOES_EXTRA==='undefined')return sorteioClassico(1,t);
+ const saiu=new Set(typeof DIAS_FIXOS==='undefined'?[]:Object.entries(DIAS_FIXOS.dias).filter(([d])=>Date.parse(d)/864e5<NOVOS_DESDE).map(([,v])=>v[1])),l=[...JOGOS_ESC,...ESCALACOES_EXTRA].filter(e=>!saiu.has(chaveJogo(e)));
+ return l[daVez(l.length,t,4111)]
+}
 const periodo=c=>{const y=CAMPANHAS.filter(t=>t.c===c).map(t=>t.year);return Math.min(...y)+' a '+Math.max(...y)};
 const comPais=(n,p)=>{const homonimo=p&&ESCUDOS_SUL[n]&&ESCUDOS_SUL[n][4]!==p,f=homonimo&&foraDoLugar(n,p);return (homonimo?'<span class="club-badge">'+(f?imagemEmblema(f,baseClube(f)):'')+'<span>'+esc(n)+'</span></span>':clubeComEscudo(n,undefined,'',p))+(p?' <small class="pais">'+comEmblema('pais',p,p)+'</small>':'')};
 // Campeão na lista de palpites: o país decide o escudo, mas não aparece.
@@ -23,6 +35,7 @@ const paisCampeao=n=>CAMPANHAS.find(x=>x.winner===n)?.pais,campeaoComEscudo=n=>c
 // ---------- busca: uma linha por jogador, com nome completo e ano. Só ficam juntos os homônimos que a base não sabe separar.
 // Na Escalação vale o nome, como sempre valeu: escolher um homônimo do titular também acerta.
 let listaNomes=null,pedidoNomes=null;
+const esquecerNomes=()=>{listaNomes=pedidoNomes=null};   // chegaram técnicos novos: a lista é refeita na próxima busca
 function carregarNomes(){
  if(listaNomes)return Promise.resolve();
  return pedidoNomes??=new Promise((ok,erro)=>{
@@ -35,8 +48,8 @@ function carregarNomes(){
     r.ids.push(id);for(const x of [completo,...outros])if(x&&!r.chaves.has(norm(x)))r.chaves.set(norm(x),x===completo?0:x);
    }
    // Técnicos: quem também foi jogador fica na linha que já é dele, pelo número na base; os outros ganham uma linha, que só aparece quando a partida pede o técnico.
-   if(TEM_TEC)TECNICOS.nomes.forEach(([nome,completo,outros,id],i)=>{
-    const c=norm(nome),r=id&&[...m.values()].find(r=>r.ids.includes(id))||{nome,c,ids:[-9001-i],chaves:new Map([[c,0]]),completo:completo||'',ano:0,fama:1e4,soTec:true};
+   if(TEM_TEC)listaTecnicos().forEach(([[nome,completo,outros,id],num],i)=>{
+    const c=norm(nome),r=id&&[...m.values()].find(r=>r.ids.includes(id))||{nome,c,ids:[num],chaves:new Map([[c,0]]),completo:completo||'',ano:0,fama:1e4,soTec:true};
     r.tec=true;for(const x of [completo,...outros])if(x&&!r.chaves.has(norm(x)))r.chaves.set(norm(x),x===completo?0:x);if(r.soTec)m.set('tec|'+i,r)
    });
    listaNomes=[...m.values()].map(r=>({...r,outros:r.chaves,chaves:[...r.chaves.keys()]}));ok()
@@ -72,7 +85,8 @@ function verDois(){
 }
 function pecaPlacar(){
  const [a,b]=g.p,p=g.pen;
- return '<div class="placar-do-jogo"><div class="confronto" role="img" aria-label="'+esc(g.m+' '+a+' a '+b+' '+g.v)+'">'+clubeComEscudo(g.m)+placa(a)+'<i>x</i>'+placa(b)+clubeComEscudo(g.v)+'</div><p class="ficha-do-jogo">'+comEmblema('liga',g.c,COPAS[g.c])+' '+g.y+', '+esc(g.f)+(p?'. Nos pênaltis, '+p[0]+' a '+p[1]:'')+'</p>'+(s.done?'<p class="fonte">'+link(g.s[1],'Conferir a escalação')+', '+esc(g.s[0])+(g.ft?'. '+link(g.ft[1],'Técnico')+', '+esc(g.ft[0]):'')+'</p>':'')+'</div>'
+ // No meio, maior, o escudo do time que é para escalar (pedido do Marcos, 26/12/2026). Mandante à esquerda e visitante à direita, sempre.
+ return '<div class="placar-do-jogo"><div class="confronto com-alvo" role="img" aria-label="'+esc(g.m+' '+a+' a '+b+' '+g.v+'. Escale '+artigo(g.t)+' '+g.t)+'">'+clubeComEscudo(g.m)+'<div class="alvo-da-vez">'+clubeComEscudo(g.t,'')+'<b>Escale '+artigo(g.t)+' <span>'+esc(g.t)+'</span></b><span class="gols">'+placa(a)+'<i>x</i>'+placa(b)+'</span></div>'+clubeComEscudo(g.v)+'</div><p class="ficha-do-jogo">'+comEmblema('liga',g.c,COPAS[g.c])+' '+g.y+', '+esc(g.f)+(p?'. Nos pênaltis, '+p[0]+' a '+p[1]:'')+'</p>'+(s.done?'<p class="fonte">'+link(g.s[1],'Conferir a escalação')+', '+esc(g.s[0])+(g.ft?'. '+link(g.ft[1],'Técnico')+', '+esc(g.ft[0]):'')+'</p>':'')+'</div>'
 }
 const artigo=n=>['Ponte Preta','Portuguesa','Chapecoense','Ferroviária','Inter de Limeira'].includes(n)?'a':'o';
 const dataBr=d=>new Intl.DateTimeFormat('pt-BR',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'}).format(new Date(d+'T12:00:00Z'));
@@ -150,5 +164,5 @@ function clubesNaTela(q){
 }
 function fontesClassicos(){
  const f=c=>'<details><summary>'+comEmblema('liga',c,COPAS[c])+' · '+periodo(c)+'</summary><div class="years">'+CAMPANHAS.filter(t=>t.c===c).map(t=>link(t.source,t.year)).join(' ')+'</div></details>';
- return '<h3>Escalação</h3><p>'+JOGOS_ESC.length+' escalações de '+new Set(JOGOS_ESC.map(e=>e.d+e.m)).size+' jogos de Brasileirão, Copa do Brasil, Libertadores e Copa Sul-Americana, de 1990 a 2026. Cada resultado leva à página de onde saíram os 11 titulares. Fontes: Wikipédia, RSSSF Brasil, súmulas da CBF reunidas pelo Scrapper-br, ScoutBoard, Palmeiras e Tribuna do Paraná. Quando a fonte só separa os setores, a vaga aparece como meio-campo.'+(TEM_TEC?' O técnico de cada time vem da mesma ficha ou, em '+Object.values(TECNICOS.de).filter(t=>t.length>1).length+' delas, de outra, citada no resultado.':'')+'</p><h3>Caminho da Taça</h3><p>O caminho do campeão nas quatro últimas fases, em '+CAMPANHAS.length+' edições. Os placares vieram da Wikipédia, do RSSSF e do RSSSF Brasil.</p><p>O jogo sorteia '+MotorTaca.PC.length+' delas. Ficam de fora a Libertadores de 1990, em que o campeão entrou direto nas quartas, e a Sul-Americana de 2016, sem final. Os quatro intrusos são adversários de outros campeões da mesma copa, em anos próximos. O campeão não passou por eles nessas quatro fases.</p>'+['cdb','lib','sul'].map(f).join('')
+ return '<h3>Escalação</h3><p>'+JOGOS_ESC.length+' escalações de '+new Set(JOGOS_ESC.map(e=>e.d+e.m)).size+' jogos de Brasileirão, Copa do Brasil, Libertadores e Copa Sul-Americana, de 1990 a 2026, formam o desafio do dia.'+(NOVAS.n?' O treino soma mais '+fmt(NOVAS.n)+', de '+fmt(NOVAS.jogos)+' jogos, também de 1990 a 2026: '+new Intl.ListFormat('pt-BR').format(NOVAS.copas.map(c=>COPAS[c]))+'. Elas entram no desafio do dia em 25 de abril de 2027.':'')+' Cada resultado leva à página de onde saíram os 11 titulares. Fontes: Wikipédia, RSSSF Brasil, súmulas da CBF reunidas pelo Scrapper-br, ScoutBoard, Palmeiras e Tribuna do Paraná.'+(NOVAS.n?' Nas partidas novas: '+new Intl.ListFormat('pt-BR').format(NOVAS.fontes)+'. As súmulas da CBF foram reunidas pelo projeto BrazilianFootball, sob licença CC BY 4.0, e o API-Football vem do soccer-dataset, também CC BY 4.0. Sem técnico confirmado, a partida tem 11 nomes.':'')+' Quando a fonte só separa os setores, a vaga aparece como meio-campo.'+(TEM_TEC?' O técnico de cada time vem da mesma ficha ou, em '+Object.values(TECNICOS.de).filter(t=>t.length>1).length+' delas, de outra, citada no resultado.':'')+'</p><h3>Caminho da Taça</h3><p>O caminho do campeão nas quatro últimas fases, em '+CAMPANHAS.length+' edições. Os placares vieram da Wikipédia, do RSSSF e do RSSSF Brasil.</p><p>O jogo sorteia '+MotorTaca.PC.length+' delas. Ficam de fora a Libertadores de 1990, em que o campeão entrou direto nas quartas, e a Sul-Americana de 2016, sem final. Os quatro intrusos são adversários de outros campeões da mesma copa, em anos próximos. O campeão não passou por eles nessas quatro fases.</p>'+['cdb','lib','sul'].map(f).join('')
 }

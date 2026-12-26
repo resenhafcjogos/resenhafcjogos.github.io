@@ -1,0 +1,33 @@
+/* Escalação: o escudo do time a escalar no meio do confronto e a linha do período no treino (26/12/2026). Vem depois do zz_claude_janela.css. */
+.confronto.com-alvo{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:4px 8px;align-items:center;font-size:18px}
+.com-alvo>.club-badge{min-width:0;justify-content:center}.com-alvo>.club-badge>span{min-width:0;max-width:100%;overflow-wrap:anywhere;hyphens:manual}
+.alvo-da-vez{min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px}.alvo-da-vez .club-badge{--crest:58px;gap:0}.alvo-da-vez .club-badge>span{display:none}
+.alvo-da-vez b{max-width:130px;font:400 17px/1 var(--pintada);color:var(--gema);text-align:center;text-wrap:balance}.alvo-da-vez b span{white-space:nowrap}
+.alvo-da-vez .gols{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:2px}
+.alvo-da-vez .gols .placa{height:40px;min-width:32px;font-size:28px}
+.jogo1 .placar-do-jogo{width:330px}
+
+.esc-periodo{flex:1;min-width:0;display:flex;align-items:center;gap:4px 12px;margin-left:8px;color:#fff;font-size:var(--l1);line-height:1.2}
+.esc-periodo label{flex:none;display:inline-flex;align-items:center;gap:7px;font:400 21px/1 var(--pintada)}
+.esc-periodo select{min-height:44px;min-width:78px;padding:4px 24px 4px 9px;font:700 17px/1 var(--miuda);background-color:var(--cal);color:var(--preto)}
+#esc-conta{min-width:0;text-wrap:balance}#esc-conta b{font-weight:500}#esc-conta small{display:block;color:var(--rosado);font-size:14px}
+.match .tabua .esc-dia{flex:1;min-width:0;margin:0 0 0 6px;color:var(--rosado);font-size:var(--l1);line-height:1.2;text-wrap:pretty}
+.jogo1:not(.fim) .crumb:has(.esc-periodo) .rule{display:none}
+
+@media(min-width:761px) and (max-width:1180px){
+ .jogo1 .placar-do-jogo{width:270px}.confronto.com-alvo{font-size:16px;gap:4px 6px}.com-alvo>.club-badge{--crest:34px}.alvo-da-vez .club-badge{--crest:50px}.alvo-da-vez b{font-size:16px;max-width:112px}
+ .esc-periodo,.match .tabua .esc-dia{order:9;flex:1 1 100%;margin:-4px 0 8px}
+}
+@media(min-width:761px) and (max-height:600px){.confronto.com-alvo .club-badge{--crest:30px}.confronto.com-alvo .alvo-da-vez .club-badge{--crest:38px}.confronto.com-alvo .gols .placa{height:32px;min-width:27px;font-size:22px}}
+@media(max-width:760px){
+ .confronto.com-alvo{font-size:16px;gap:2px 8px}.com-alvo>.club-badge,.com-alvo>.club-badge:last-child{flex-direction:column;gap:3px;--crest:28px;justify-content:center}
+ .alvo-da-vez{gap:2px}.alvo-da-vez .club-badge{--crest:42px}.alvo-da-vez b{font-size:15px;max-width:none;white-space:nowrap}.alvo-da-vez .gols{margin:0}.alvo-da-vez .gols .placa{height:28px;min-width:24px;font-size:19px;padding:6px 5px 0}.alvo-da-vez .gols i{font-size:16px}
+ .jogo1 .placar-do-jogo{width:auto}
+ .esc-periodo,.match .tabua .esc-dia{order:9;flex:1 1 100%;margin:0 0 6px;font-size:13px}.esc-periodo{gap:0 9px;justify-content:center}.match .tabua .esc-dia{margin:-4px 0 5px;text-align:center}
+ .esc-periodo label{font-size:18px;gap:5px}.esc-periodo select{min-width:72px;padding:3px 22px 3px 7px;font-size:16px}#esc-conta small{font-size:12px}
+}
+
+@media(min-width:761px) and (max-height:600px){.alvo-da-vez{display:grid;grid-template-columns:auto auto;gap:2px 7px}.alvo-da-vez b{text-align:left;max-width:84px;font-size:15px}.alvo-da-vez .gols{grid-column:1/-1}}
+/* Janela baixa: no fim, o campo com a resposta fica com o espaço; o período volta na partida seguinte. */
+@media(max-height:640px){.jogo1.fim .esc-periodo{display:none}}
+@media(max-width:340px){.esc-periodo select{min-height:48px}.alvo-da-vez .club-badge{--crest:32px}.com-alvo>.club-badge{--crest:24px}}

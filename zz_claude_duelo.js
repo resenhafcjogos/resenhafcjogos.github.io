@@ -7,6 +7,10 @@ const {ler,gravar,largar}=Conta,caixa=()=>'duelos.'+(Conta.dono||'solto');
 // O que o banco disse por último, para abrir a partida sem esperar e para mostrar alguma coisa sem internet.
 let vistos=ler(caixa())||{},naTela='',erro='',escolha=[],ocupado=false,copiado='',juntos=false,limite=120;
 const lembrar=d=>{if(!d?.id)return d;vistos[d.id]={...vistos[d.id],...d};const l=Object.keys(vistos);if(l.length>40)delete vistos[l[0]];gravar(caixa(),vistos);return d};
+// Escalação no 1x1 (26/12/2026): o link leva a chave da partida, #duelo/número/chave, e é ela que vale nos dois lados. O período do treino não entra aqui. Link antigo, sem chave, segue pelo número do duelo.
+const chaves=ler('chaves-escalacao')||{};
+const guardarChave=(id,x)=>{if(chaves[id]||!/^[0-9a-z]{9}$/.test(x||''))return;chaves[id]=x;const l=Object.keys(chaves);if(l.length>60)delete chaves[l[0]];gravar('chaves-escalacao',chaves)};
+const chaveDoDuelo=id=>{const d=vistos[id];return chaves[id]||(d?.semente&&d.jogos?.includes(1)&&d.dia<NOVOS_DESDE?Escala.marca(Escala.doDuelo(d.semente,d.dia)):'')};
 const nomeDe=x=>esc(x?.nome||'Sem nome'),svg=(x,forma='inteiro')=>Boneco.svg(Boneco.limpo(x?.boneco),forma,Boneco.nivelDe(Number(x?.total)||0),x?.nome||'');
 const venceu=d=>Date.parse(d.prazo)<Date.now(),tempo=ms=>{const t=Math.round(ms/1000);return t<60?t+' s':Math.floor(t/60)+' min'+(t%60?' '+String(t%60).padStart(2,'0')+' s':'')};
 const falta=d=>{const h=(Date.parse(d.prazo)-Date.now())/36e5;return h>=48?Math.floor(h/24)+' dias':h>=1?Math.floor(h)+(Math.floor(h)===1?' hora':' horas'):Math.max(1,Math.floor(h*60))+' min'};
@@ -30,7 +34,7 @@ function partida(id,i){
  if(d.limite&&!guardada?.done&&(d.rodada!==n+1||!d.largada||agora(d)>=fimDaRodada(d)))return null;
  // Já jogada em outro aparelho, ou fora do prazo: só a página do duelo sabe contar.
  if((feito||d.fim||venceu(d))&&!guardada?.done)return null;
- return {id,ordem:n+1,semente:d.semente,dia:d.dia,vivo:!!d.limite}
+ return {id,ordem:n+1,semente:d.semente,dia:d.dia,vivo:!!d.limite,...(i===1&&chaves[id]?{esc:chaves[id]}:{})}
 }
 function abriu(){
  if(s.done)return;if(duelo.vivo){const d=vistos[duelo.id];s.t0=Date.parse(d.largada)-(d.desvio||0);acordada()}s.t0??=Date.now();s.digital??=digital(g).slice(0,40);
@@ -71,7 +75,8 @@ function botoesDoFim(){
 // ---------- telas
 const linha=t=>'<p class="erro-duelo" role="alert">'+esc(t)+'</p>',jogoCurto=i=>'<span class="jogo-curto">'+logo(i)+'<b>'+games[i][0]+'</b></span>';
 const PLACAR='Cada jogo vale um gol. Se só um acerta, o gol é dele. Se os dois acertam, é do mais rápido.',COMO='<ol class="como-duelo"><li>Escolha um ou mais jogos e mande o link.</li><li>Os dois recebem o mesmo desafio. Dá para jogar ao vivo, com relógio, ou cada um na sua hora, em até 24 horas depois do aceite.</li><li>'+PLACAR+'</li></ol>';
-function pagina(id){
+function pagina(id,chave){
+ if(/^[0-9a-f]{12}$/.test(id||''))guardarChave(id,chave);
  naTela=id||'';copiado='';erro='';document.title='1 contra 1 • Resenha FC';
  if(!isHB){app.innerHTML='<section class="panel"><h1>1 contra 1</h1><p>O 1x1 usa a base histórica.</p><p><a class="primary" href="?base=historica#duelo'+(id?'/'+encodeURIComponent(id):'')+'">Abrir com a base histórica</a></p></section>';return}
  if(id){if(!/^[0-9a-f]{12}$/.test(id))return naoAchei();vistos[id]?verDuelo(vistos[id]):carregando();return buscar()}
@@ -127,7 +132,7 @@ async function criar(jogos=escolha,t=juntos?limite:null){
  try{const id=await Conta.chamar('criar_duelo',t?{p_jogos:jogos,p_limite:t}:{p_jogos:jogos});lembrar(await Conta.chamar('ver_duelo',{p_id:id}));escolha=[];location.hash='duelo/'+id}
  catch(e){toast(frase(e),'erro')}finally{ocupado=false;if(location.hash==='#duelo')marcar()}
 }
-const endereco=id=>location.origin+location.pathname.replace(/index\.html$/,'')+'#duelo/'+id;
+const endereco=id=>location.origin+location.pathname.replace(/index\.html$/,'')+'#duelo/'+id+(chaveDoDuelo(id)?'/'+chaveDoDuelo(id):'');
 const convite=d=>{const n=d.jogos.map(i=>games[i][0]),t=n.length>3?n.length+' jogos':n.length>1?n.slice(0,-1).join(', ')+' e '+n.at(-1):n[0];return 'Te desafio no Resenha FC'+(d.limite?', ao vivo':'')+': '+t+'. '+(d.limite?'Bora agora?':'Aceita?')};
 async function mandarLink(id){
  const d=vistos[id],url=endereco(id);

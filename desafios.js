@@ -263,7 +263,7 @@ function hidratar(k,d){
  try{
   const id=x=>{const v=UNIDOS[x]||x;if(!byId[v]||RETIRADOS[v])throw 0;return v},cl=c=>{if(!clubs[c])throw 0;return c};
   if(k===0){const [rows,cols]=d.map(l=>l.map(cl)),lists=rows.flatMap(y=>cols.map(x=>cross(x,y)));return {rows,cols,lists}}
-  if(k===1)return ESCALACOES.find(e=>chaveJogo(e)===d)||null;
+  if(k===1)return ESCALACOES.find(e=>chaveJogo(e)===d)||typeof ESCALACOES_EXTRA!=='undefined'&&ESCALACOES_EXTRA.find(e=>chaveJogo(e)===d)||null;
   if(k===2){const player=byId[id(d[0])],teams=d[1].map(cl);return {player,teams,...(d[2]?{anos:d[2]}:{}),correct:[...new Set([player.id,...players.filter(p=>teams.every(t=>p.teams.includes(t))).map(p=>p.id)])]}}
   if(k===3)return {teams:d[0].map(cl),deck:d[1].map(x=>UNIDOS[x]||x).filter(x=>byId[x]&&!RETIRADOS[x])};
   if(k===4)return CAMPANHAS.find(x=>x.c+'|'+x.year===d)||null;

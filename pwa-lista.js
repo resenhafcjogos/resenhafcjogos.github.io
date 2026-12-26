@@ -1,5 +1,5 @@
 self.PACOTE={
- "versao": "38168ed6c77586fc76",
+ "versao": "20f0fc8873e419abd8",
  "arquivos": [
   "app-180.png",
   "app-192.png",

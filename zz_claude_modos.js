@@ -4,7 +4,7 @@
 (()=>{
 'use strict';
 const TIMES=[
- ['fluminense','Fluminense','2462.svg',1],['flamengo','Flamengo','614.png',0],['vasco','Vasco','978.svg',0],['botafogo','Botafogo','537.svg',0],
+ ['fluminense','Fluminense','2462.svg',1],['flamengo','Flamengo','614.png',1],['vasco','Vasco','978.svg',0],['botafogo','Botafogo','537.svg',0],
  ['corinthians','Corinthians','zz_claude_leve_199.png',0],['palmeiras','Palmeiras','1023.png',0],['sao-paulo','São Paulo','585.png',0],['santos','Santos','221.png',0],
  ['gremio','Grêmio','210.svg',0],['internacional','Internacional','6600.svg',0],['cruzeiro','Cruzeiro','609.svg',0],['atletico-mg','Atlético-MG','330.svg',0]
 ].map(([id,nome,escudo,pronto])=>({id,nome,escudo,pronto}));

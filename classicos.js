@@ -85,8 +85,9 @@ function verDois(){
 }
 function pecaPlacar(){
  const [a,b]=g.p,p=g.pen;
- // No meio, maior, o escudo do time que é para escalar (pedido do Marcos, 26/12/2026). Mandante à esquerda e visitante à direita, sempre.
- return '<div class="placar-do-jogo"><div class="confronto com-alvo" role="img" aria-label="'+esc(g.m+' '+a+' a '+b+' '+g.v+'. Escale '+artigo(g.t)+' '+g.t)+'">'+clubeComEscudo(g.m)+'<div class="alvo-da-vez">'+clubeComEscudo(g.t,'')+'<b>Escale '+artigo(g.t)+' <span>'+esc(g.t)+'</span></b><span class="gols">'+placa(a)+'<i>x</i>'+placa(b)+'</span></div>'+clubeComEscudo(g.v)+'</div><p class="ficha-do-jogo">'+comEmblema('liga',g.c,COPAS[g.c])+' '+g.y+', '+esc(g.f)+(p?'. Nos pênaltis, '+p[0]+' a '+p[1]:'')+'</p>'+(s.done?'<p class="fonte">'+link(g.s[1],'Conferir a escalação')+', '+esc(g.s[0])+(g.ft?'. '+link(g.ft[1],'Técnico')+', '+esc(g.ft[0]):'')+'</p>':'')+'</div>'
+ // Escudos colados no placar, mandante à esquerda e visitante à direita, sempre. O escudo do time a escalar vem na frente da pergunta (pedido do Marcos, 26/12/2026); aqui, o nome dele fica em amarelo, também no fim, quando a pergunta sai da tela.
+ const lado=c=>clubeComEscudo(c).replace('club-badge','club-badge'+(c===g.t?' alvo-da-vez':''));
+ return '<div class="placar-do-jogo"><div class="confronto com-alvo" role="img" aria-label="'+esc(g.m+' '+a+' a '+b+' '+g.v+'. Escale '+artigo(g.t)+' '+g.t)+'">'+lado(g.m)+'<span class="gols">'+placa(a)+'<i>x</i>'+placa(b)+'</span>'+lado(g.v)+'</div><p class="ficha-do-jogo">'+comEmblema('liga',g.c,COPAS[g.c])+' '+g.y+', '+esc(g.f)+(p?'. Nos pênaltis, '+p[0]+' a '+p[1]:'')+'</p>'+(s.done?'<p class="fonte">'+link(g.s[1],'Conferir a escalação')+', '+esc(g.s[0])+(g.ft?'. '+link(g.ft[1],'Técnico')+', '+esc(g.ft[0]):'')+'</p>':'')+'</div>'
 }
 const artigo=n=>['Ponte Preta','Portuguesa','Chapecoense','Ferroviária','Inter de Limeira'].includes(n)?'a':'o';
 const dataBr=d=>new Intl.DateTimeFormat('pt-BR',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'}).format(new Date(d+'T12:00:00Z'));
@@ -104,7 +105,7 @@ function escalacao(){
  carregarNomes().catch(()=>{});
  const usadas=s.gastas||0,errados=s.tries.map(esc);
  const lado='<div class="lado-do-jogo">'+pecaPlacar()+'<div class="conta-erros"><div class="erros">'+placa(usadas,'','gasto')+' de '+CHANCES+' erros</div>'+(errados.length?'<ul class="riscados">'+errados.map(n=>'<li>'+n+'</li>').join('')+'</ul>':'')+'</div></div>';
- return (s.done?'':campoPalpite('Quem começou n'+artigo(g.t)+' '+esc(g.t)+'?',vagaTec()>=0?'Jogador ou técnico':'Nome ou apelido',s.vistos||jogadoresAbertos().length<3?'':'<button class="light ver-dois" onclick="verDois()" aria-label="Ver dois jogadores que começaram jogando. Uma vez por partida">Ver <span>dois jogadores</span><span>2 nomes</span></button>').replace(/<\/div>$/,'<div class="dica-vaga">'+dicaVaga()+'</div></div>'))+lado+
+ return (s.done?'':campoPalpite(clubeComEscudo(g.t,'').replace('club-badge','club-badge escudo-da-pergunta')+'<span>Quem começou n'+artigo(g.t)+' '+esc(g.t)+'?</span>',vagaTec()>=0?'Jogador ou técnico':'Nome ou apelido',s.vistos||jogadoresAbertos().length<3?'':'<button class="light ver-dois" onclick="verDois()" aria-label="Ver dois jogadores que começaram jogando. Uma vez por partida">Ver <span>dois jogadores</span><span>2 nomes</span></button>').replace(/<\/div>$/,'<div class="dica-vaga">'+dicaVaga()+'</div></div>'))+lado+
  '<div class="pitch campo" style="--linhas:'+linhasCampo().length+'">'+linhasCampo().map(l=>'<div>'+l.map(vaga).join('')+'</div>').join('')+(vagaTec()>=0?'<aside class="area-tecnica">'+vaga(vagaTec())+'</aside>':'')+'</div>'
 }
 // Tocar numa vaga serve só para pedir a dica dela. O palpite é digitado no alto, em qualquer ordem.

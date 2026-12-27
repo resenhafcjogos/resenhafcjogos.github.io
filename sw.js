@@ -3,11 +3,14 @@ importScripts('./pwa-lista.js');
 const raiz = self.registration.scope;
 const prefixo = 'resenha-fc:' + new URL(raiz).pathname + ':';
 const principal = prefixo + 'app-' + self.PACOTE.versao;
-const imagens = prefixo + 'midia-' + self.PACOTE.versao;
+// As imagens passam de uma versão para a outra (27/12/2026). 'modo-' é o Europeu ou um time baixado inteiro; 'baixados' diz o que a pessoa mandou guardar. Quem baixa é o zz_claude_offline.js.
+const imagens = prefixo + 'imagens', baixados = prefixo + 'baixados', deModo = prefixo + 'modo-';
 const index = new URL('index.html',raiz).href;
 // O servidor redireciona index.html para a raiz. Uma resposta redirecionada
 // no cache não pode atender a uma navegação iniciada pelo ícone do app.
 const arquivos = new Set(self.PACOTE.arquivos.map(path => path==='index.html' ? raiz : new URL(path,raiz).href));
+
+const SEM_VARIAR={ignoreVary:true};
 
 // Não ativar uma versão incompleta. Completa, ela assume na hora (pedido do Marcos, 24/12/2026): quem está jogando continua na página aberta, e a próxima visita, o F5 ou o botão Atualizar já trazem a nova.
 self.addEventListener('install',event=>event.waitUntil((async()=>{
@@ -27,7 +30,12 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
 })()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
  const chaves = await caches.keys();
- await Promise.all(chaves.filter(key=>key.startsWith(prefixo)&&key!==principal&&key!==imagens).map(key=>caches.delete(key)));
+ // Até 27/12/2026 cada versão tinha a sua gaveta de imagens: o que havia nela vem para a de agora.
+ for(const velha of chaves.filter(key=>key.startsWith(prefixo+'midia-')))try{
+  const de=await caches.open(velha),para=await caches.open(imagens);
+  for(const req of await de.keys())if(!await para.match(req,SEM_VARIAR))await para.put(req,await de.match(req));
+ }catch{}
+ await Promise.all(chaves.filter(key=>key.startsWith(prefixo)&&key!==principal&&key!==imagens&&key!==baixados&&!key.startsWith(deModo)).map(key=>caches.delete(key)));
  await self.clients.claim();
 })()));
 
@@ -41,17 +49,30 @@ async function pacote(url) {
 }
 
 // Fotos, escudos e créditos são guardados à medida que aparecem. O limite só
-// vale para esta mídia. O histórico das partidas continua no armazenamento local.
+// vale para esta mídia, e só para quem não baixou um modo inteiro. O histórico das partidas continua no armazenamento local.
+const LIMITE=3000;
 let pendentes=0,limpeza=Promise.resolve();
 async function gravar(cache,req,r) {
  await cache.put(req,r);
  if(++pendentes<32)return;
  pendentes=0;
  limpeza=limpeza.catch(()=>{}).then(async()=>{
+  if(await caches.has(baixados)&&(await (await caches.open(baixados)).keys()).length)return;
   const keys=await cache.keys();
-  if(keys.length>480)await Promise.all(keys.slice(0,keys.length-448).map(k=>cache.delete(k)));
+  if(keys.length>LIMITE)await Promise.all(keys.slice(0,keys.length-LIMITE+200).map(k=>cache.delete(k)));
  });
  await limpeza;
+}
+// Uma foto pode mudar sem mudar de endereço. A que foi guardada antes da versão de agora aparece na hora e é conferida por trás, uma vez por versão.
+let desde;
+const quando=r=>Date.parse(r?.headers.get('date')||'')||0;
+async function envelheceu(r){desde??=quando(await (await caches.open(principal)).match(raiz));return quando(r)<desde}
+// O Europeu e os times: com internet, sempre o que está no ar; sem ela, o pacote que a pessoa baixou, inteiro e de uma versão só.
+async function doModo(req,url){
+ try{const r=await fetch(req);if(r.ok||r.status<500)return r;throw new Error(r.status)}catch(erro){
+  for(const nome of await caches.keys())if(nome.startsWith(deModo)){const r=await (await caches.open(nome)).match(url,SEM_VARIAR);if(r)return r}
+  throw erro
+ }
 }
 self.addEventListener('fetch', event=>{
  const req=event.request;
@@ -62,17 +83,22 @@ self.addEventListener('fetch', event=>{
   event.respondWith(pacote(raiz));
  }else if(arquivos.has(url.href)){
   event.respondWith(pacote(url.href));
- }else if(/^(escudos|fotos|zz_claude_rostos)\//.test(url.href.slice(raiz.length))&&(req.destination==='image'||req.destination==='script')){
+ }else if(/^(zz_claude_europa\/|zz_claude_times\/[a-z-]+\/)?(escudos|fotos|figuras|zz_claude_rostos)\//.test(url.href.slice(raiz.length))&&(req.destination==='image'||req.destination==='script')){
   const salvar=[];
   const resposta=(async()=>{
    const cache=await caches.open(imagens);
-   const anterior=await cache.match(req);
-   if(anterior)return anterior;
+   const anterior=await cache.match(req,SEM_VARIAR);
+   if(anterior){
+    if(navigator.onLine&&await envelheceu(anterior))salvar.push(fetch(req.url,{cache:'no-cache'}).then(r=>r.ok&&/^(image\/|(?:text|application)\/javascript)/i.test(r.headers.get('content-type')||'')?cache.put(req.url,r):0).catch(()=>{}));
+    return anterior
+   }
    const r=await fetch(req);
    if(r.ok && !r.redirected && /^(image\/|(?:text|application)\/javascript)/i.test(r.headers.get('content-type')||''))salvar.push(gravar(cache,req,r.clone()));
    return r;
   })();
   event.respondWith(resposta);
   event.waitUntil(resposta.then(()=>Promise.all(salvar)).catch(()=>{}));
+ }else if(/^(zz_claude_europa|zz_claude_times\/[a-z-]+)\//.test(url.href.slice(raiz.length))){
+  event.respondWith(doModo(req,url.href.replace(/\/$/,'/index.html')));
  }
 });

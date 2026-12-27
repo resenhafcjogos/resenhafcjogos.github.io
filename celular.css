@@ -14,6 +14,9 @@ header .nav nav{margin-left:auto}
 .app-identidade img{border-radius:14px}
 .app-identidade b{display:block;font:900 28px/1.1 var(--pintada);color:var(--grena)}
 #estado-app{border-top:2px solid var(--creme);padding-top:14px}
+#offline-app{border-top:2px solid var(--creme);margin-top:14px;padding-top:14px}#offline-app:empty{display:none}#offline-app h3{margin:0;font:400 23px/1.1 var(--pintada);color:var(--grena)}#offline-app p{margin:8px 0 0}#offline-app ul{list-style:none;margin:10px 0 0;padding:0}
+#offline-app li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;padding:8px 0;border-top:1px solid var(--creme)}#offline-app li>div{flex:1;min-width:0}#offline-app li b{display:block;font:400 21px/1.1 var(--pintada);color:var(--grena)}#offline-app li small{font-size:15px;line-height:1.25;color:var(--cinza)}#offline-app li button{flex:none;min-height:44px;font-size:20px;padding:5px 14px 2px}#offline-app li button:disabled{opacity:.5}
+.off-barra{flex:0 0 100%;height:9px;background:var(--creme)}.off-barra i{display:block;height:100%;background:var(--grama)}.off-sozinho{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:4px;font-size:16px;line-height:1.25}.off-sozinho input{flex:none;width:22px;height:22px;min-height:0;margin:0;accent-color:var(--grena)}
 #instalar-direto{width:100%;margin:16px 0 0;justify-content:center}
 .pesquisa-app{display:flex;align-items:center;gap:8px;margin:14px 14px 8px;padding:0 10px;background:white;border:2px solid var(--grena);color:var(--grena)}
 .pesquisa-app input{min-width:0;flex:1;height:44px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;font:500 17px var(--miuda)}

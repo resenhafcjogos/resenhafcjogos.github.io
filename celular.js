@@ -63,7 +63,7 @@
   if(!status)return;
   const buscar=pop.querySelector('#buscar-atualizacao');buscar.hidden=!suportado;buscar.disabled=!!buscando||!online;buscar.textContent=atualizacao?'Atualizar agora':buscando||'Buscar atualização';
   status.textContent=atualizacao?'Há uma versão nova.':
-    pronto?'Jogos disponíveis offline. Fotos e escudos ainda não vistos podem faltar sem internet.':
+    pronto?'Os jogos do modo Brasil abrem sem internet. As imagens, só as que já apareceram aqui ou as que você baixou.':
     !suportado?'Para instalar e jogar offline, abra o site publicado com HTTPS.':
     falhou?'Não foi possível preparar os jogos. Verifique a conexão e recarregue a página.':
     'Preparando os jogos para uso offline. Mantenha a conexão até terminar.';
@@ -92,9 +92,9 @@
   if(atualizacao&&navigator.onLine){botao.disabled=true;return location.reload()}
   const instrucoes=ios?'No Safari, toque em <b>Compartilhar</b>, depois em <b>Adicionar à Tela de Início</b>. Ative <b>Abrir como App da Web</b>, se aparecer, e toque em <b>Adicionar</b>.':
    'No Chrome, abra o menu <b>⋮</b> e procure <b>Adicionar à tela inicial</b> ou <b>Instalar aplicativo</b>. Se já instalou, abra pelo ícone do Resenha FC.';
-  abrir(instalado?'Meu aplicativo':'Instalar Resenha FC','<div class="app-conteudo"><div class="app-identidade"><img src="app-192.png" width="64" height="64" alt=""><div><b>Resenha FC</b><span>Futebol brasileiro</span><small id="versao-app"></small></div></div><p id="instrucoes">'+instrucoes+'</p><button type="button" class="primary" id="instalar-direto" hidden>Instalar aplicativo</button><button type="button" class="light" id="buscar-atualizacao">Buscar atualização</button><p id="resposta-app" role="status"></p><p id="estado-app"></p><p>Seu progresso fica salvo neste navegador ou aplicativo, neste aparelho.</p></div>');
+  abrir(instalado?'Meu aplicativo':'Instalar Resenha FC','<div class="app-conteudo"><div class="app-identidade"><img src="app-192.png" width="64" height="64" alt=""><div><b>Resenha FC</b><span>Futebol brasileiro</span><small id="versao-app"></small></div></div><p id="instrucoes">'+instrucoes+'</p><button type="button" class="primary" id="instalar-direto" hidden>Instalar aplicativo</button><button type="button" class="light" id="buscar-atualizacao">Buscar atualização</button><p id="resposta-app" role="status"></p><p id="estado-app"></p><div id="offline-app"></div><p>Seu progresso fica salvo neste navegador ou aplicativo, neste aparelho.</p></div>');
   atualizar();
-  pop.querySelector('#buscar-atualizacao').onclick=procurar;mostrarVersao();
+  pop.querySelector('#buscar-atualizacao').onclick=procurar;mostrarVersao();window.Offline?.painel(pop.querySelector('#offline-app'),noApp());
   pop.querySelector('#instalar-direto').onclick=async()=>{
    const acao=convite;if(!acao)return;
    convite=null;

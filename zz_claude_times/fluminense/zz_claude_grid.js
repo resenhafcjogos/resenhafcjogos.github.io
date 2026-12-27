@@ -56,7 +56,8 @@ const {plural,salva,terminar,tremer}=Novos.pecas;
 const PAL=9;
 let M=null;const dados=()=>window.DADOS_NOVOS?.['grid-brasil'];
 const motor=()=>M||=MotorGrid(dados(),n=>TIME.porNome.get(n)[4]);
-const sinal=i=>clubeComEscudo(i,'').replace(/<span><\/span>/,'');
+// Ano ou década sozinhos levam o escudo do time.
+const sinal=i=>clubeComEscudo(/^(ano|decada)$/.test(TIME.porNome.get(i)?.[4])?TIME.nome:i,'').replace(/<span><\/span>/,'');
 const nomeDe=i=>i,curtoDe=i=>i.replace('Paulo Henrique ','').replace('Carlos Alberto ','').replace('Fernando Henrique','F. Henrique').replace('Internacional','Interna\u00adcional').replace('Libertadores','Liberta\u00addores').replace('Brasileirão','Brasi\u00adleirão');
 const SUB={decada:'jogou no Flu',ano:'jogou nesse ano',titulo:'jogou na conquista',tecnico:'foi técnico dele',companheiro:'no mesmo jogo do Flu',clube:'também jogou lá',posicao:'posição dele',marca:'pelo Flu',origem:'origem'},subDe=i=>i==='Foi e voltou'?'duas passagens ou mais':SUB[M.fam(i)];
 // O amarelo é só da linha e da coluna da casa escolhida.

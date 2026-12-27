@@ -59,7 +59,7 @@ const temPeneira=()=>k===5&&s?nv:novoEm(5);
 {const [n,t]=games[5];for(const [i,f] of [[0,()=>temPeneira()?(typeof nivel!=='undefined'&&nivel==='infiltrado'?'O Infiltrado':'Peneira'):n],[1,()=>temPeneira()?'Uma régua que sobe três vezes. Tire quem não passa.':t]])Object.defineProperty(games[5],i,{get:f,enumerable:true});const antes=LOGOS[5];Object.defineProperty(LOGOS,5,{get:()=>temPeneira()?LOGO_PENEIRA:antes})}
 const pistasDe=st=>st?.d?.[1]?.length||(k===2&&g?.teams?.length)||mode==='dia'&&diaFixo(dateKey())?.[2]?.[1].length||(isHB?6:4);
 const EXTENSO='Quatro Cinco Seis Sete Oito Nove Dez Onze Doze Treze Quatorze Quinze'.split(' ');
-const chamadaDe=i=>i>=8||ANTIGA[i]&&novoEm(i)?Novos.chamada(i):i===2?'Clube a clube, quem é o jogador?':CHAMADA[i];
+const chamadaDe=i=>i>=8||ANTIGA[i]&&novoEm(i)?Novos.chamada(i):i===1&&(k===1&&s?.vagas?s.vagas===12:tecnicoValendo())?'Quem jogou e quem era o técnico?':i===2?'Clube a clube, quem é o jogador?':CHAMADA[i];
 // Por onde andei?: de 25/12/2026 em diante, e no treino, a carreira inteira desde o clube que revelou o jogador. Antes, seis clubes dela.
 const carreiraInteira=()=>isHB&&(mode!=='dia'||(s?.d&&k===2?key.slice(0,10):dateKey())>='2026-12-25');
 const diaFixo=dia=>isHB&&typeof DIAS_FIXOS!=='undefined'?DIAS_FIXOS.dias[dia]:undefined;
@@ -75,7 +75,7 @@ function clearNotice(){const el=$('#toast');clearTimeout(tm);el.classList.remove
 function toast(t,tipo=''){const el=$('#toast');clearTimeout(tm);el.dataset.tipo=tipo;el.textContent=t;el.classList.add('on');tm=setTimeout(clearNotice,2600)}
 function openBox(title,html){modal.innerHTML='<div class="between"><h2>'+title+'</h2><button class="help" aria-label="Fechar" onclick="modal.close()">'+icon('close')+'</button></div>'+html;if(!modal.open)modal.showModal()}
 modal.addEventListener('click',e=>{if(e.target===modal&&e.clientX!==0){let b=modal.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)modal.close()}})
-const regrasDe=i=>i===2&&carreiraInteira()?'Os clubes da carreira aparecem um por vez, na ordem, a partir do primeiro, o que revelou o jogador. São de '+MIN_CLUBES+' a '+MAX_CLUBES+', todos os que têm jogo dele registrado na nossa base. Errar ou passar traz o próximo clube e tira um ponto. No último, resta um palpite. Vale qualquer jogador que tenha passado por todos eles.':i===2&&pistasDe()!==4?games[2][2].replaceAll('quatro','seis'):i===7&&colegasValendo()?regrasColegas():i>=8||ANTIGA[i]&&(k===i?nv:novoEm(i))?Novos.resumo(i):games[i][2];
+const regrasDe=i=>i===1&&(k===1&&s?.vagas?s.vagas===12:tecnicoValendo())?'Digite quem começou jogando e quem era o técnico. Acertou, o nome entra no lugar certo do campinho; o técnico fica na área técnica, ao lado do goleiro. São 12 nomes. Com '+CHANCES+' erros, acaba. Tocar numa vaga mostra a inicial do nome e conta como erro. Uma vez por partida, dá para ver dois jogadores que começaram jogando: eles não contam como erro nem valem ponto.':i===2&&carreiraInteira()?'Os clubes da carreira aparecem um por vez, na ordem, a partir do primeiro, o que revelou o jogador. São de '+MIN_CLUBES+' a '+MAX_CLUBES+', todos os que têm jogo dele registrado na nossa base. Errar ou passar traz o próximo clube e tira um ponto. No último, resta um palpite. Vale qualquer jogador que tenha passado por todos eles.':i===2&&pistasDe()!==4?games[2][2].replaceAll('quatro','seis'):i===7&&colegasValendo()?regrasColegas():i>=8||ANTIGA[i]&&(k===i?nv:novoEm(i))?Novos.resumo(i):games[i][2];
 const regras=i=>regrasDe(i)+(i===2?' O botão Dicas mostra, debaixo de cada clube, os anos em que ele esteve lá, e não tira ponto.':'');
 function help(){openBox(k>=0?games[k][0]:'Como jogar',k>=0&&nv?Novos.regras(k):k>=0?'<p>'+regras(k)+'</p><p>'+scope(k)+'</p>':'<p>No modo diário, todo mundo recebe os mesmos desafios. As rodadas mudam à meia-noite de Brasília. No treino, você pode jogar quantas vezes quiser, sem alterar as estatísticas.</p>'+games.map((a,i)=>JOGOS_FORA.has(i)?'':'<h3>'+a[0]+'</h3><p>'+regras(i)+'</p>').join('')+'<p>O progresso fica neste navegador.</p>')}
 const link=(url,label)=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+esc(label)+'</a>';
@@ -182,11 +182,17 @@ function comecar(fresh=false){
  if(!s||mode==='treino'&&!duelo&&s.done)s={v:versao(k),seed:duelo?duelo.semente:mode==='dia'?dayNum():Math.floor(Math.random()*1900000)+1,picks:{},tries:[],off:0,errors:0};
  if(nv){g=Novos.sortear(s.seed);if(!s.comecou)Novos.iniciar()}
  else if(mode==='dia'){s.d??=(k===7?fixoColegas(diaFixo(key.slice(0,10))):diaFixo(key.slice(0,10))?.[k])||congelar(k,puzzle(k,s.seed));g=s.g||hidratar(k,s.d)}else g=s.g||null;
- g||=puzzle(k,s.seed);if(k===2)units[2]=g.teams.length;if(k===7){units[7]=pontosColegas();if(g.nova)s.g=g}selected=null;if(duelo)Duelo.abriu();save();render()
+ g||=puzzle(k,s.seed);if(k===1)porTecnico();if(k===2)units[2]=g.teams.length;if(k===7){units[7]=pontosColegas();if(g.nova)s.g=g}selected=null;if(duelo)Duelo.abriu();save();render()
 }
 const nfilled=()=>Object.keys(s.picks).length;
+// Escalação: quem diz se a partida tem técnico é a própria partida. A que já tinha começado, ou é de dia anterior ao TEC_DESDE, continua com 11 vagas.
+const tecnicoValendo=()=>TEM_TEC&&(mode==='dia'?(s?.d&&k===1?key.slice(0,10):dateKey()):'9')>=TEC_DESDE;
+function porTecnico(){
+ const mexida=s.done||nfilled()||s.gastas||s.tries.length||s.vistos,com=comTecnico(g);
+ s.vagas??=!mexida&&tecnicoValendo()?com.x.length:11;if(s.vagas===12)g=com;units[1]=g.x.length
+}
 // Por onde andei?: de 6 a 15 clubes na base histórica; seis nos dias 23 e 24/12/2026, quatro nos anteriores e nas outras bases. Quem diz é o desafio.
-const units=[9,11,isHB?6:4,12,4,3,4,5,...Novos.unidades],deQuanto=(i,st)=>i===5&&st&&novoEm(5,st)?st.points===1?' vida':' vidas':units[i]?' de '+(st&&novoEm(i,st)?Novos.unidadeDe(i,st):i===2?pistasDe(st):units[i]):Novos.medida(i,st);
+const units=[9,11,isHB?6:4,12,4,3,4,5,...Novos.unidades],deQuanto=(i,st)=>i===1&&st?' de '+(st.vagas||11):i===5&&st&&novoEm(5,st)?st.points===1?' vida':' vidas':units[i]?' de '+(st&&novoEm(i,st)?Novos.unidadeDe(i,st):i===2?pistasDe(st):units[i]):Novos.medida(i,st);
 const temNivel=()=>k===7||k>=8&&Novos.niveis(k);
 const viradaDoDia=()=>k>=0&&mode==='dia'&&!key.startsWith(dateKey());
 const avisoNovoDia=()=>viradaDoDia()?'<div class="novo-dia" role="status"><span><b>Saiu o desafio novo.</b> '+(s.done?'Este resultado vale':'Pode terminar este: ele vale')+' para '+dateTitle(dataDaPartida()).replace(/ de \d+$/,'')+'.</span><button class="light" onclick="route()">Jogar o de hoje</button></div>':'';

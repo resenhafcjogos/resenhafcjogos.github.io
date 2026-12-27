@@ -25,6 +25,8 @@ const eLista=l=>l.join(', ').replace(/, ([^,]*)$/,' e $1');
 // Durante a partida, só o rosto: a camisa entrega o clube. Depois da resposta, a foto aberta.
 const rosto=id=>foto(id,'jogo','h'),busto=id=>foto(id,'aberta','h');
 // Emblemas: a função única do site. O nome do clube ou do país está sempre escrito perto ou no aria-label do botão.
+// No Grid às Avessas, ano ou década sozinhos levam o escudo do time. No Bate Onde? continua só o número.
+const brasaoGrid=n=>brasao(/^(ano|decada)$/.test(TIME.porNome.get(n)?.[4])?TIME.nome:n);
 const brasao=n=>'<span class="so-escudo" aria-hidden="true">'+clubeComEscudo(n,'')+'</span>',bandeira=n=>'<span class="so-bandeira" aria-hidden="true">'+comEmblema('pais',n,'')+'</span>';
 // p[8]: [ano, jogos, gols]; p[9]: conquistas. pedidos: os critérios do desafio, para mostrar quais a pessoa cumpre.
 function fichaCarreira(p,pedidos){
@@ -70,7 +72,7 @@ const avessas=jogo('grid-as-avessas','grid',{nome:'Grid às Avessas',unidade:6,c
   const f=s.done,post=f&&!s.win?g.certo:s.post,ult=s.testes[0];
   const ponta=v=>{
    const e=post[v],n=e==null?'':this.clubeDe(e),era=f?s.post[v]:ult?ult.l[v]:null,pre=!f&&this.trava(v),bom=(f||ult)&&era===g.certo[v],mal=(f||ult)&&!bom&&era!=null;
-   return '<div class="ga-lugar" data-lugar="'+v+'" style="grid-area:'+(v<3?v+1:4)+'/'+(v<3?4:v-2)+'"><button class="ga-ponta'+(e==null?' vazia':'')+(vaga===v||mao!=null&&mao===e?' na-mao-ga':'')+(bom?' bom':mal?' ruim':'')+(pre?' presa':'')+'" data-a="lugar" data-v="'+v+'"'+(e!=null&&!f&&!pre?' data-peca="'+e+'"':'')+(f?' disabled':'')+' aria-label="'+esc(this.onde(v)+': '+(n||'vazia')+(pre?', certo':mal?', você errou com '+this.clubeDe(era):''))+'">'+(e!=null?brasao(n)+'<small>'+esc(curto(n))+'</small>':'<i>?</i>'+(mal?'<small class="nao-era">não é '+esc(nega(this.clubeDe(era)))+'</small>':''))+(mal?'<span class="ga-antes" title="Você errou com '+esc(this.clubeDe(era))+'">'+brasao(this.clubeDe(era))+'</span>':'')+'</button></div>'
+   return '<div class="ga-lugar" data-lugar="'+v+'" style="grid-area:'+(v<3?v+1:4)+'/'+(v<3?4:v-2)+'"><button class="ga-ponta'+(e==null?' vazia':'')+(vaga===v||mao!=null&&mao===e?' na-mao-ga':'')+(bom?' bom':mal?' ruim':'')+(pre?' presa':'')+'" data-a="lugar" data-v="'+v+'"'+(e!=null&&!f&&!pre?' data-peca="'+e+'"':'')+(f?' disabled':'')+' aria-label="'+esc(this.onde(v)+': '+(n||'vazia')+(pre?', certo':mal?', você errou com '+this.clubeDe(era):''))+'">'+(e!=null?brasaoGrid(n)+'<small>'+esc(curto(n))+'</small>':'<i>?</i>'+(mal?'<small class="nao-era">não é '+esc(nega(this.clubeDe(era)))+'</small>':''))+(mal?'<span class="ga-antes" title="Você errou com '+esc(this.clubeDe(era))+'">'+brasaoGrid(this.clubeDe(era))+'</span>':'')+'</button></div>'
   };
   const casas=g.casas.map((p,c)=>'<'+(f?'button data-a="ficha" data-v="'+c+'"':'div')+' class="ga-gente'+tamanho(p[1])+'" style="grid-area:'+(Math.floor(c/3)+1)+'/'+(c%3+1)+'">'+(f?busto:rosto)(p[0])+'<span><b>'+esc(p[1])+'</b>'+nasc(p)+'</span></'+(f?'button':'div')+'>').join('');
   const varal='<div class="ga-varal">'+['l1','l2','l3','c1','c2','c3'].map(x=>'<i class="ga-corda '+x+'"></i>').join('')+casas+[0,1,2,3,4,5].map(ponta).join('')+'</div>';
@@ -78,13 +80,13 @@ const avessas=jogo('grid-as-avessas','grid',{nome:'Grid às Avessas',unidade:6,c
    const sobra=[...g.escudos.keys()].filter(e=>!g.certo.includes(e)).map(e=>esc(curto(this.clubeDe(e))));
    return ['','<div class="ga-fim">'+varal+'<p class="ga-nota">'+(s.win?'':'Este é o arranjo certo. Em verde, o que você acertou; em vermelho, onde errou, com o seu selo riscado. ')+'Sobravam '+eLista(sobra)+'. Toque em um jogador para ver a carreira e a fonte.</p>'+this.erros()+'</div>']
   }
-  return [this.barra(),'<div class="ga-duas">'+varal+'<div class="ga-bandeja" data-lugar="-1">'+g.escudos.map((_,e)=>{const u=s.post.includes(e),n=this.clubeDe(e);return '<button class="ga-peca'+(u?' usada':'')+(mao===e&&!u?' na-mao-ga':'')+'" data-a="pegar" data-v="'+e+'" '+(u?'disabled':'data-peca="'+e+'" aria-pressed="'+(mao===e)+'"')+' aria-label="'+esc(n)+'">'+brasao(n)+'<small'+(curto(n).length>16?' class="cheio muito"':n.length>9?' class="cheio"':'')+'>'+esc(curto(n))+'</small></button>'}).join('')+'</div></div>']
+  return [this.barra(),'<div class="ga-duas">'+varal+'<div class="ga-bandeja" data-lugar="-1">'+g.escudos.map((_,e)=>{const u=s.post.includes(e),n=this.clubeDe(e);return '<button class="ga-peca'+(u?' usada':'')+(mao===e&&!u?' na-mao-ga':'')+'" data-a="pegar" data-v="'+e+'" '+(u?'disabled':'data-peca="'+e+'" aria-pressed="'+(mao===e)+'"')+' aria-label="'+esc(n)+'">'+brasaoGrid(n)+'<small'+(curto(n).length>16?' class="cheio muito"':n.length>9?' class="cheio"':'')+'>'+esc(curto(n))+'</small></button>'}).join('')+'</div></div>']
  },
  // No fim, cada ponta errada com o motivo.
  erros(){
   const l=[0,1,2,3,4,5].filter(v=>s.post[v]!=null&&s.post[v]!==g.certo[v]);if(!l.length)return '';
   return '<h3>Onde você errou</h3><div class="av-lista">'+l.map(v=>{const c=g.escudos[s.post[v]],n=D.clubes[c],q=[0,1,2].map(i=>g.casas[v<3?v*3+i:i*3+v-3]).filter(p=>!p[4].includes(c)).map(nomeCheio);
-   return '<div class="av-linha errado"><span class="ga-antes solto">'+brasao(n)+'</span><b>'+this.onde(v)+': você pôs '+esc(curto(n))+'<small>'+(q.length?'Não vale para '+eLista(q)+'.':'Vale para os três, mas com ele os outros selos não fecham.')+'</small></b><em>Era '+esc(curto(this.clubeDe(g.certo[v])))+'</em></div>'}).join('')+'</div>'
+   return '<div class="av-linha errado"><span class="ga-antes solto">'+brasaoGrid(n)+'</span><b>'+this.onde(v)+': você pôs '+esc(curto(n))+'<small>'+(q.length?'Não vale para '+eLista(q)+'.':'Vale para os três, mas com ele os outros selos não fecham.')+'</small></b><em>Era '+esc(curto(this.clubeDe(g.certo[v])))+'</em></div>'}).join('')+'</div>'
  },
  depois(){
   if(s.done)return;

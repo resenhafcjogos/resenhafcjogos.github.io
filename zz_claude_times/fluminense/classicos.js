@@ -3,7 +3,15 @@ const COPAS={cdb:'Copa do Brasil',lib:'Libertadores',sul:'Copa Sul-Americana',br
 // "Final" vira "final" no meio da frase; "Taça Guanabara" é nome próprio.
 const faseBaixa=f=>/^(Taça|Quadrangular|Octogonal)/.test(f)?f:f[0].toLowerCase()+f.slice(1);
 const CHANCES=6,JOGOS_ESC=ESCALACOES.filter(e=>!e.r);
-const VAGAS={GOL:['Goleiro','GOL','gol'],LD:['Lateral-direito','LD','ld'],ZAG:['Zagueiro','ZAG','def'],LAT:['Lateral','LAT','def'],DEF:['Defensor','DEF','def'],LE:['Lateral-esquerdo','LE','le'],VOL:['Volante','VOL','meio'],MC:['Meio-campo','MEIO','meio'],MEI:['Meia','MEIA','meio'],ATA:['Atacante','ATA','ata']};
+const VAGAS={GOL:['Goleiro','GOL','gol'],LD:['Lateral-direito','LD','ld'],ZAG:['Zagueiro','ZAG','def'],LAT:['Lateral','LAT','def'],DEF:['Defensor','DEF','def'],LE:['Lateral-esquerdo','LE','le'],VOL:['Volante','VOL','meio'],MC:['Meio-campo','MEIO','meio'],MEI:['Meia','MEIA','meio'],ATA:['Atacante','ATA','ata'],TEC:['Técnico','TEC','tec']};
+// Técnico (pedido do Marcos, 27/12/2026): a 12ª vaga da Escalação, igual à do modo Brasil. Nome e fonte no zz_claude_tecnicos.js. Vale no treino e, no desafio do dia, de 28/12/2026 em diante. Partida sem técnico confirmado fica com 11.
+const TEC_DESDE='2026-12-28',TEM_TEC=typeof TECNICOS!=='undefined';
+function comTecnico(e){
+ const t=TEM_TEC&&(TECNICOS.de[e.d+'|'+(e.t===e.m?e.v:e.m)]||TECNICOS.de[e.d]);if(!t)return e;
+ const n=TECNICOS.nomes[t[0]];return {...e,x:[...e.x,['TEC',n[0],n[3]||-9001-t[0]]],ft:TECNICOS.fontes[t[1]]}
+}
+// O número de quem não foi jogador é negativo e só serve para a busca.
+const listaTecnicos=()=>TECNICOS.nomes.map((n,i)=>[n,n[3]||-9001-i]);
 // Cada volta passa por todos os desafios, em ordem embaralhada e igual para todo mundo. As duas metades são fixas e só a ordem dentro
 // delas muda: assim um desafio só volta depois de pelo menos meia volta.
 function daVez(total,seed,sal){
@@ -30,6 +38,11 @@ function carregarNomes(){
     r.fama=Math.max(r.fama,isHB&&byId[id]?.count||0);
     r.ids.push(id);for(const x of [completo,...outros])if(x&&!r.chaves.has(norm(x)))r.chaves.set(norm(x),x===completo?0:x);
    }
+   // Técnicos: quem também foi jogador fica na linha que já é dele, pelo número na base; os outros ganham uma linha, que só aparece quando a partida pede o técnico.
+   if(TEM_TEC)listaTecnicos().forEach(([[nome,completo,outros,id],num],i)=>{
+    const c=norm(nome),r=id&&[...m.values()].find(r=>r.ids.includes(id))||{nome,c,ids:[num],chaves:new Map([[c,0]]),completo:completo||'',ano:0,fama:1e4,soTec:true};
+    r.tec=true;for(const x of [nome,completo,...outros])if(x&&!r.chaves.has(norm(x)))r.chaves.set(norm(x),x===completo?0:x);if(r.soTec)m.set('tec|'+i,r)
+   });
    listaNomes=[...m.values()].map(r=>({...r,outros:r.chaves,chaves:[...r.chaves.keys()]}));ok()
   };
   if(typeof NOMES!=='undefined')return pronto();
@@ -38,8 +51,9 @@ function carregarNomes(){
 }
 function buscarNomes(q){
  const t=norm(q);if(t.length<2)return [];
+ const tec=vagaTec()>=0&&!s.picks[vagaTec()];      // com a vaga do técnico aberta, os técnicos vêm antes dos jogadores de nome parecido
  const nota=r=>r.c===t?0:r.chaves.includes(t)?1:r.c.startsWith(t)?2:r.chaves.some(x=>x.startsWith(t))?3:4;
- return listaNomes.filter(r=>r.chaves.some(x=>x.includes(t))).map(r=>[nota(r),r]).sort((a,b)=>a[0]-b[0]||(a[1].c===b[1].c?b[1].fama-a[1].fama:a[1].nome.localeCompare(b[1].nome,'pt-BR'))).map(x=>x[1])
+ return listaNomes.filter(r=>(!r.soTec||vagaTec()>=0)&&r.chaves.some(x=>x.includes(t))).map(r=>[nota(r),r]).sort((a,b)=>a[0]-b[0]||(tec?!!b[1].tec-!!a[1].tec:0)||(a[1].c===b[1].c?b[1].fama-a[1].fama:a[1].nome.localeCompare(b[1].nome,'pt-BR'))).map(x=>x[1])
 }
 
 // apelido que explica por que o nome apareceu, quando a busca não está no nome nem no nome completo
@@ -55,13 +69,14 @@ const acerta=(r,vaga)=>r.ids.includes(vaga[2])||r.c===norm(vaga[1])||r.c===norm(
 const restam=()=>CHANCES-(s.gastas||0);
 // Ver dois jogadores (pedido do Marcos, 23/12/2026): uma vez por partida, dois titulares que ainda faltam entram no campinho. Não gastam erro e não valem ponto.
 const viuVaga=i=>!!s.vistos?.includes(i),vagasAbertas=()=>g.x.map((_,i)=>i).filter(i=>!s.picks[i]&&!viuVaga(i));
+const vagaTec=()=>typeof g==='undefined'||!g?.x?.findIndex?-1:g.x.findIndex(v=>v[0]==='TEC'),jogadoresAbertos=()=>vagasAbertas().filter(i=>i!==vagaTec());
 function verDois(){
- if(s.done||s.vistos||vagasAbertas().length<3)return;
- s.vistos=mix(vagasAbertas(),random(s.seed*97+11)).slice(0,2);s.ajuda=1;if(viuVaga(selected))selected=null;focarCampo=true;save();render();toast(s.vistos.map(i=>nomeVaga(g.x[i])).join(' e ')+' começaram jogando.','ok')
+ if(s.done||s.vistos||jogadoresAbertos().length<3)return;
+ s.vistos=mix(jogadoresAbertos(),random(s.seed*97+11)).slice(0,2);s.ajuda=1;if(viuVaga(selected))selected=null;focarCampo=true;save();render();toast(s.vistos.map(i=>nomeVaga(g.x[i])).join(' e ')+' começaram jogando.','ok')
 }
 function pecaPlacar(){
  const [a,b]=g.p,p=g.pen;
- return '<div class="placar-do-jogo"><div class="confronto" role="img" aria-label="'+esc(g.m+' '+a+' a '+b+' '+g.v)+'">'+clubeComEscudo(g.m)+placa(a)+'<i>x</i>'+placa(b)+clubeComEscudo(g.v)+'</div><p class="ficha-do-jogo">'+comEmblema('liga',g.c,COPAS[g.c])+' '+g.y+(g.f?', '+esc(faseBaixa(g.f)):'')+'. '+dataBr(g.d)+(g.e?', '+esc(g.e):'')+(p?'. Nos pênaltis, '+p[0]+' a '+p[1]:'')+'</p>'+(s.done?'<p class="fonte">'+link(g.s[1],'Conferir a escalação')+', '+esc(g.s[0])+'</p>':'')+'</div>'
+ return '<div class="placar-do-jogo"><div class="confronto" role="img" aria-label="'+esc(g.m+' '+a+' a '+b+' '+g.v)+'">'+clubeComEscudo(g.m)+placa(a)+'<i>x</i>'+placa(b)+clubeComEscudo(g.v)+'</div><p class="ficha-do-jogo">'+comEmblema('liga',g.c,COPAS[g.c])+' '+g.y+(g.f?', '+esc(faseBaixa(g.f)):'')+'. '+dataBr(g.d)+(g.e?', '+esc(g.e):'')+(p?'. Nos pênaltis, '+p[0]+' a '+p[1]:'')+'</p>'+(s.done?'<p class="fonte">'+link(g.s[1],'Conferir a escalação')+', '+esc(g.s[0])+(g.ft?'. '+link(g.ft[1],'Técnico')+', '+esc(g.ft[0]):'')+'</p>':'')+'</div>'
 }
 const artigo=n=>['Ponte Preta','Portuguesa','Chapecoense','Ferroviária','Inter de Limeira'].includes(n)?'a':'o';
 const dataBr=d=>new Intl.DateTimeFormat('pt-BR',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'}).format(new Date(d+'T12:00:00Z'));
@@ -72,15 +87,15 @@ function linhasCampo(){
 function vaga(i){
  const p=g.x[i][0],nome=nomeVaga(g.x[i]),v=viuVaga(i),ok=s.picks[i]||v,[longo,curto]=VAGAS[p],dica=s.dicas?.[i];
  const texto=ok||s.done?esc(nome):dica?esc(pista(nome)):'';
- return '<button data-i="'+i+'" class="slot '+(v?'good visto':ok?'good':s.done?'alt':'')+(dica&&!ok&&!s.done?' com-dica':'')+(!ok&&!s.done&&i===selected?' escolhida':'')+'" '+(ok||s.done?'disabled':'onclick="escalar('+i+')"')+' aria-label="'+longo+' · '+(ok||s.done?esc(nome)+(v?', mostrado pela ajuda':''):'vaga aberta')+'"><small>'+curto+'</small>'+(ok||s.done?foto(g.x[i][2],'aberta','h'):'')+'<b>'+texto+'</b></button>'
+ return '<button data-i="'+i+'" class="slot '+(v?'good visto':ok?'good':s.done?'alt':'')+(dica&&!ok&&!s.done?' com-dica':'')+(!ok&&!s.done&&i===selected?' escolhida':'')+'" '+(ok||s.done?'disabled':'onclick="escalar('+i+')"')+' aria-label="'+longo+' · '+(ok||s.done?esc(nome)+(v?', mostrado pela ajuda':''):'vaga aberta')+'"><small>'+curto+'</small>'+(ok||s.done?foto(Math.max(0,g.x[i][2]),'aberta','h'):'')+'<b>'+texto+'</b></button>'
 }
 const pista=n=>n.split(' ').map(w=>w[0]+'•'.repeat(Math.max(1,w.length-1))).join(' ');
 function escalacao(){
  carregarNomes().catch(()=>{});
  const usadas=s.gastas||0,errados=s.tries.map(esc);
  const lado='<div class="lado-do-jogo">'+pecaPlacar()+'<div class="conta-erros"><div class="erros">'+placa(usadas,'','gasto')+' de '+CHANCES+' erros</div>'+(errados.length?'<ul class="riscados">'+errados.map(n=>'<li>'+n+'</li>').join('')+'</ul>':'')+'</div></div>';
- return (s.done?'':campoPalpite('Quem começou n'+artigo(g.t)+' '+esc(g.t)+'?','Nome ou apelido',s.vistos||vagasAbertas().length<3?'':'<button class="light ver-dois" onclick="verDois()" aria-label="Ver dois jogadores que começaram jogando. Uma vez por partida">Ver <span>dois jogadores</span><span>2 nomes</span></button>').replace(/<\/div>$/,'<div class="dica-vaga">'+dicaVaga()+'</div></div>'))+lado+
- '<div class="pitch campo" style="--linhas:'+linhasCampo().length+'">'+linhasCampo().map(l=>'<div>'+l.map(vaga).join('')+'</div>').join('')+'</div>'
+ return (s.done?'':campoPalpite('Quem começou n'+artigo(g.t)+' '+esc(g.t)+'?',vagaTec()>=0?'Jogador ou técnico':'Nome ou apelido',s.vistos||jogadoresAbertos().length<3?'':'<button class="light ver-dois" onclick="verDois()" aria-label="Ver dois jogadores que começaram jogando. Uma vez por partida">Ver <span>dois jogadores</span><span>2 nomes</span></button>').replace(/<\/div>$/,'<div class="dica-vaga">'+dicaVaga()+'</div></div>'))+lado+
+ '<div class="pitch campo" style="--linhas:'+linhasCampo().length+'">'+linhasCampo().map(l=>'<div>'+l.map(vaga).join('')+'</div>').join('')+(vagaTec()>=0?'<aside class="area-tecnica">'+vaga(vagaTec())+'</aside>':'')+'</div>'
 }
 // Tocar numa vaga serve só para pedir a dica dela. O palpite é digitado no alto, em qualquer ordem.
 function escalar(i){
@@ -99,20 +114,20 @@ function nomesNaTela(){
  if(norm(q).length<2)return mostrarLista('');
  if(!listaNomes){mostrarLista('<p class="carregando">Carregando jogadores…</p>');return void carregarNomes().then(()=>$('#query')&&nomesNaTela()).catch(()=>mostrarLista('<p>A lista de jogadores não carregou.</p><p><button class="light" onclick="nomesNaTela()">Tentar de novo</button></p>'))}
  achados=buscarNomes(q);
- mostrarLista(achados.length?achados.slice(0,20).map((r,i)=>'<button class="row" onclick="palpiteEscalacao('+i+')">'+pessoa(r.ids.length>1?0:r.ids[0],'<b>'+esc(r.nome)+'</b><small>'+(r.ids.length>1?esc([r.ids.length+' jogadores com esse nome'+(r.ano?', de '+idadeDe(0,r.ano):', sem ficha completa na base'),apelidoAchado(r,q)].filter(Boolean).join(', ')):esc([r.completo,r.ano&&idadeDe(r.ids[0],r.ano),apelidoAchado(r,q)].filter(Boolean).join(', ')))+'</small>','jogo','h')+'</button>').join('')+(achados.length>20?'<p>Digite mais letras para refinar.</p>':''):'<p>Nenhum jogador com esse nome na base. Tente outro.</p>')
+ mostrarLista(achados.length?achados.slice(0,20).map((r,i)=>'<button class="row" onclick="palpiteEscalacao('+i+')">'+pessoa(r.ids.length>1||r.soTec?0:r.ids[0],'<b>'+esc(r.nome)+'</b><small>'+(r.tec&&vagaTec()>=0?'técnico'+(r.soTec&&!r.completo&&!apelidoAchado(r,q)?'':', '):'')+(r.ids.length>1?esc([r.ids.length+' jogadores com esse nome'+(r.ano?', de '+idadeDe(0,r.ano):', sem ficha completa na base'),apelidoAchado(r,q)].filter(Boolean).join(', ')):esc([r.completo,r.ano&&idadeDe(r.ids[0],r.ano),apelidoAchado(r,q)].filter(Boolean).join(', ')))+'</small>','jogo','h')+'</button>').join('')+(achados.length>20?'<p>Digite mais letras para refinar.</p>':''):'<p>Nenhum '+(vagaTec()>=0?'jogador ou técnico':'jogador')+' com esse nome na base. Tente outro.</p>')
 }
 function palpiteEscalacao(n){
  // Vale o nome, não a posição: quem foi titular entra direto na vaga dele.
- const r=achados[n],certos=g.x.map((v,j)=>j).filter(j=>acerta(r,g.x[j])),alvo=certos.find(j=>!s.picks[j]&&!viuVaga(j));
+ const r=achados[n],certos=g.x.map((v,j)=>j).filter(j=>acerta(r,g.x[j])),abertos=certos.filter(j=>!s.picks[j]&&!viuVaga(j)),alvo=r.soTec&&abertos.includes(vagaTec())?vagaTec():abertos[0];
  if(certos.length&&alvo===undefined)return recusar(r.nome+' já está no time.');
  if(alvo===undefined&&s.tries.includes(r.nome))return recusar('Você já tentou esse nome.');
  focarCampo=true;
  if(alvo!==undefined){
   s.picks[alvo]=g.x[alvo][2];if(selected===alvo)selected=null;save();
   if(!vagasAbertas().length)return finish(true);
-  render();return toast(nomeVaga(g.x[alvo])+' começou jogando.','ok')
+  render();return toast(nomeVaga(g.x[alvo])+(alvo===vagaTec()?' era o técnico.':' começou jogando.'),'ok')
  }
- s.tries.push(r.nome);gastar(r.nome+' não começou jogando.')
+ const falta=vagaTec()>=0&&!s.picks[vagaTec()];s.tries.push(r.nome);gastar(r.nome+(r.soTec?' não era o técnico.':falta&&r.tec?' não jogou nem era o técnico.':' não começou jogando.'))
 }
 function gastar(texto){
  s.gastas=(s.gastas||0)+1;save();
@@ -125,5 +140,5 @@ function pedirDica(){if(restam()<2)return;(s.dicas??={})[selected]=1;gastar('Pis
 function taca(){return ''}
 function clubesNaTela(){}
 function fontesClassicos(){
- return '<h3>Escalação</h3><p>'+JOGOS_ESC.length+' jogos do Fluminense, de '+Math.min(...JOGOS_ESC.map(e=>e.y))+' a '+Math.max(...JOGOS_ESC.map(e=>e.y))+': finais e mata-mata, clássicos e jogos comuns. Cada resultado leva à página de onde saíram os 11 titulares. Fontes: DataFlu, RSSSF Brasil, súmulas da CBF e Wikipédia. Quando a fonte não diz a posição no jogo, a vaga segue o setor em que ele mais atuou.</p><h3>Caminho da Taça</h3><p>São '+new Set(CAMPANHAS.map(x=>x.t)).size+' conquistas do Flu, as que a base cobre bem. Na Copa do Brasil de 2007 e na Libertadores de 2023 valem as quatro últimas fases. Nas outras, quatro vitórias da campanha.</p>'
+ return '<h3>Escalação</h3><p>'+JOGOS_ESC.length+' jogos do Fluminense, de '+Math.min(...JOGOS_ESC.map(e=>e.y))+' a '+Math.max(...JOGOS_ESC.map(e=>e.y))+': finais e mata-mata, clássicos e jogos comuns. '+(TEM_TEC?'O técnico vem da ficha da partida ou de outra página, citada no resultado; sem técnico confirmado, são 11 nomes. ':'')+'Cada resultado leva à página de onde saíram os 11 titulares. Fontes: DataFlu, RSSSF Brasil, súmulas da CBF e Wikipédia. Quando a fonte não diz a posição no jogo, a vaga segue o setor em que ele mais atuou.</p><h3>Caminho da Taça</h3><p>São '+new Set(CAMPANHAS.map(x=>x.t)).size+' conquistas do Flu, as que a base cobre bem. Na Copa do Brasil de 2007 e na Libertadores de 2023 valem as quatro últimas fases. Nas outras, quatro vitórias da campanha.</p>'
 }

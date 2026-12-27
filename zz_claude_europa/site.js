@@ -95,6 +95,8 @@ function setMode(m){if(!isHB)m='treino';if(m===mode)return;aba=mode=m;home();$('
 // Jogo que só tem ganhar ou perder: um nome para descobrir, um rival para bater ou um arranjo que fecha ou não fecha. No cartão, depois de jogado, sai a palavra. Os outros contam acertos ou pontos, e lá o número diz alguma coisa.
 const SO_RESULTADO=new Set('carreira companheiros gangorra domino-de-boteco duvido passa-o-bastao truco-do-boleiro agente-duplo o-professor-quer tabelinha troca-de-figurinha bingo-do-seu-ze bate-onde cerca-lourenco rouba-monte par-ou-impar deixa-que-eu-deixo passarinho que-ano envelope-fechado vestiario duelo-lado-b duelo-dos-dez quente-contra-o-ze'.split(' ').map(x=>slugs.indexOf(x)));
 function placarDoCartao(i,st){
+ // Escalação: acertos sobre o total, na cor do resultado. Vale no dia e no treino.
+ if(i===1){const n=st.vagas||11;return '<span class="pontos" role="img" aria-label="'+(st.win?'Ganhou':'Perdeu')+', '+st.points+' de '+n+'">'+placa(st.points+'/'+n,st.win?'ganhou':'perdeu')+'</span>'}
  if(SO_RESULTADO.has(i)||i===5&&novoEm(5,st))return '<span class="pontos">'+placa(st.win?'Ganhou':'Perdeu',st.win?'ganhou':'perdeu')+'</span>';
  return '<span class="pontos" role="img" aria-label="'+fmt(st.points)+deQuanto(i,st)+'">'+placa(fmt(st.points))+deQuanto(i,st)+'</span>'
 }
@@ -106,9 +108,9 @@ function home(){
  const rota=i=>'#'+slugs[i]+'/'+(foraDoDia(i)?'treino':mode),conta=x=>{const l=x.l.filter(i=>!foraDoDia(i));return l.filter(acabou).length+' de '+l.length};
  const cartao=i=>{
   // Na aba Treino, o que já foi jogado hoje também aparece marcado. O treino aberto continua na faixa Ficou pela metade.
-  const hoje=dia||foraDoDia(i)?null:daily(i),st=hoje?.done?hoje:ver.get(i),feito=acabou(i)||!!hoje?.done;
+  const hoje=dia||foraDoDia(i)?null:daily(i),st=hoje?.done?hoje:ver.get(i),feito=acabou(i)||!!hoje?.done,treinou=i===1&&!dia&&!!ver.get(i)?.done;
   return '<a class="tile t'+i+(feito?' foi':'')+(foraDoDia(i)?' roda':'')+'" data-jogo="'+i+'" href="'+rota(i)+'">'+logo(i)+'<h3>'+games[i][0]+'</h3>'+
-   (feito?placarDoCartao(i,st):'<small'+(st&&!st.done?' class="aberto"':'')+'>'+(st&&!st.done?'Em andamento':chamadaDe(i))+'</small>')+(NOVOS.includes(i)&&!feito?'<i class="novo">Novo</i>':'')+'</a>'
+   (treinou?placarDoCartao(i,ver.get(i)):feito?placarDoCartao(i,st):'<small'+(st&&!st.done?' class="aberto"':'')+'>'+(st&&!st.done?'Em andamento':chamadaDe(i))+'</small>')+(NOVOS.includes(i)&&!feito?'<i class="novo">Novo</i>':'')+'</a>'
  };
  const meio=SETORES.flatMap(x=>x.l).filter(i=>ver.get(i)&&!ver.get(i).done);
  app.innerHTML='<div class="inicio"><div class="topo-placar"><h1 data-dia="'+dateKey()+'">'+'Futebol europeu'+'</h1><div class="switch"'+' hidden>'+['dia','treino'].map((m,i)=>'<button onclick="setMode(\''+m+'\')" aria-pressed="'+(mode===m)+'">'+(i?'Treino':'Diário')+'</button>').join('')+'<button onclick="location.hash=\'duelo\'" class="ir-ao-duelo" aria-label="1 contra 1: jogar contra alguém">1x1'+Duelo.aviso()+'</button></div>'+

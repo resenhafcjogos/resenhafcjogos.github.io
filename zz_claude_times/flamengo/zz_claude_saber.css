@@ -1,0 +1,7 @@
+/* Os seis jogos de conhecimento (54 a 59): só a moldura. O estilo da cena vai dentro dela, em motores-saber-telas.js. Toda classe começa por sb-. */
+.novos.sb-jogo #palco{display:flex;flex-direction:column;flex:1;min-height:0;width:100%;max-width:none;margin:0;padding:0;gap:0}.sb-casa{display:flex;flex:1;min-height:0;width:100%}
+.novos.sb-jogo .rule b{color:var(--gema-clara);font-weight:700}.novos.sb-jogo .rule .longa{display:inline;font-weight:500}.novos.sb-jogo .rule .curta{display:none}
+.sb-topo{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 30px;color:#fff}.sb-topo .sb-p{display:flex;align-items:center;gap:9px;font:400 22px/1 var(--pintada)}.sb-topo .placa{height:42px;min-width:34px;font-size:27px;grid-auto-flow:column}.sb-topo .placa small{font-size:15px;color:inherit;opacity:1;margin:0}.sb-topo .placa.vazia{background:none;box-shadow:none;border:2px dashed #d99aa9}
+.sb-falta{margin:auto;max-width:460px;padding:22px 20px;background:var(--cal);box-shadow:var(--sombra);font-size:17px;display:grid;gap:8px}.sb-falta p{margin:0}
+.novos.sb-jogo.fim .match{height:auto;min-height:100vh;min-height:100dvh;overflow:visible;background:var(--parede)}.novos.sb-jogo.fim .tabua{background:var(--grena)}.novos.sb-jogo.fim .cena{container-type:inline-size;overflow:visible}
+@media(max-width:760px){.novos.sb-jogo .rule{font-size:14.5px;line-height:1.25}.sb-topo{gap:6px 16px}.sb-topo .sb-p{font-size:18px;gap:7px}.sb-topo .placa{height:34px;min-width:28px;font-size:21px}}

@@ -85,10 +85,10 @@ function info(){openBox('Dados e fontes','<h3>Só o Flamengo, de '+TIME.ini+' a 
 function scope(i){if(i>=8)return '';if(i===7&&colegasValendo())return 'Base histórica, 1990 a '+COMPANHEIROS.gerado.slice(0,4);if(i===7)return 'caRtola, Série A de 2023 a 2025';if(i===6)return (isHB?'Base histórica':isEl?'Elencando':'caRtola, Série A de 2018 a 2025')+', Temas variados';if(i===5)return isHB?'Base histórica, '+(g?.year||'2013 a 2026'):isEl?'Elencando, Elencos de 2026':'caRtola, Série A de '+(g?.year||'2018 a 2025');if(i===1)return 'Jogos marcantes de '+TIME.ini+' a '+TIME.fim+'';if(i===4)return g?.c&&k===4?COPAS[g.c]+', '+periodo(g.c):'Copa do Brasil, Libertadores e Sul-Americana, '+TIME.ini+' a '+TIME.fim+'';return isHB?'Base histórica, '+TIME.ini+' a '+TIME.fim+'':isEl?([0,2].includes(i)?'Elencando, Histórico de carreira':'Elencando, Elencos de 2026, Divisões de 2027'):'Brasileirão Série A, 2018 a 2025'}
 // A entrada separa os jogos pelo que a pessoa faz. O índice de cada jogo não muda nunca: ele é a chave do progresso salvo. Jogo que ninguém pôs num grupo cai no último.
 const NOVOS=games.map((_,i)=>i).filter(i=>i>=14),SETORES=[
- ['Puxe pela memória','Memória','grid escalacao carreira companheiros passa-o-bastao taca duelo-lado-b vale-a-posicao duelo-dos-dez'],
+ ['Puxe pela memória','Memória','grid escalacao carreira companheiros passa-o-bastao taca duelo-lado-b vale-a-posicao duelo-dos-dez rebobina danca-das-cadeiras so-pela-escalacao'],
  ['Ache o intruso','Intruso','infiltrado campo-minado quantos-sao agente-duplo escalacao-adulterada portaria coletiva modo-resenha'],
- ['Tabuleiro e mira','Tabuleiro','coruja bola-da-vez piramide'],
- ['Mesa de boteco','Boteco','bingo bingo-do-seu-ze bingo-na-esteira domino-de-boteco efeito-domino truco-do-boleiro paciencia rouba-monte par-ou-impar deixa-que-eu-deixo stop-da-resenha'],
+ ['Tabuleiro e mira','Tabuleiro','coruja bola-da-vez piramide cai-na-rede figurinha-virada'],
+ ['Mesa de boteco','Boteco','bingo bingo-do-seu-ze bingo-na-esteira domino-de-boteco efeito-domino truco-do-boleiro paciencia rouba-monte par-ou-impar deixa-que-eu-deixo stop-da-resenha cao-do-ze'],
  ['Monte e combine','Combine','grid-as-avessas conexoes tema-secreto tabelinha o-professor-quer troca-de-figurinha passarinho entrosamento vestiario'],
  ['Arrisque o palpite','Palpite','bate-onde duvido gangorra sobe-sem-cair bolao-retro faro-de-empresario camarote envelope-fechado termometro quente-contra-o-ze']
 ].map(([nome,curto,l])=>({nome,curto,l:l.split(' ').map(x=>slugs.indexOf(x)).filter(i=>i>=0)}));

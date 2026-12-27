@@ -1,5 +1,5 @@
 self.PACOTE={
- "versao": "1b248e341cdae95eef",
+ "versao": "fb4944b01e3da89936",
  "arquivos": [
   "app-180.png",
   "app-192.png",
@@ -126,6 +126,9 @@ self.PACOTE={
   "zz_claude_novos/motores-doze.js",
   "zz_claude_novos/motores-escolhidos.js",
   "zz_claude_novos/motores-infiltrado.js",
+  "zz_claude_novos/motores-saber-dados.js",
+  "zz_claude_novos/motores-saber-telas.js",
+  "zz_claude_novos/motores-saber.js",
   "zz_claude_novos/motores-seis.js",
   "zz_claude_novos/nomes.js",
   "zz_claude_novos/o-professor-quer.js",
@@ -143,6 +146,12 @@ self.PACOTE={
   "zz_claude_novos/resta-um.js",
   "zz_claude_novos/rouba-monte-2.js",
   "zz_claude_novos/rouba-monte.js",
+  "zz_claude_novos/saber-cadeiras.js",
+  "zz_claude_novos/saber-cao.js",
+  "zz_claude_novos/saber-escalado.js",
+  "zz_claude_novos/saber-figurinha.js",
+  "zz_claude_novos/saber-rebobina.js",
+  "zz_claude_novos/saber-rede.js",
   "zz_claude_novos/sobe-sem-cair.js",
   "zz_claude_novos/stop-da-resenha.js",
   "zz_claude_novos/tabelinha.js",
@@ -159,6 +168,8 @@ self.PACOTE={
   "zz_claude_progresso.js",
   "zz_claude_retratos.css",
   "zz_claude_retratos.js",
+  "zz_claude_saber.css",
+  "zz_claude_saber.js",
   "zz_claude_seis.css",
   "zz_claude_seis.js",
   "zz_claude_signika-500.woff2",
@@ -169,5 +180,5 @@ self.PACOTE={
   "zz_claude_tecnicos.js",
   "zz_claude_temas.js"
  ],
- "bytes": 21113732
+ "bytes": 21648826
 };

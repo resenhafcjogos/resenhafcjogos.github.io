@@ -31,11 +31,11 @@
  const normal=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
  document.getElementById('buscar-jogo').onclick=()=>{
   if(!window.sitePronto)return;
-  abrir('Buscar jogo','<label class="pesquisa-app">'+busca+'<input type="search" autocomplete="off" aria-label="Nome do jogo" placeholder="Buscar entre '+slugs.length+' jogos"></label><small id="achados" role="status"></small><div id="lista-app"></div>');
+  abrir('Buscar jogo','<label class="pesquisa-app">'+busca+'<input type="search" autocomplete="off" aria-label="Nome do jogo" placeholder="Buscar entre '+(slugs.length-JOGOS_FORA.size)+' jogos"></label><small id="achados" role="status"></small><div id="lista-app"></div>');
   const input=pop.querySelector('input'),lista=pop.querySelector('#lista-app');
   function filtrar(){
    const termos=normal(input.value).split(' ');
-   const ids=games.map((_,i)=>i).filter(i=>termos.every(t=>normal(games[i][0]+' '+slugs[i]).includes(t)));
+   const ids=games.map((_,i)=>i).filter(i=>!JOGOS_FORA.has(i)&&termos.every(t=>normal(games[i][0]+' '+slugs[i]).includes(t)));
    const treino=aba==='treino'||!isHB;
    pop.querySelector('#achados').textContent=ids.length?(ids.length===1?'1 jogo':ids.length+' jogos')+' · '+(treino?'Treino':'Diário'):'Nenhum jogo encontrado. Tente outro nome.';
    lista.innerHTML=ids.map(i=>'<a href="#'+slugs[i]+'/'+(foraDoDia(i)||treino?'treino':'dia')+'">'+logo(i)+'<span>'+games[i][0]+'</span>'+desenho('<path d="m9 5 7 7-7 7"/>')+'</a>').join('');

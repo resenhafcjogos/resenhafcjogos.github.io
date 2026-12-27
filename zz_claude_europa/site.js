@@ -68,14 +68,16 @@ try{const limite=new Date(Date.now()-45*864e5).toISOString().slice(0,10);for(con
 function save(){set(key,s)}
 function daily(i){return isHB&&!foraDoDia(i)?partida(dateKey()+'.'+i,i):undefined}
 // Jogo de roda (Modo resenha): não tem desafio do dia nem entra na conta e nas estatísticas.
-const foraDoDia=i=>i>=8&&Novos.grupo(i),DO_DIA=games.map((_,i)=>i).filter(i=>!foraDoDia(i));
+// Saíram do site em 27/12/2026, a pedido do Marcos. Continuam na lista porque o número de cada jogo é a chave do progresso e dos links; só abrem num 1x1 que já existia.
+const JOGOS_FORA=new Set(['cerca-lourenco','resta-um','cera','que-ano'].map(x=>slugs.indexOf(x)).filter(i=>i>=0));
+const foraDoDia=i=>JOGOS_FORA.has(i)||i>=8&&Novos.grupo(i),DO_DIA=games.map((_,i)=>i).filter(i=>!foraDoDia(i));
 function clearNotice(){const el=$('#toast');clearTimeout(tm);el.classList.remove('on');tm=setTimeout(()=>{el.textContent=''},250)}
 function toast(t,tipo=''){const el=$('#toast');clearTimeout(tm);el.dataset.tipo=tipo;el.textContent=t;el.classList.add('on');tm=setTimeout(clearNotice,2600)}
 function openBox(title,html){modal.innerHTML='<div class="between"><h2>'+title+'</h2><button class="help" aria-label="Fechar" onclick="modal.close()">'+icon('close')+'</button></div>'+html;if(!modal.open)modal.showModal()}
 modal.addEventListener('click',e=>{if(e.target===modal&&e.clientX!==0){let b=modal.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)modal.close()}})
 const regrasDe=i=>i===2&&porPassagem()?'A carreira aparece passagem por passagem, na ordem, a partir do clube que revelou o jogador. Se ele saiu e voltou, o clube aparece de novo. São de '+MIN_CLUBES+' a '+MAX_PASSAGENS+' passagens, todas com jogo dele. Errar ou passar traz a próxima e tira um ponto. Na última, resta um palpite. Vale qualquer jogador que tenha passado por todos os clubes.':i===2&&carreiraInteira()?'Os clubes da carreira aparecem um por vez, na ordem, a partir do primeiro, o que revelou o jogador. São de '+MIN_CLUBES+' a '+MAX_CLUBES+', todos os que têm jogo dele registrado na nossa base. Errar ou passar traz o próximo clube e tira um ponto. No último, resta um palpite. Vale qualquer jogador que tenha passado por todos eles.':i===2&&pistasDe()!==4?games[2][2].replaceAll('quatro','seis'):i===7&&colegasValendo()?regrasColegas():i>=8||ANTIGA[i]&&(k===i?nv:novoEm(i))?Novos.resumo(i):games[i][2];
 const regras=i=>regrasDe(i)+(i===2?' O botão Dicas mostra, debaixo de cada clube, os anos em que ele esteve lá, e não tira ponto.':'');
-function help(){openBox(k>=0?games[k][0]:'Como jogar',k>=0&&nv?Novos.regras(k):k>=0?'<p>'+regras(k)+'</p><p>'+scope(k)+'</p>':'<p>No modo diário, todo mundo recebe os mesmos desafios. As rodadas mudam à meia-noite de Brasília. No treino, você pode jogar quantas vezes quiser, sem alterar as estatísticas.</p>'+games.map((a,i)=>'<h3>'+a[0]+'</h3><p>'+regras(i)+'</p>').join('')+'<p>O progresso fica neste navegador.</p>')}
+function help(){openBox(k>=0?games[k][0]:'Como jogar',k>=0&&nv?Novos.regras(k):k>=0?'<p>'+regras(k)+'</p><p>'+scope(k)+'</p>':'<p>No modo diário, todo mundo recebe os mesmos desafios. As rodadas mudam à meia-noite de Brasília. No treino, você pode jogar quantas vezes quiser, sem alterar as estatísticas.</p>'+games.map((a,i)=>JOGOS_FORA.has(i)?'':'<h3>'+a[0]+'</h3><p>'+regras(i)+'</p>').join('')+'<p>O progresso fica neste navegador.</p>')}
 const link=(url,label)=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+esc(label)+'</a>';
 function info(){openBox('Dados e fontes','<h3>Futebol europeu, 1990 a 2026</h3><p>'+fmt(players.length)+' jogadores conhecidos e '+fmt(HB.clubes.length)+' clubes. As carreiras cruzam '+link('https://en.wikipedia.org','Wikipedia')+' ('+link('https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br','CC BY-SA 4.0')+'), '+link('https://www.wikidata.org','Wikidata')+' (CC0) e Transfermarkt. Clube em duas fontes está confirmado; o que está em uma só fica em dúvida e não decide resposta.</p><p>Jogos e gols ainda não foram conferidos por sorteio, e a base não é completa.</p>'+fontesClassicos()+Novos.fontes()+fontesFotos()+creditosClubes()+creditosEmblemas())}
 function scope(i){if(i>=8)return '';if(i===7&&colegasValendo())return 'Futebol europeu, 1990 a '+COMPANHEIROS.gerado.slice(0,4);if(i===7)return 'caRtola, Série A de 2023 a 2025';if(i===6)return (isHB?'Futebol europeu':isEl?'Elencando':'caRtola, Série A de 2018 a 2025')+', Temas variados';if(i===5)return isHB?'Futebol europeu, '+(g?.year||'2013 a 2026'):isEl?'Elencando, Elencos de 2026':'caRtola, Série A de '+(g?.year||'2018 a 2025');if(i===1)return 'Jogos marcantes de 1990 a 2026';if(i===4)return g?.c&&k===4?COPAS[g.c]+', '+periodo(g.c):'Champions, Copa, Eurocopa e Europa League, 1990 a 2026';return isHB?'Futebol europeu, 1990 a 2026':isEl?([0,2].includes(i)?'Elencando, Histórico de carreira':'Elencando, Elencos de 2026, Divisões de 2027'):'Brasileirão Série A, 2018 a 2025'}
@@ -83,12 +85,12 @@ function scope(i){if(i>=8)return '';if(i===7&&colegasValendo())return 'Futebol e
 const NOVOS=games.map((_,i)=>i).filter(i=>i>=14),SETORES=[
  ['Puxe pela memória','Memória','grid escalacao carreira companheiros passa-o-bastao taca duelo-lado-b vale-a-posicao duelo-dos-dez'],
  ['Ache o intruso','Intruso','infiltrado campo-minado quantos-sao agente-duplo escalacao-adulterada portaria coletiva modo-resenha'],
- ['Tabuleiro e mira','Tabuleiro','cerca-lourenco resta-um coruja bola-da-vez cera piramide'],
+ ['Tabuleiro e mira','Tabuleiro','coruja bola-da-vez piramide'],
  ['Mesa de boteco','Boteco','bingo bingo-do-seu-ze bingo-na-esteira domino-de-boteco efeito-domino truco-do-boleiro paciencia rouba-monte par-ou-impar deixa-que-eu-deixo stop-da-resenha'],
  ['Monte e combine','Combine','grid-as-avessas conexoes tema-secreto tabelinha o-professor-quer troca-de-figurinha passarinho entrosamento vestiario'],
- ['Arrisque o palpite','Palpite','bate-onde duvido gangorra sobe-sem-cair bolao-retro faro-de-empresario camarote que-ano envelope-fechado termometro quente-contra-o-ze']
+ ['Arrisque o palpite','Palpite','bate-onde duvido gangorra sobe-sem-cair bolao-retro faro-de-empresario camarote envelope-fechado termometro quente-contra-o-ze']
 ].map(([nome,curto,l])=>({nome,curto,l:l.split(' ').map(x=>slugs.indexOf(x)).filter(i=>i>=0)}));
-{const soltos=games.map((_,i)=>i).filter(i=>!SETORES.some(x=>x.l.includes(i)));if(soltos.length)SETORES.push({nome:'Mais jogos',curto:'Mais',l:soltos})}
+{const soltos=games.map((_,i)=>i).filter(i=>!JOGOS_FORA.has(i)&&!SETORES.some(x=>x.l.includes(i)));if(soltos.length)SETORES.push({nome:'Mais jogos',curto:'Mais',l:soltos})}
 function setMode(m){if(!isHB)m='treino';if(m===mode)return;aba=mode=m;home();$('.switch [aria-pressed=true]')?.focus({preventScroll:true})}
 // Jogo que só tem ganhar ou perder: um nome para descobrir, um rival para bater ou um arranjo que fecha ou não fecha. No cartão, depois de jogado, sai a palavra. Os outros contam acertos ou pontos, e lá o número diz alguma coisa.
 const SO_RESULTADO=new Set('carreira companheiros gangorra domino-de-boteco duvido passa-o-bastao truco-do-boleiro agente-duplo o-professor-quer tabelinha troca-de-figurinha bingo-do-seu-ze bate-onde cerca-lourenco rouba-monte par-ou-impar deixa-que-eu-deixo passarinho que-ano envelope-fechado vestiario duelo-lado-b duelo-dos-dez quente-contra-o-ze'.split(' ').map(x=>slugs.indexOf(x)));
@@ -160,7 +162,7 @@ function profile(id){
 }
 function route(){
  clearNotice();Novos.parar();
- modal.close();let [path,m,n]=location.hash.slice(1).split('/');const veio=k;k=slugs.indexOf(path);duelo=null;escolherNivel(m==='duelo'?undefined:n);document.body.dataset.tela=k>=0?'jogo':path||'inicio';
+ modal.close();let [path,m,n]=location.hash.slice(1).split('/');const veio=k;k=slugs.indexOf(path);if(JOGOS_FORA.has(k)&&m!=='duelo'){k=-1;path='';history.replaceState(null,'','#inicio');setTimeout(()=>toast('Este jogo saiu do site.'),0)}duelo=null;escolherNivel(m==='duelo'?undefined:n);document.body.dataset.tela=k>=0?'jogo':path||'inicio';
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.id===path));
  if(k>=0&&m==='duelo'){duelo=Duelo.partida(n,k);if(!duelo){k=-1;return location.replace('#duelo/'+n)}mode='treino';start()}else if(k>=0){const roda=foraDoDia(k);mode='treino';if(k>=8&&(mode==='dia'||!Novos.niveis(k)))escolherNivel();start()}else if(path==='estatisticas')stats();else if(path==='acervo')acervo();else if(path==='boneco')Conta.pagina();else if(path==='duelo')Duelo.pagina(m);else if(path==='privacidade')Conta.privacidade();else home();
  window.scrollTo(0,0);

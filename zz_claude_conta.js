@@ -93,7 +93,7 @@ async function chegou(x){
   else{if(!eu.nome){eu.nome=String(x.user.user_metadata?.given_name||x.user.user_metadata?.full_name||x.user.user_metadata?.name||'').trim().split(/\s+/)[0].slice(0,14)}eu.muda=true;guardarBoneco();await subirBoneco()}
   if(parado)largarRascunho();estado='';await enviar()
  }catch(e){estado=/find the function|schema cache|PGRST202/i.test((e.message||'')+(e.code||''))?'A conta entrou, mas o banco ainda não foi preparado. Seus pontos ficam neste aparelho até lá.':'Você entrou, mas o servidor não respondeu. Os pontos sobem quando ele voltar.'}
- finally{recebendo='';mostrar(true);if(typeof Duelo!=='undefined')Duelo.chegou()}
+ finally{recebendo='';mostrar(true);if(typeof Duelo!=='undefined')Duelo.chegou();if(typeof Progresso!=='undefined')Progresso.baixar(true)}
 }
 async function enviar(){
  if(enviando||!sessao||!cliente||sessao.user.id!==dono)return;enviando=true;const u=dono;
@@ -141,7 +141,7 @@ function pintar(){
  document.querySelectorAll('.lista-niveis li').forEach((l,i)=>{l.className=i<n?'passou':i===n?'agora':'';l.toggleAttribute('aria-current',i===n)})
 }
 const blocoConta=()=>'<h2>'+(dono?'Sua conta':'Leve para qualquer celular')+'</h2>'+(dono?
- '<p>'+(sessao?.user?.email?'Você entrou com '+esc(sessao.user.email)+'.':'Conta ligada neste aparelho.')+'</p>':'<p>Sem entrar, o boneco e os pontos ficam só neste aparelho.</p>')+
+ '<p>'+(sessao?.user?.email?'Você entrou com '+esc(sessao.user.email)+'.':'Conta ligada neste aparelho.')+'</p>':'<p>Sem entrar, o boneco, os pontos e as partidas começadas ficam só neste aparelho.</p>')+
  (estado?'<p class="estado-conta" role="status">'+esc(estado)+'</p>':'')+
  '<div class="botoes-conta">'+(dono?(sessao?'<button class="light" onclick="Conta.sair()">Sair</button><button class="text" onclick="Conta.perguntarApagar()">Apagar a conta</button>':'<button class="primary" onclick="Conta.entrar()">Entrar de novo</button>'):'<button class="primary" onclick="Conta.entrar()">Entrar com o Google</button>')+'<a href="#privacidade">O que fica guardado</a></div>';
 function mostrar(tudo){topo();const b=document.getElementById('bloco-conta');if(b)b.innerHTML=blocoConta();if(tudo&&b){const c=document.getElementById('nome-boneco'),n=document.getElementById('numero-boneco');if(document.activeElement!==c)c.value=ras.nome;if(document.activeElement!==n)n.value=ras.o.numero;pintar()}}
@@ -167,10 +167,10 @@ function pagina(){
 }
 function privacidade(){
  app.innerHTML='<section class="panel privacidade"><h1>Privacidade</h1><p>Dá para jogar tudo sem conta. Nesse caso, o que você joga fica só no seu aparelho.</p>'+
- '<h3>Se você entrar com o Google</h3><p>O Google informa o seu e-mail, o seu nome e o endereço da sua foto. O site usa o e-mail só para saber que é você, sugere o seu primeiro nome como apelido e não mostra a foto. Junto, ficam guardados o seu boneco, o apelido, os pontos, quais desafios valeram esses pontos e os seus duelos de 1x1.</p>'+
+ '<h3>Se você entrar com o Google</h3><p>O Google informa o seu e-mail, o seu nome e o endereço da sua foto. O site usa o e-mail só para saber que é você, sugere o seu primeiro nome como apelido e não mostra a foto. Junto, ficam guardados o seu boneco, o apelido, os pontos, quais desafios valeram esses pontos, os seus duelos de 1x1 e as partidas do dia, de hoje e de ontem, para você continuar em outro aparelho.</p>'+
  '<h3>Onde fica</h3><p>No banco de dados do Resenha FC, no serviço Supabase, em São Paulo. A sua entrada fica salva neste navegador até você sair.</p>'+
  '<h3>Quem vê</h3><p>Só você vê o seu e-mail. No 1x1, quem recebe o seu link vê o seu apelido, o boneco e o nível, e o rival vê também se você acertou e em quanto tempo. Quem cuida do Resenha FC tem acesso ao banco para manter o serviço. Nada é vendido, e não há anúncio nem rastreador.</p>'+
- '<h3>Como apagar</h3><p>Em Meu boneco, toque em Apagar a conta. O cadastro, o boneco, os pontos e os duelos que você criou somem na hora.</p>'+
+ '<h3>Como apagar</h3><p>Em Meu boneco, toque em Apagar a conta. O cadastro, o boneco, os pontos, as partidas do dia e os duelos que você criou somem na hora.</p>'+
  '<h3>Menores de 13 anos</h3><p>Joguem sem conta, ou peçam a um responsável para entrar com a dele.</p><p><a href="#boneco">Voltar ao boneco</a></p></section>'
 }
 // ---------- ao abrir o site
@@ -191,7 +191,9 @@ async function chamar(f,p){
  if(!sessao)throw new Error('sem login');
  return pedir(f,p)
 }
-return {fimDeJogo,pagina,privacidade,entrar,sair,apagar,perguntarApagar,sortear,escrever,salvar,desfazer,iniciar,total,topo,chamar,ler,gravar,largar,get dono(){return dono},get logado(){return !!dono},get estado(){return estado},
+// A entrada em dia, para o zz_claude_progresso.js.
+async function renovar(){if(!dono)return '';if(!cliente)await baixar();return (await cliente.auth.getSession()).data.session?.access_token||''}
+return {renovar,fimDeJogo,pagina,privacidade,entrar,sair,apagar,perguntarApagar,sortear,escrever,salvar,desfazer,iniciar,total,topo,chamar,ler,gravar,largar,get dono(){return dono},get logado(){return !!dono},get estado(){return estado},
  // Para os testes.
  _:{marcar,valor,seguidos,enviar,get pt(){return pt},get eu(){return eu},get dono(){return dono}}}
 })();

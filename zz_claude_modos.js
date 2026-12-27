@@ -12,6 +12,8 @@ const AQUI=window.MEU_TIME_SITE||'',EU=!!window.MODO_EUROPEU,RAIZ=AQUI?'../../':
 const ler=()=>{try{return localStorage.getItem(CH)||''}catch{return ''}},guardar=v=>{try{localStorage.setItem(CH,v)}catch{}};
 const img=t=>'<img src="'+RAIZ+'escudos/'+t.escudo+'" alt="" width="28" height="28" loading="lazy">',vai=t=>RAIZ+'zz_claude_times/'+t.id+'/index.html#inicio';
 if(AQUI)guardar(AQUI);
+// A partida do dia pela metade vai para a conta também nos times. No Brasil, quem carrega é o index.html.
+if(AQUI&&window.sitePronto){const e=document.createElement('script');e.src=RAIZ+'zz_claude_progresso.js';document.head.append(e)}
 function escolher(){
  openBox('Escolha seu time','<p>Todos os jogos só com jogadores e partidas do seu time, de 1990 até hoje. O progresso é separado do modo Brasil.</p><div class="escolha-time">'+TIMES.map(t=>t.pronto?'<a href="'+vai(t)+'"'+(t.id===AQUI?' aria-current="true"':'')+'>'+img(t)+'<b>'+t.nome+'</b><small>'+(t.id===AQUI?'Você está aqui':'Jogar')+'</small></a>':'<span class="breve">'+img(t)+'<b>'+t.nome+'</b><small>Em breve</small></span>').join('')+'</div>')
 }

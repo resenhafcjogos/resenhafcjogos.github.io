@@ -40,7 +40,9 @@ let duelo=null;
 const dataDaPartida=()=>new Date(key.slice(0,10)+'T12:00:00-03:00');
 const dayNum=()=>Math.floor(Date.parse(dateKey())/86400000);
 const prefixo=isHB?'resenha.time.fla.'+PERIODO.suf:isEl?'resenha.el1.':'resenha.2.',nomeBase=isHB?'Base histórica':isEl?'Elencando':'caRtola';
-function get(id){try{return JSON.parse(localStorage.getItem(prefixo+id))||cache[id]}catch{return cache[id]}}
+// Jogador que mudou de número em 27/12/2026 (Igor Cearense e o Wallace de 1994): a partida salva com o número antigo abre com o novo.
+const NUMERO_NOVO={900046:10768,24084:900107};
+function get(id){try{let v=localStorage.getItem(prefixo+id);if(v&&/^\d{4}-/.test(id))v=v.replace(/(?<![\d.])(?:900046|24084)(?![\d.])/g,n=>NUMERO_NOVO[n]);return JSON.parse(v)||cache[id]}catch{return cache[id]}}
 function set(id,obj){cache[id]=obj;try{localStorage.setItem(prefixo+id,JSON.stringify(obj))}catch{}}
 // Quem já jogava com o Elencando leva as estatísticas para a base histórica, uma única vez.
 if(isHB)try{const antes=localStorage.getItem('resenha.el1.hist');if(antes&&!localStorage.getItem(prefixo+'hist'))localStorage.setItem(prefixo+'hist',antes)}catch{}

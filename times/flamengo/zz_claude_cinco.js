@@ -391,5 +391,5 @@ const piramide=jogo('piramide','piramide',{nome:'Pirâmide',unidade:10,
  partilha(){let v=0;return this.tema()+': '+this.certos()+' de 10'+(s.dica?', com ajuda':'')+(s.testes?.length?', '+plural(s.testes.length,'conferência','conferências'):'')+'\n'+[1,2,3,4].map(q=>' '.repeat((4-q)*2)+Array.from({length:q},()=>this.certo(v++)?'🟩':'🟥').join('')).join('\n')}
 });
 envelope.versao=5; // compra por preço, desde 28/12/2026
-Novos.juntar([stop,entrosamento,envelope,vestiario,piramide],'<h3>Entrosamento, Envelope Fechado, Vestiário e Pirâmide</h3><p>Estes quatro usam só gente do Fla, de '+TIME.ini+' a '+TIME.fim+'. Anos, títulos, jogos e gols são do <a target="_blank" rel="noopener noreferrer" href="https://livroanacao.blogspot.com">fichas de jogo</a> e contam todas as passagens pelo clube. Técnico e companheiro só valem com ficha de jogo que prove.</p>')
+Novos.juntar([stop,entrosamento,envelope,vestiario,piramide],'<h3>Entrosamento, Envelope Fechado, Vestiário e Pirâmide</h3><p>Estes quatro usam só gente do Fla, de '+TIME.ini+' a '+TIME.fim+'. Anos, títulos, jogos e gols são das <a target="_blank" rel="noopener noreferrer" href="https://livroanacao.blogspot.com">fichas de jogo</a> e contam todas as passagens pelo clube. Técnico e companheiro só valem com ficha de jogo que prove.</p>')
 })();

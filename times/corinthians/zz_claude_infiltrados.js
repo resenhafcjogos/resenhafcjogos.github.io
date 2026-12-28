@@ -472,7 +472,7 @@ const roda=jogo({id:'modo-resenha',nome:'Modo resenha',grupo:true,niveis:'No Nor
 });
 
 const SETE=[quantos,agente,tema,adulterada,portaria,coletiva,roda];
-Novos.juntar(SETE,'<h3>Os jogos do Infiltrado</h3><p>Quantos são?, Agente duplo, Tema secreto, Escalação adulterada, Portaria, Coletiva de imprensa e Modo resenha usam só quem jogou no Corinthians entre '+TIME.ini+' e '+TIME.fim+'. Os temas são anos, décadas, títulos, técnicos, companheiros, outros clubes e números pelo Corinthians. O “não” está sempre provado: dúvida não entra em rodada. As escalações vêm das fichas das fichas de jogo.</p>');
+Novos.juntar(SETE,'<h3>Os jogos do Infiltrado</h3><p>Quantos são?, Agente duplo, Tema secreto, Escalação adulterada, Portaria, Coletiva de imprensa e Modo resenha usam só quem jogou no Corinthians entre '+TIME.ini+' e '+TIME.fim+'. Os temas são anos, décadas, títulos, técnicos, companheiros, outros clubes e números pelo Corinthians. O “não” está sempre provado: dúvida não entra em rodada. As escalações vêm das fichas de jogo.</p>');
 // O site.js vem depois deste arquivo: até ele carregar, k e s ainda não existem.
 const aberto=()=>typeof k!=='undefined'&&k>=0&&s&&!s.espera?SETE.find(j=>j.id===Novos.IDS[k-Novos.PRIMEIRO]):null,meu=()=>{const j=aberto();return j&&!s.done?j:null};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)meu()?.escondeu?.()});

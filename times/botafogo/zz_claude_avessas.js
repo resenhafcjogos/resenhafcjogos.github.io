@@ -57,7 +57,7 @@ const avessas=jogo('grid-as-avessas','grid',{nome:'Grid às Avessas',unidade:6,c
  regra:'Os jogadores já estão no lugar. <b>Pendure o selo certo na ponta de cada corda</b>: ele vale para os três daquela corda.',
  passos:['Cada jogador está em duas cordas: a que vai para a direita e a que desce. Os dois selos valem para ele.','O selo pode ser um ano, uma década, um título, um técnico, um companheiro, uma posição, uma marca ou outro clube por onde a pessoa passou.','São doze selos para seis pontas. Seis sobram, e muita gente da grade cumpre algum deles.','Arraste o selo, ou toque nele e depois na ponta.','Só dá para conferir com as seis pontas cheias, e são duas conferências. Se errar a primeira, os selos certos ficam presos, em verde, e os errados voltam para a bandeja.'],
  teclado:'No computador: as teclas 1 a 9, 0, hífen e igual pegam o selo, setas andam pelas pontas, Enter pendura e C confere.',
- fonte:'Tudo é sobre o Bota de '+TIME.ini+' a '+TIME.fim+', com dados das fichas de jogo e fichas de jogo. Os totais de jogos e gols contam todos os anos da pessoa no clube. “Com Fred” quer dizer que os dois estiveram em campo no mesmo jogo. Só entra quem não tem dúvida em nenhum dos doze selos, por isso existe um único arranjo certo.',
+ fonte:'Tudo é sobre o Bota de '+TIME.ini+' a '+TIME.fim+', com dados das fichas de jogo. Os totais de jogos e gols contam todos os anos da pessoa no clube. “Com Fred” quer dizer que os dois estiveram em campo no mesmo jogo. Só entra quem não tem dúvida em nenhum dos doze selos, por isso existe um único arranjo certo.',
  inicio(){Object.assign(s,{post:Array(6).fill(null),testes:[]})},
  clubeDe:e=>D.clubes[g.escudos[e]],
  trava:v=>s.testes.length>0&&s.testes.at(-1).l[v]===g.certo[v],

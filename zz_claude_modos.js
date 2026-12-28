@@ -14,19 +14,25 @@ const img=t=>'<img src="'+RAIZ+'escudos/'+t.escudo+'" alt="" width="28" height="
 if(AQUI)guardar(AQUI);
 // A partida do dia pela metade vai para a conta também nos times. No Brasil, quem carrega é o index.html.
 if(AQUI&&window.sitePronto){const e=document.createElement('script');e.src=RAIZ+'zz_claude_progresso.js';document.head.append(e)}
-function escolher(){
- openBox('Escolha seu time','<p>Todos os jogos só com jogadores e partidas do seu time, de 1990 até hoje. O progresso é separado do modo Brasil.</p><div class="escolha-time">'+TIMES.map(t=>t.pronto?'<a href="'+vai(t)+'"'+(t.id===AQUI?' aria-current="true"':'')+'>'+img(t)+'<b>'+t.nome+'</b><small>'+(t.id===AQUI?'Você está aqui':'Jogar')+'</small></a>':'<span class="breve">'+img(t)+'<b>'+t.nome+'</b><small>Em breve</small></span>').join('')+'</div>')
+// A lista abre embaixo da aba, com o time de agora (ou o último visitado) em primeiro.
+function lista(meu){
+ return TIMES.slice().sort((a,b)=>(b===meu)-(a===meu)).map(t=>t.pronto?'<a href="'+vai(t)+'"'+(t.id===AQUI?' aria-current="true"':'')+'>'+img(t)+'<b>'+t.nome+'</b><small>'+(t.id===AQUI?'Você está aqui':t===meu?'Seu último time':'Jogar')+'</small></a>':'<span class="breve">'+img(t)+'<b>'+t.nome+'</b><small>Em breve</small></span>').join('')
+}
+function abrir(sim){
+ const b=document.querySelector('#app .modos button'),l=document.getElementById('lista-times');if(!b||!l||l.hidden===!sim)return;
+ l.hidden=!sim;b.setAttribute('aria-expanded',sim)
 }
 function barra(){
  const topo=document.querySelector('#app .inicio .topo-placar');if(!topo||document.querySelector('#app .modos'))return;
  if(!RAIZ&&typeof isHB!=='undefined'&&!isHB)return;
  const t=TIMES.find(x=>x.pronto&&x.id===(AQUI||ler()));
  topo.insertAdjacentHTML('beforebegin','<nav class="modos" aria-label="Modo de jogo"><a href="'+(RAIZ?RAIZ+'index.html':'')+'#inicio"'+(RAIZ?'':' aria-current="page"')+'>Brasil</a><a href="'+(EU?'':RAIZ+'zz_claude_europa/index.html')+'#inicio"'+(EU?' aria-current="page"':'')+'>Europeu</a>'+
-  (AQUI?'<a href="#inicio" aria-current="page">'+img(t)+t.nome+'</a><button type="button" class="troca">Trocar time</button>':t?'<a href="'+vai(t)+'">'+img(t)+t.nome+'</a><button type="button" class="troca">Trocar time</button>':'<button type="button">Meu Time</button>')+'</nav>');
- document.querySelector('#app .modos button').onclick=escolher
+  '<button type="button" aria-expanded="false" aria-controls="lista-times"'+(AQUI?' aria-current="page"':'')+'>'+(t?img(t)+'<span class="so-leitor">Meu time: </span>'+t.nome:'Meu Time')+'<i class="seta" aria-hidden="true"></i></button><div class="escolha-time" id="lista-times" hidden>'+lista(t)+'</div></nav>');
+ const b=document.querySelector('#app .modos button');b.onclick=()=>abrir(b.getAttribute('aria-expanded')!=='true')
 }
 const app=document.getElementById('app');if(!app)return;
 new MutationObserver(barra).observe(app,{childList:true});barra();
-// Quem volta pelo botão do navegador e clica no time em que já está: fecha a janela, em vez de nada acontecer.
-document.addEventListener('click',e=>{if(e.target.closest?.('.escolha-time [aria-current]'))document.getElementById('modal')?.close()})
+// Fecha com Esc, com um toque fora ou no time em que já está.
+document.addEventListener('click',e=>{const x=e.target.closest?.('.modos button,#lista-times');if(!x||e.target.closest('#lista-times [aria-current]'))abrir(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElementById('lista-times')?.hidden){abrir(false);document.querySelector('#app .modos button')?.focus()}});
 })();

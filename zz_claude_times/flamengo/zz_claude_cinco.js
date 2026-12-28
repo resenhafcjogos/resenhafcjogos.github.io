@@ -201,64 +201,62 @@ const entrosamento=jogo('entrosamento','entrosa',{nome:'Entrosamento',unidade:10
 // ---------- 46. Envelope Fechado
 const FAIXA=['fino','médio','gordo'];
 const envelope=jogo('envelope-fechado','envelope',{nome:'Envelope Fechado',unidade:0,medida:' gols',
- chamada:'Cem moedas contra um rival que compra mal.',
- regra:'Divida 100 moedas. <b>O maior lance leva o jogador; ganha quem somar mais gols pelo Fla.</b> O rival tem 200.',
- passos:['Os gols são os que cada um fez pelo Fla, em todas as passagens. Eles só aparecem no fim.','Três lances do rival estão à mostra. Dos outros três você vê a grossura do envelope: fino vai de 1 a 20 moedas, médio de 21 a 40, gordo de 41 a 70.','Os seis lances dele somam 200, sempre. Faça a conta do que sobra.','Empate no lance fica com o rival. Uma moeda a mais já leva.','Perdeu na primeira? Os envelopes já estão abertos e você sabe a soma de gols de cada lado. Dá para refazer a proposta uma vez.'],
- teclado:'No computador: teclas 1 a 6 escolhem o jogador, setas mudam o lance (com Shift, de 10 em 10), C cobre o lance à mostra e Enter abre os envelopes.',
+ chamada:'Cem moedas para comprar os artilheiros.',
+ regra:'Você tem 100 moedas e cada jogador tem um preço. <b>Compre quem fez mais gols pelo Fla.</b> Quem você não comprar fica com o rival.',
+ passos:['Os gols são os que cada um fez pelo Fla, em todas as passagens. O número está dentro do envelope.','Toque em Comprar para levar e toque de novo para devolver.','Pronto? Abra os envelopes. Se os seus fizeram mais gols que os do rival, você ganha. Empate é do rival.','Perdeu? Tem mais uma chance, já sabendo os gols de quem você comprou.'],
+ teclado:'No computador: teclas 1 a 6 compram ou devolvem, e Enter abre os envelopes.',
  fonte:'Gols e jogos pelo Fla em todas as competições, nas fichas de jogo. Quem ainda está no clube conta até os últimos jogos da base.',
- inicio(){Object.assign(s,{lances:Array(6).fill(0),rodadas:[],vez:0})},
- soma:l=>l.reduce((a,b)=>a+b,0),
+ // O preço é um a mais que o lance do rival no sorteio. s.lances guarda o preço de quem foi comprado e zero nos outros.
+ inicio(){Object.assign(s,{lances:Array(6).fill(0),rodadas:[]})},
+ soma:l=>l.reduce((a,b)=>a+b,0),preco:i=>g.lances[i]+1,sobra(){return M.MOEDAS-this.soma(s.lances)},
  ganhou(l){const [a,b]=M.placarEnv(g,l);return a>b},
- visto(i){return g.abertos.includes(i)||s.rodadas.length>0&&this.abrindo==null||this.abrindo!=null&&(this.abrindo>=i||s.rodadas.length>1)||s.done},
+ // Os gols aparecem no fim e, na segunda chance, em quem foi comprado na primeira.
+ aberto(i){const n=this.abrindo==null?s.rodadas.length:s.rodadas.length-1;return s.done||s.rodadas.slice(0,n).some(l=>l[i])||this.abrindo>=i&&s.lances[i]>0},
  barra(){
   if(s.done)return '';if(this.abrindo!=null)return fala('<b>Abrindo os envelopes…</b>');
-  const u=s.rodadas.at(-1),fe=[0,1,2,3,4,5].filter(i=>!g.abertos.includes(i)),resto=M.RIVAL-this.soma(g.abertos.map(i=>g.lances[i])),resta=M.MOEDAS-this.soma(s.lances);
-  const cofre='<div class="ev-cofre"><span>Suas moedas</span>'+placa(resta,resta?'gema':'','ev-resta')+'<div class="ev-barra"><i style="width:'+resta+'%"></i></div></div>',ab=botao('fechar',(u?'Última proposta':'Abrir os envelopes')+(resta&&resta<100?' (sobram '+resta+')':''),'primary',resta===M.MOEDAS?'disabled':'');
-  if(!u)return cofre+fala(M.PROPOSTAS+' propostas. À mostra, o rival gastou '+(M.RIVAL-resto)+'. <b>Sobram '+resto+' moedas nos outros '+fe.length+' envelopes.</b>')+ab;
-  const [a,b]=M.placarEnv(g,u);return cofre+fala('<b>Você somou '+plural(a,'gol','gols')+' e o rival, '+b+'.</b> Agora os lances dele estão todos à mostra. É a última proposta.')+ab
+  const u=s.rodadas.at(-1),resta=this.sobra(),n=s.lances.filter(Boolean).length;
+  let t='<b>Quem fez mais gols pelo Fla?</b> Quem você não comprar fica com o rival.';
+  if(u){const [a,b]=M.placarEnv(g,u);t='<b>Seu time fez '+plural(a,'gol','gols')+' e o do rival, '+b+'.</b> Você precisa passar de '+Math.floor((a+b)/2)+'. Mude a compra: é a última chance.'}
+  return '<div class="ev-cofre"><span>Suas moedas</span>'+placa(resta,resta?'gema':'','ev-resta')+'<div class="ev-barra"><i style="width:'+resta+'%"></i></div></div>'+fala(t)+botao('fechar','Abrir os envelopes','primary',n?'':'disabled')
  },
  tela(){
-  novaTela(()=>{this.abrindo=null;this.comTeclas=false});
-  const f=s.done,ab=this.abrindo!=null,l=f||ab?s.rodadas.at(-1)||s.lances:s.lances,resta=M.MOEDAS-this.soma(s.lances);
+  novaTela(()=>{this.abrindo=null});
+  const f=s.done,ab=this.abrindo!=null,l=f?s.rodadas.at(-1)||s.lances:s.lances,resta=this.sobra();
   const linhas=g.seis.map((p,i)=>{
-   const v=this.visto(i),r=g.lances[i],fx=M.faixa(r),meu=l[i]>r,res=f||ab&&this.abrindo>=i,x=esc(p[1]);
-   const env='<div class="ev-env '+(v?'aberto':'f'+fx)+'"><small>Rival</small>'+(v?'<b>'+r+'</b>':'<svg viewBox="0 0 44 34" aria-hidden="true"><path d="M3 '+(24-fx*7)+'h38v'+(7+fx*7)+'H3z" fill="#cbb88a"/><path d="M3 4h38v22H3z" fill="#f3e6bf" stroke="#8d7a4b" stroke-width="1.5"/><path d="M3 4l19 13L41 4" fill="none" stroke="#8d7a4b" stroke-width="1.5"/></svg><em>'+FAIXA[fx]+' <br>'+M.FAIXAS[fx].join(' a ')+'</em>')+'</div>';
-   const eu='<div class="ev-meu"><small>Você</small><b>'+l[i]+'</b></div>',passo=(a,t,d,dis)=>'<button class="ev-passo" data-a="'+a+'" data-v="'+i+'" aria-label="'+d+' '+x+'" '+(dis?'disabled':'')+'>'+t+'</button>';
-   return '<div class="ev-oferta'+(res?meu?' minha':' dele':'')+(!f&&s.vez===i&&this.comTeclas?' escolhida':'')+'" data-i="'+i+'"><div class="ev-quem pessoa"><span class="ev-cara">'+(f?busto:rosto)(p)+'</span><div><b>'+x+'</b>'+nasc(p)+'<small class="ev-clube">'+brasao('Flamengo')+'<span>'+esc(p[7])+'</span></small><small>'+esc((POSICAO[p[3]]?POSICAO[p[3]]+', ':'')+p[5]+' jogos')+'</small></div></div>'+env+eu+(f?'<div class="ev-gols"><b>'+p[6]+'</b><small>gols</small></div>':res?'<div class="ev-gols"><b>'+(meu?'Seu':'Dele')+'</b></div>':'')+(f||ab?'':'<div class="ev-regua">'+passo('menos','−','Tirar uma moeda de',!s.lances[i])+'<input type="range" min="0" max="100" value="'+s.lances[i]+'" id="ev-r'+i+'" data-i="'+i+'" aria-label="Lance em '+x+'">'+passo('mais','+','Pôr uma moeda em',!resta)+'<button class="ev-cobre" data-a="cobrir" data-v="'+i+'" '+(v&&s.lances[i]!==r+1&&resta+s.lances[i]>r?'':'disabled')+'>'+(v?'Cobrir: '+(r+1):'Cobrir')+'</button></div>')+(f?'<span class="ev-fonte">'+FONTE(p[8])+'</span>':'')+'</div>'}).join('');
+   const meu=l[i]>g.lances[i],v=this.aberto(i),c=this.preco(i),falta=c-resta,x=esc(p[1]);
+   const env='<div class="ev-env'+(v?' aberto':'')+'">'+(v?'<b>'+p[6]+'</b><small>'+(p[6]===1?'gol':'gols')+'</small>':'<svg viewBox="0 0 44 30" aria-hidden="true"><path d="M3 3h38v24H3z" fill="#f3e6bf" stroke="#8d7a4b" stroke-width="1.5"/><path d="M3 3l19 14L41 3" fill="none" stroke="#8d7a4b" stroke-width="1.5"/></svg><small>? gols</small>')+'</div>';
+   const acao=f?'<div class="ev-dono">'+(meu?'Seu':'Do rival')+'</div>':'<button class="ev-compra" data-a="comprar" data-v="'+i+'" aria-pressed="'+meu+'" aria-label="'+(meu?'Devolver ':'Comprar ')+x+' por '+c+' moedas" '+(ab||!meu&&falta>0?'disabled':'')+'>'+(meu?'<b>Comprado</b><small>custou '+c+'</small>':'<b>'+c+' moedas</b><small>'+(falta>0?(falta===1?'falta 1':'faltam '+falta):'Comprar')+'</small>')+'</button>';
+   return '<div class="ev-oferta'+(meu?' minha':'')+'"><div class="ev-quem pessoa"><span class="ev-cara">'+(f?busto:rosto)(p)+'</span><div><b>'+x+'</b>'+nasc(p)+'<small class="ev-clube">'+brasao('Flamengo')+'<span>'+esc(p[7])+'</span></small><small>'+esc((POSICAO[p[3]]?POSICAO[p[3]]+', ':'')+p[5]+' jogos')+'</small></div></div>'+env+acao+(f?'<span class="ev-fonte">'+FONTE(p[8])+'</span>':'')+'</div>'}).join('');
   if(!f)return [this.barra(),'<div class="c5-chao"><div class="ev-ofertas">'+linhas+'</div></div>'];
   const [a,b]=M.placarEnv(g,l),m=g.melhor;
-  return ['','<div class="c5-chao"><div class="ev-final"><span>Você '+placa(a,'gema')+'</span><span>Rival '+placa(b)+'</span></div><div class="ev-ofertas ev-fim">'+linhas+'</div><p class="c5-nota">A melhor compra com 100 moedas era '+eLista(g.seis.filter((_,i)=>m[1]>>i&1).map(p=>esc(p[1])))+': '+m[0]+' gols por '+m[2]+' moedas.</p></div>']
+  return ['','<div class="c5-chao"><div class="ev-final"><span>Você '+placa(a,'gema')+'</span><span>Rival '+placa(b)+'</span></div><div class="ev-ofertas ev-fim">'+linhas+'</div><p class="c5-nota">A melhor compra com 100 moedas era '+eLista(g.seis.filter((_,i)=>m[1]>>i&1).map(p=>esc(p[1])))+': '+plural(m[0],'gol','gols')+' por '+m[2]+' moedas.</p></div>']
  },
  depois(){
-  // Recarregou enquanto os envelopes abriam: a proposta já valeu.
-  if(!s.done&&this.abrindo==null&&s.rodadas.length&&(this.ganhou(s.rodadas.at(-1))||s.rodadas.length>=M.PROPOSTAS))return espera(()=>terminar(this.ganhou(s.rodadas.at(-1))),0);
-  cadaUm('.ev-regua input',r=>{
-   r.addEventListener('input',()=>{const i=+r.dataset.i,max=M.MOEDAS-this.soma(s.lances)+s.lances[i],v=Math.min(max,+r.value);if(+r.value!==v)r.value=v;s.lances[i]=v;s.vez=i;this.numeros()});
-   r.addEventListener('change',()=>salva())})
+  // Recarregou enquanto os envelopes abriam: a compra já valeu.
+  if(!s.done&&this.abrindo==null&&s.rodadas.length&&(this.ganhou(s.rodadas.at(-1))||s.rodadas.length>=M.PROPOSTAS))espera(()=>terminar(this.ganhou(s.rodadas.at(-1))),0)
  },
- // Com a régua na mão, só os números mudam: refazer a tela tiraria a régua de quem arrasta.
- numeros(){const resta=M.MOEDAS-this.soma(s.lances);$('#ev-resta').textContent=resta;$('.ev-barra i').style.width=resta+'%';cadaUm('.ev-oferta',o=>{o.querySelector('.ev-meu b').textContent=s.lances[+o.dataset.i]});save()},
- poe(i,v){if(this.abrindo!=null||s.done)return;const max=M.MOEDAS-this.soma(s.lances)+s.lances[i];s.lances[i]=Math.max(0,Math.min(max,v));s.vez=i;salva()},
- mais(i){this.poe(i,s.lances[i]+1)},menos(i){this.poe(i,s.lances[i]-1)},cobrir(i){this.poe(i,g.lances[i]+1)},
+ comprar(i){
+  if(s.done||this.abrindo!=null)return;const c=this.preco(i);
+  if(!s.lances[i]&&c>this.sobra())return toast('Não dá: '+g.seis[i][1]+' custa '+c+' e você tem '+this.sobra()+'.');
+  s.lances[i]=s.lances[i]?0:c;salva('[data-a="comprar"][data-v="'+i+'"]')
+ },
  fechar(){
   if(s.done||this.abrindo!=null||!this.soma(s.lances))return;
-  if(s.rodadas[0]&&s.rodadas[0].every((x,i)=>x>g.lances[i]===s.lances[i]>g.lances[i]))return toast('Você levaria os mesmos jogadores de antes. Mude a proposta.');
+  if(s.rodadas[0]&&s.rodadas[0].every((x,i)=>x===s.lances[i]))return toast('É a mesma compra de antes. Troque alguém.');
   s.rodadas.push(s.lances.slice());this.abrindo=-1;salva();
-  const passo=()=>{this.abrindo++;if(this.abrindo<6){redesenhar();espera(passo,420);return}
+  const passo=()=>{do this.abrindo++;while(this.abrindo<6&&!s.lances[this.abrindo]);if(this.abrindo<6){redesenhar();espera(passo,550);return}
    this.abrindo=null;const w=this.ganhou(s.rodadas.at(-1));if(w||s.rodadas.length>=M.PROPOSTAS)return terminar(w);salva()};
   espera(passo,350)
  },
  tecla(e){
-  if(this.abrindo!=null)return;const q=+e.key,p=e.shiftKey?10:1;
-  if(q>=1&&q<=6){this.comTeclas=true;s.vez=q-1;return redesenhar()}
-  if(/^Arrow/.test(e.key)){e.preventDefault();this.comTeclas=true;return this.poe(s.vez,s.lances[s.vez]+(/Right|Up/.test(e.key)?p:-p))}
-  if(e.key.toLowerCase()==='c'&&this.visto(s.vez))return this.cobrir(s.vez);
+  if(this.abrindo!=null)return;const q=+e.key;
+  if(q>=1&&q<=6)return this.comprar(q-1);
   if(e.key==='Enter'&&!emBotao()){e.preventDefault();this.fechar()}
  },
  somas:()=>M.placarEnv(g,s.rodadas.at(-1)||s.lances),
  pontos(){return s.rodadas.length?this.somas()[0]:0},quase(){const [a,b]=this.somas();return s.rodadas.length>0&&b-a<=20},letreiro(){return s.rodadas.length?this.somas().join(' a '):'Fechado'},
- resultado(){const [a,b]=this.somas(),t='Seu time fez '+plural(a,'gol','gols')+'; o do rival, '+b+'.';return s.win?[s.rodadas.length===1?'Comprou bem de primeira!':'Virou na última proposta!',t]:[s.desistiu?'Partida encerrada.':'O rival comprou melhor.',s.rodadas.length?t:'Você não abriu os envelopes.']},
- partilha(){return (s.win?'Ganhei do rival na '+(s.rodadas.length===1?'primeira proposta':'última proposta'):'Perdi para o rival')+'\n'+s.rodadas.map(l=>{const [a,b]=M.placarEnv(g,l);return '✉️ '+a+' x '+b+' em gols, '+plural(l.filter((x,i)=>x>g.lances[i]).length,'jogador','jogadores')}).join('\n')}
+ resultado(){const [a,b]=this.somas(),t='Seu time fez '+plural(a,'gol','gols')+'; o do rival, '+b+'.';return s.win?[s.rodadas.length===1?'Comprou bem de primeira!':'Virou na segunda chance!',t]:[s.desistiu?'Partida encerrada.':'O rival ficou com mais gols.',s.rodadas.length?t:'Você não abriu os envelopes.']},
+ partilha(){return (s.win?'Ganhei do rival na '+(s.rodadas.length===1?'primeira compra':'segunda chance'):'Perdi para o rival')+'\n'+s.rodadas.map(l=>{const [a,b]=M.placarEnv(g,l);return '✉️ '+a+' x '+b+' em gols, '+plural(l.filter((x,i)=>x>g.lances[i]).length,'jogador','jogadores')}).join('\n')}
 });
 
 // ---------- 47. Vestiário
@@ -392,5 +390,6 @@ const piramide=jogo('piramide','piramide',{nome:'Pirâmide',unidade:10,
  },
  partilha(){let v=0;return this.tema()+': '+this.certos()+' de 10'+(s.dica?', com ajuda':'')+(s.testes?.length?', '+plural(s.testes.length,'conferência','conferências'):'')+'\n'+[1,2,3,4].map(q=>' '.repeat((4-q)*2)+Array.from({length:q},()=>this.certo(v++)?'🟩':'🟥').join('')).join('\n')}
 });
-Novos.juntar([stop,entrosamento,envelope,vestiario,piramide],'<h3>Stop da Resenha, Entrosamento, Envelope Fechado, Vestiário e Pirâmide</h3><p>Estes cinco usam só gente do Fla, de '+TIME.ini+' a '+TIME.fim+'. Anos, títulos, jogos e gols são do <a target="_blank" rel="noopener noreferrer" href="https://livroanacao.blogspot.com">fichas de jogo</a> e contam todas as passagens pelo clube. Técnico e companheiro só valem com ficha de jogo que prove. Quando a base não consegue provar, ninguém ganha nem perde ponto por isso.</p>')
+envelope.versao=5; // compra por preço, desde 28/12/2026
+Novos.juntar([stop,entrosamento,envelope,vestiario,piramide],'<h3>Entrosamento, Envelope Fechado, Vestiário e Pirâmide</h3><p>Estes quatro usam só gente do Fla, de '+TIME.ini+' a '+TIME.fim+'. Anos, títulos, jogos e gols são do <a target="_blank" rel="noopener noreferrer" href="https://livroanacao.blogspot.com">fichas de jogo</a> e contam todas as passagens pelo clube. Técnico e companheiro só valem com ficha de jogo que prove.</p>')
 })();

@@ -70,8 +70,8 @@ try{const limite=new Date(Date.now()-45*864e5).toISOString().slice(0,10);for(con
 function save(){set(key,s)}
 function daily(i){return isHB&&!foraDoDia(i)?partida(dateKey()+'.'+i,i):undefined}
 // Jogo de roda (Modo resenha): não tem desafio do dia nem entra na conta e nas estatísticas.
-// Saíram do site em 27/12/2026, a pedido do Marcos. Continuam na lista porque o número de cada jogo é a chave do progresso e dos links; só abrem num 1x1 que já existia.
-const JOGOS_FORA=new Set(['cerca-lourenco','resta-um','cera','que-ano'].map(x=>slugs.indexOf(x)).filter(i=>i>=0));
+// Saíram do site em 27 e 28/12/2026, a pedido do Marcos. Continuam na lista porque o número de cada jogo é a chave do progresso e dos links; só abrem num 1x1 que já existia.
+const JOGOS_FORA=new Set(['cerca-lourenco','resta-um','cera','que-ano','paciencia','stop-da-resenha','passarinho'].map(x=>slugs.indexOf(x)).filter(i=>i>=0));
 const foraDoDia=i=>JOGOS_FORA.has(i)||i>=8&&Novos.grupo(i)||NO_SITE&&!DIARIOS.includes(slugs[i]),DO_DIA=games.map((_,i)=>i).filter(i=>!foraDoDia(i));
 function clearNotice(){const el=$('#toast');clearTimeout(tm);el.classList.remove('on');tm=setTimeout(()=>{el.textContent=''},250)}
 function toast(t,tipo=''){const el=$('#toast');clearTimeout(tm);el.dataset.tipo=tipo;el.textContent=t;el.classList.add('on');tm=setTimeout(clearNotice,2600)}
@@ -88,8 +88,8 @@ const NOVOS=games.map((_,i)=>i).filter(i=>i>=14),SETORES=[
  ['Puxe pela memória','Memória','grid escalacao carreira companheiros passa-o-bastao taca duelo-lado-b vale-a-posicao duelo-dos-dez rebobina danca-das-cadeiras so-pela-escalacao'],
  ['Ache o intruso','Intruso','infiltrado campo-minado quantos-sao agente-duplo escalacao-adulterada portaria coletiva modo-resenha'],
  ['Tabuleiro e mira','Tabuleiro','coruja bola-da-vez piramide cai-na-rede figurinha-virada'],
- ['Mesa de boteco','Boteco','bingo bingo-do-seu-ze bingo-na-esteira domino-de-boteco efeito-domino truco-do-boleiro paciencia rouba-monte par-ou-impar deixa-que-eu-deixo stop-da-resenha cao-do-ze'],
- ['Monte e combine','Combine','grid-as-avessas conexoes tema-secreto tabelinha o-professor-quer troca-de-figurinha passarinho entrosamento vestiario'],
+ ['Mesa de boteco','Boteco','bingo bingo-do-seu-ze bingo-na-esteira domino-de-boteco efeito-domino truco-do-boleiro rouba-monte par-ou-impar deixa-que-eu-deixo cao-do-ze'],
+ ['Monte e combine','Combine','grid-as-avessas conexoes tema-secreto tabelinha o-professor-quer troca-de-figurinha entrosamento vestiario'],
  ['Arrisque o palpite','Palpite','bate-onde duvido gangorra sobe-sem-cair bolao-retro faro-de-empresario camarote envelope-fechado termometro quente-contra-o-ze']
 ].map(([nome,curto,l])=>({nome,curto,l:l.split(' ').map(x=>slugs.indexOf(x)).filter(i=>i>=0)}));
 {const soltos=games.map((_,i)=>i).filter(i=>!JOGOS_FORA.has(i)&&!SETORES.some(x=>x.l.includes(i)));if(soltos.length)SETORES.push({nome:'Mais jogos',curto:'Mais',l:soltos})}

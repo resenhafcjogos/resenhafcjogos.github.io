@@ -41,7 +41,7 @@ function frases(){
  const f=resultado(),n=s.points,erros=e=>e?'com '+conta(e,'erro','erros'):'sem erro',falta=t=>[{quase:'Faltou pouco.',perdeu:'Hoje não deu.'}[f],t];
  const nome=id=>k===7?atletaBR[id].n:byId[id].n,pistas=s.tries.length;
  switch(k){
-  case 0:return f==='ganhou'?['Quadro completo.','Nove de nove, sem erro.']:falta('Você fechou '+conta(n,'casa','casas')+' de 9, '+erros(s.errors)+'. As placas cinza mostram uma saída possível.');
+  case 0:return f==='ganhou'?['Quadro completo.','Nove de nove, '+erros(s.errors)+'.']:falta('Você fechou '+conta(n,'casa','casas')+' de 9, '+erros(s.errors)+'. As placas cinza mostram uma saída possível.');
   case 1:if(s.vagas===12){
    const tec=!!s.picks[11],j=n-(tec?1:0),aj=s.vistos?', e a ajuda mostrou 2':'';
    return f==='ganhou'?['Time completo, com o técnico.',s.vistos?'Você lembrou '+j+' e o técnico'+aj+', '+erros(s.gastas||0)+'.':'Os 11 e o técnico d'+artigo(g.t)+' '+g.t+', '+erros(s.gastas||0)+'.']:falta('Você lembrou '+j+' dos 11'+(tec?' e o técnico':'')+aj+'. '+(tec?'':'O técnico era '+nomeVaga(g.x[11])+'. ')+'As placas cinza são os que faltaram.')

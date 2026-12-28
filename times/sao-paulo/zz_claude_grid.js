@@ -53,7 +53,7 @@ function MotorGrid(BRUTO,tipoDe){
 // ---------- a tela
 const GridBrasil=(()=>{
 const {plural,salva,terminar,tremer}=Novos.pecas;
-const PAL=9;
+const PAL=12;
 let M=null;const dados=()=>window.DADOS_NOVOS?.['grid-brasil'];
 const motor=()=>M||=MotorGrid(dados(),n=>TIME.porNome.get(n)[4]);
 // Ano ou década sozinhos levam o escudo do time.
@@ -112,8 +112,8 @@ function provas(quem){
   return '<div class="gb-prova '+classe+'"><button data-a="ficha" data-v="'+id+'" aria-label="Ver as passagens de '+esc(byId[id].n)+'">'+foto(id)+'<span><em>'+esc(dica(i))+'</em><b>'+esc(byId[id].n)+'</b></span></button><p>'+pv.map(esc).join('. ')+'. '+link(urlFlu(id),'uma ficha de jogo')+'</p><small>'+(outros.length?'Também '+(outros.length===1?'servia':'serviam')+': '+outros.slice(0,4).map(x=>esc(byId[x].n)).join(', ')+(outros.length>4?' e mais '+(outros.length-4):'')+'.':'')+'</small></div>'}).join('')+'</section>'
 }
 const jogo={id:'grid-brasil',nome:'Grid do São Paulo',versao:1,unidade:9,classe:'gb',arquivos:['grid-brasil'],chamada:'Dois critérios, um jogador do São Paulo.',
- regra:'Cada casa cruza a linha com a coluna. <b>Digite um jogador do São Paulo que cumpra as duas.</b> Nove palpites para nove casas.',
- passos:['Escolha uma casa. A pergunta dela aparece por extenso, em cima.','Digite um jogador do São Paulo que cumpra a linha e a coluna.','São nove palpites para nove casas, e nome errado gasta um. Cada jogador vale uma vez.'],
+ regra:'Cada casa cruza a linha com a coluna. <b>Digite um jogador do São Paulo que cumpra as duas.</b> Doze palpites para nove casas: dá para errar três.',
+ passos:['Escolha uma casa. A pergunta dela aparece por extenso, em cima.','Digite um jogador do São Paulo que cumpra a linha e a coluna.','São doze palpites para nove casas: dá para errar três nomes e ainda ganhar. Cada jogador vale uma vez.'],
  fonte:()=>'<b>Onde a base não sabe, ela não recusa:</b> avisa e não gasta palpite. "Com Fred" quer dizer que os dois estiveram em campo no mesmo jogo do São Paulo. Jogos e gols são só os do São Paulo. "Palmeiras", "Botafogo" e os outros clubes valem para quem também jogou lá, em qualquer época. Fontes: RSSSF Brasil, Arquivo Histórico do São Paulo, súmulas da CBF e a base histórica.',
  // O desafio fica guardado na partida (s.d), no dia e no treino: uma mudança na base não troca a grade de quem está no meio.
  sortear(n){

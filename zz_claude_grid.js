@@ -118,7 +118,7 @@ const SIMB={
  estrela:S('<path d="m16 2 4.200 9.300 10 1-7.600 6.700 2.300 10L16 23.800 7.100 29l2.300-10L1.800 12.300l10-1z" fill="#ffc31f" stroke="#1c1416" stroke-width="2" stroke-linejoin="round"/>'),
  globo:S('<circle cx="16" cy="16" r="13" fill="#6fb6ec" stroke="#1c1416" stroke-width="2"/><ellipse cx="16" cy="16" rx="5.500" ry="13" fill="none" stroke="#1c1416" stroke-width="1.500"/><path d="M3 16h26M5 9.500h22M5 22.500h22" stroke="#1c1416" stroke-width="1.500"/>')
 };
-const BAND={gb:'gb-eng'},PAL=9;
+const BAND={gb:'gb-eng'},PAL=12;
 let M=null,FAMA=null;const dados=()=>window.DADOS_NOVOS?.['grid-brasil'];
 function motor(){
  if(M)return M;FAMA=new Map(players.map(p=>[p.id,fama(p)]));
@@ -172,8 +172,8 @@ function provas(quem){
   return '<div class="gb-prova '+classe+'"><button data-a="ficha" data-v="'+id+'" aria-label="Ver as passagens de '+esc(byId[id].n)+'">'+foto(id)+'<span><em>'+esc(dica(i))+'</em><b>'+esc(byId[id].n)+'</b></span></button><p>'+pv.map(esc).join('. ')+'.</p><small>'+(outros.length?'Também '+(outros.length===1?'servia':'serviam')+': '+outros.slice(0,4).map(x=>esc(byId[x].n)).join(', ')+(outros.length>4?' e mais '+(outros.length-4):'')+'.':'')+'</small></div>'}).join('')+'</section>'
 }
 const jogo={id:'grid-brasil',nome:'Grid Brasil',versao:1,unidade:9,classe:'gb',arquivos:['grid-brasil'],chamada:'Clube, país, prêmio: um nome por casa.',
- regra:'Cada casa cruza a linha com a coluna. <b>Digite um jogador que cumpra as duas.</b> Nove palpites para nove casas.',
- passos:['Escolha uma casa. A pergunta dela aparece por extenso, em cima.','Digite um jogador que cumpra a linha e a coluna.','São nove palpites para nove casas, e nome errado gasta um. Cada jogador vale uma vez.'],
+ regra:'Cada casa cruza a linha com a coluna. <b>Digite um jogador que cumpra as duas.</b> Doze palpites para nove casas: dá para errar três.',
+ passos:['Escolha uma casa. A pergunta dela aparece por extenso, em cima.','Digite um jogador que cumpra a linha e a coluna.','São doze palpites para nove casas: dá para errar três nomes e ainda ganhar. Cada jogador vale uma vez.'],
  fonte:()=>'<b>Onde a base não sabe, ela não recusa:</b> avisa e não gasta palpite. Prêmio vale por qualquer clube; gols e jogos, só pelo clube daquela casa. Nacionalidade é a principal: a da seleção que o jogador defendeu ou, sem seleção, a primeira da base.</p>'+(dados()?'<details class="credits"><summary>Regra e fonte de cada critério</summary><div class="gb-regras">'+motor().CRIT.map(i=>{const x=M.K[i];return '<p><b>'+esc(x.curto)+'</b> ('+esc(x.sub)+'). '+esc(x.regra)+' <small>Fonte: '+esc(x.fonte)+'.</small></p>'}).join('')+'</div></details>':'')+'<p>',
  // O desafio fica guardado na partida (s.d), no dia e no treino: uma mudança na base não troca a grade de quem está no meio.
  sortear(n){

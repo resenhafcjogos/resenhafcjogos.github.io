@@ -3,7 +3,7 @@ const icons={game:'M7 6h10c3 0 4 5 5 12 0 3-3 3-6-2H8c-3 5-6 5-6 2C3 11 4 6 7 6Z
 function icon(k){return '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="'+(k==='play'?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[k]+'"/></svg>'}
 document.querySelectorAll('[data-icon]').forEach(i=>i.outerHTML=icon(i.dataset.icon));
 const games=[
- ['Grid do Vasco','Ache quem cumpre a linha e a coluna.','Escolha uma casa e digite, no alto, um atleta com passagem pelos dois clubes. São nove palpites para as nove casas: nome errado também gasta um. Cada jogador vale uma vez só.'],
+ ['Grid do Vasco','Ache quem cumpre a linha e a coluna.','Escolha uma casa e digite, no alto, um atleta com passagem pelos dois clubes. São doze palpites para as nove casas: dá para errar três nomes e ainda ganhar. Cada jogador vale uma vez só.'],
  ['Escalação','Monte o time do Vasco que começou jogando.','Digite quem começou jogando. Acertou, ele entra na posição certa do campinho. Com '+CHANCES+' erros, acaba. Tocar numa vaga mostra a inicial do nome e conta como erro. Uma vez por partida, dá para ver dois jogadores que começaram jogando: eles não contam como erro nem valem ponto.'],
  ['Por onde andei?','Descubra o jogador pelas pistas dos clubes da carreira.','Descubra quem atuou pelos quatro clubes. Eles aparecem um por vez, na ordem em que ele jogou. Errar ou passar traz o próximo clube e tira um ponto. No último, resta um palpite. Vale qualquer jogador que tenha passado pelos quatro.'],
  ['Bingo do Vasco','Combine os jogadores com as casas da cartela.','Marque um clube em que o atleta atuou ou pule para o próximo. Os nomes que você pulou voltam. Complete as 12 casas com jogadores distintos. Erros e pulos entram no resultado. Toque em uma casa marcada para liberá-la.'],
@@ -280,8 +280,8 @@ document.addEventListener('pointerdown',e=>{if($('#results')&&!e.target.closest(
 const SIGLA_SUL={'Boca Juniors':'BOC','River Plate':'RIV','Independiente':'IDP','Racing Club (Avellaneda)':'RAC','Estudiantes':'EST','Peñarol':'PEÑ','Nacional (Uruguai)':'NAC','Olimpia':'OLI','Colo-Colo':'COL','Atlético Nacional':'ATN'};
 const nomeCurto=c=>NOME_SUL[clubs[c]]||clubs[c],siglaCurta=c=>SIGLA_SUL[clubs[c]]||c;
 const tituloCasa=i=>clubeComEscudo(g.rows[Math.floor(i/3)],nomeCurto(g.rows[Math.floor(i/3)]))+' <i aria-hidden="true">x</i> '+clubeComEscudo(g.cols[i%3],nomeCurto(g.cols[i%3]))+'<span class="chances" id="restam">'+aindaTem()+'</span>';
-// Nove palpites para nove casas: certo ou errado, cada nome gasta um.
-const PALPITES=9,gastos=()=>nfilled()+s.errors,aindaTem=()=>{const n=PALPITES-gastos();return n===1?'Resta 1 palpite':'Restam '+n+' palpites'};
+// Doze palpites para nove casas: certo ou errado, cada nome gasta um. Sobram três para errar.
+const PALPITES=12,gastos=()=>nfilled()+s.errors,aindaTem=()=>{const n=PALPITES-gastos();return n===1?'Resta 1 palpite':'Restam '+n+' palpites'};
 function choose(i){
  if(s.picks[i])return profile(s.picks[i]);
  selected=i;

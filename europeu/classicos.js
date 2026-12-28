@@ -3,7 +3,8 @@ const COPAS={ucl:'Champions League',copa:'Copa do Mundo',euro:'Eurocopa',uel:'Eu
 // Na Copa vale o emblema da edição. A Eurocopa não tem emblema aqui: sai só o nome.
 const emblemaDaCopa=e=>comEmblema('liga',e.c==='copa'?'copa'+e.y:e.c,COPAS[e.c]);
 // Clube pelo nome da base; na Copa e na Eurocopa, a seleção.
-const timeDoJogo=(e,n)=>e.c==='ucl'?clubeComEscudo(siglaDe(n)||n):emblema('selecao',n,{rotulo:n,estilo:'club-badge'});
+// Seleção sem emblema no acervo (Portugal) leva a bandeira do país. O rotulo vazio deixa só o escudo.
+const timeDoJogo=(e,n,rotulo)=>e.c==='ucl'?clubeComEscudo(siglaDe(n)||n,rotulo):emblema(EMB.selecao[codigoEmblema('selecao',n)]?'selecao':'pais',n,{rotulo:rotulo??n,estilo:'club-badge'});
 const CHANCES=6,JOGOS_ESC=ESCALACOES.filter(e=>!e.r);
 const VAGAS={GOL:['Goleiro','GOL','gol'],LD:['Lateral-direito','LD','ld'],ZAG:['Zagueiro','ZAG','def'],LAT:['Lateral','LAT','def'],DEF:['Defensor','DEF','def'],LE:['Lateral-esquerdo','LE','le'],VOL:['Volante','VOL','meio'],MC:['Meio-campo','MEIO','meio'],MEI:['Meia','MEIA','meio'],ATA:['Atacante','ATA','ata'],TEC:['Técnico','TEC','tec']};
 // Técnico (pedido do Marcos, 27/12/2026): a 12ª vaga da Escalação, igual à do modo Brasil. Nome e fonte no zz_claude_tecnicos.js. Vale no treino e, no desafio do dia, de 28/12/2026 em diante. Partida sem técnico confirmado fica com 11.
@@ -78,7 +79,9 @@ function verDois(){
 }
 function pecaPlacar(){
  const [a,b]=g.p,p=g.pen;
- return '<div class="placar-do-jogo"><div class="confronto" role="img" aria-label="'+esc(g.m+' '+a+' a '+b+' '+g.v)+'">'+timeDoJogo(g,g.m)+placa(a)+'<i>x</i>'+placa(b)+timeDoJogo(g,g.v)+'</div><p class="ficha-do-jogo">'+emblemaDaCopa(g)+' '+g.y+', '+esc(g.f)+(p?'. Nos pênaltis, '+p[0]+' a '+p[1]:'')+'</p>'+(s.done?'<p class="fonte">'+link(g.s[1],'Conferir a escalação')+', '+esc(g.s[0])+(g.ft?'. '+link(g.ft[1],'Técnico')+', '+esc(g.ft[0]):'')+'</p>':'')+'</div>'
+ // Igual ao modo Brasil (28/12/2026): escudos colados no placar, o nome do time a escalar em amarelo e o escudo dele na frente da pergunta.
+ const lado=n=>timeDoJogo(g,n).replace('club-badge','club-badge'+(n===g.t?' alvo-da-vez':''));
+ return '<div class="placar-do-jogo"><div class="confronto com-alvo" role="img" aria-label="'+esc(g.m+' '+a+' a '+b+' '+g.v+'. Escale '+(g.t==='Portugal'?'':artigo(g.t)+' ')+g.t)+'">'+lado(g.m)+'<span class="gols">'+placa(a)+'<i>x</i>'+placa(b)+'</span>'+lado(g.v)+'</div><p class="ficha-do-jogo">'+emblemaDaCopa(g)+' '+g.y+', '+esc(g.f)+(p?'. Nos pênaltis, '+p[0]+' a '+p[1]:'')+'</p>'+(s.done?'<p class="fonte">'+link(g.s[1],'Conferir a escalação')+', '+esc(g.s[0])+(g.ft?'. '+link(g.ft[1],'Técnico')+', '+esc(g.ft[0]):'')+'</p>':'')+'</div>'
 }
 const ARTIGO_A=new Set('Juventus|Inter de Milão|Roma|Lazio|Fiorentina|Sampdoria|Atalanta|Udinese|Salernitana|Reggina|Cremonese|Estrela Vermelha|Alemanha|Argentina|Itália|Inglaterra|Suécia|Holanda|Dinamarca|Bulgária|República Tcheca|França|Croácia|Turquia|Coreia do Sul|Grécia|Rússia|Espanha|Bélgica'.split('|'));
 const artigo=n=>ARTIGO_A.has(n)?'a':'o',noTime=n=>n==='Portugal'?'em Portugal':'n'+artigo(n)+' '+n,doTime=n=>n==='Portugal'?'de Portugal':'d'+artigo(n)+' '+n,peloTime=n=>n==='Portugal'?'por Portugal':'pel'+artigo(n)+' '+n;
@@ -97,7 +100,7 @@ function escalacao(){
  carregarNomes().catch(()=>{});
  const usadas=s.gastas||0,errados=s.tries.map(esc);
  const lado='<div class="lado-do-jogo">'+pecaPlacar()+'<div class="conta-erros"><div class="erros">'+placa(usadas,'','gasto')+' de '+CHANCES+' erros</div>'+(errados.length?'<ul class="riscados">'+errados.map(n=>'<li>'+n+'</li>').join('')+'</ul>':'')+'</div></div>';
- return (s.done?'':campoPalpite('Quem começou '+esc(noTime(g.t))+'?',vagaTec()>=0?'Jogador ou técnico':'Nome ou apelido',s.vistos||jogadoresAbertos().length<3?'':'<button class="light ver-dois" onclick="verDois()" aria-label="Ver dois jogadores que começaram jogando. Uma vez por partida">Ver <span>dois jogadores</span><span>2 nomes</span></button>').replace(/<\/div>$/,'<div class="dica-vaga">'+dicaVaga()+'</div></div>'))+lado+
+ return (s.done?'':campoPalpite(timeDoJogo(g,g.t,'').replace('club-badge','club-badge escudo-da-pergunta')+'<span>Quem começou '+esc(noTime(g.t))+'?</span>',vagaTec()>=0?'Jogador ou técnico':'Nome ou apelido',s.vistos||jogadoresAbertos().length<3?'':'<button class="light ver-dois" onclick="verDois()" aria-label="Ver dois jogadores que começaram jogando. Uma vez por partida">Ver <span>dois jogadores</span><span>2 nomes</span></button>').replace(/<\/div>$/,'<div class="dica-vaga">'+dicaVaga()+'</div></div>'))+lado+
  '<div class="pitch campo" style="--linhas:'+linhasCampo().length+'">'+linhasCampo().map(l=>'<div>'+l.map(vaga).join('')+'</div>').join('')+(vagaTec()>=0?'<aside class="area-tecnica">'+vaga(vagaTec())+'</aside>':'')+'</div>'
 }
 // Tocar numa vaga serve só para pedir a dica dela. O palpite é digitado no alto, em qualquer ordem.

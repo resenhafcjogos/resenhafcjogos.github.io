@@ -14,8 +14,8 @@ raiz.MOTOR={G:{},semente,sorte,nome:i=>(raiz.RESENHA_JOGADORES||{})[i][0]};
 // Frases e acontecimentos usados pelos jogos. Final: [copa, ano, campeão, país, vice, país, placares, pênaltis, fonte]
 // raiz.CONF: {modo:'br'|'eu'|'time', time, apelido}. raiz.LIGAS: {id:{nome,em,queda,cai,T:{ano:[clubes na ordem final]}}}
 (function(raiz){'use strict';const C=raiz.CONF||(raiz.CONF={modo:'br'});
-const CP={cdb:'Copa do Brasil',lib:'Libertadores',sul:'Sul-Americana',bra:'Brasileirão',ucl:'Champions League',copa:'Copa do Mundo',euro:'Eurocopa',uel:'Europa League',recopa:'Recopa Europeia',uecl:'Conference League',ing:'Campeonato Inglês',esp:'Campeonato Espanhol',ita:'Campeonato Italiano',car:'Carioca',pau:'Paulista',spa:'Supercampeonato Paulista',ban:'Copa Bandeirantes',tjh:'Torneio João Havelange',brb:'Série B',brc:'Série C',rsp:'Rio-São Paulo',cnm:'Copa Conmebol',rec:'Recopa',pli:'Primeira Liga',cca:'Copa dos Campeões',mer:'Copa Mercosul',sbr:'Supercopa do Brasil',slb:'Supercopa da Libertadores',mundial:'Mundial de Clubes'};
-const MASC=new Set(['bra','car','pau','spa','tjh','rsp','mundial','ing','esp','ita']),ART=Object.fromEntries(Object.keys(CP).map(c=>[c,MASC.has(c)?'o':'a']));
+const CP={cdb:'Copa do Brasil',lib:'Libertadores',sul:'Sul-Americana',bra:'Brasileirão',ucl:'Champions League',copa:'Copa do Mundo',euro:'Eurocopa',uel:'Europa League',recopa:'Recopa Europeia',uecl:'Conference League',ing:'Campeonato Inglês',esp:'Campeonato Espanhol',ita:'Campeonato Italiano',ale:'Campeonato Alemão',fra:'Campeonato Francês',por:'Campeonato Português',hol:'Campeonato Holandês',car:'Carioca',pau:'Paulista',spa:'Supercampeonato Paulista',ban:'Copa Bandeirantes',tjh:'Torneio João Havelange',brb:'Série B',brc:'Série C',rsp:'Rio-São Paulo',cnm:'Copa Conmebol',rec:'Recopa',pli:'Primeira Liga',cca:'Copa dos Campeões',mer:'Copa Mercosul',sbr:'Supercopa do Brasil',slb:'Supercopa da Libertadores',mundial:'Mundial de Clubes'};
+const MASC=new Set(['bra','car','pau','spa','tjh','rsp','mundial','ing','esp','ita','ale','fra','por','hol']),ART=Object.fromEntries(Object.keys(CP).map(c=>[c,MASC.has(c)?'o':'a']));
 const cp=(c,y)=>c==='uel'&&y<2010?'Copa da Uefa':CP[c];
 const PEQ=new Set(['Ipatinga','Barueri','Grêmio Prudente','América-RN','Joinville','Brasiliense','CSA','Remo','Santa Cruz','Paraná','São Caetano','Santo André']);
 const FEM=new Set(['Portuguesa','Chapecoense','Ponte Preta','LDU','Universidad de Chile','Universidad Católica','Juventus','Inter de Milão','Roma','Lazio','Fiorentina','Sampdoria','Atalanta','Real Sociedad','Udinese','Reggina','Salernitana','Cremonese','SPAL','Alemanha','Alemanha Ocidental','França','Itália','Espanha','Holanda','Argentina','Croácia','Inglaterra','Dinamarca','Grécia','República Tcheca']),SEM=new Set(['Portugal']);
@@ -145,8 +145,8 @@ G.escalado={R:3,N:6,META:14,serve:TODAS.length>=12,marca:p=>p[3]+p[8],
  // a partida guarda a própria meta (s.m): as que começaram na regra antiga continuam valendo 19
  meta:s=>s.m||19,
  // cinco ingressos errados para a partida i: o mesmo time, na menor janela de anos que der. Nunca dois jogos contra o mesmo rival na mesma copa do mesmo ano.
- vizinhos(i,r,ate){if(!porTime){porTime=new Map();for(const j of TODAS){const t=P()[j][8];porTime.has(t)?porTime.get(t).push(j):porTime.set(t,[j])}}
-  const p=P()[i],k=q=>q[0]+q[1]+rival(q),l=porTime.get(p[8]).filter(j=>j!==i&&k(P()[j])!==k(p)),cm=new Map(),em=j=>{if(!cm.has(j))cm.set(j,comum(p,P()[j]));return cm.get(j)};
+ vizinhos(i,r,ate,velhas){if(!porTime){porTime=new Map();for(const j of TODAS){const t=P()[j][8];porTime.has(t)?porTime.get(t).push(j):porTime.set(t,[j])}}
+  const p=P()[i],k=q=>q[0]+q[1]+rival(q),l=porTime.get(p[8]).filter(j=>j!==i&&!(velhas&&j>=raiz.ANTIGAS)&&k(P()[j])!==k(p)),cm=new Map(),em=j=>{if(!cm.has(j))cm.set(j,comum(p,P()[j]));return cm.get(j)};
   for(const[w,lim]of JANELAS.slice(0,ate)){const c=l.filter(j=>Math.abs(P()[j][1]-p[1])<=w&&em(j)<=lim);if(c.length<5)continue;
    // a partida certa pode ser a mais velha, a mais nova ou a do meio
    for(const a of r.mistura(Array.from({length:w+1},(_,x)=>p[1]-x))){const o=[],v=new Set();for(const j of r.mistura(c)){const q=P()[j];if(q[1]<a||q[1]>a+w||v.has(k(q)))continue;v.add(k(q));o.push(j);if(o.length===5)return o}}}return null},
@@ -154,9 +154,9 @@ G.escalado={R:3,N:6,META:14,serve:TODAS.length>=12,marca:p=>p[3]+p[8],
  fartas(){if(this.lf)return this.lf;const c=VALE.map(i=>{const p=P()[i],f=new Set([final(p)]);for(const j of VALE){const q=P()[j];if(q[1]===p[1]&&!f.has(final(q))&&p[9].filter(x=>q[9].some(z=>z[1]===x[1])).length<=7)f.add(final(q))}return f.size-1});
   for(let n=5;n>1;n--){const l=VALE.filter((_,k)=>c[k]>=n);if(l.length>=(TIME?30:100)||n===2&&l.length>=12)return this.lf=l}return this.lf=VALE},
  gera(r,fora,ano){const l=[],us=new Set(),DE=ano?this.fartas():VALE,ts=new Set();for(let k=0;k<3;k++){
-   if(ano===2){let ok=0;for(let z=0;z<600&&!ok;z++){const i=TODAS[r.i(TODAS.length)],p=P()[i],a=this.marca(p);if(us.has(a)||us.has(final(p))||z<400&&fora&&(fora.has(a)||z<200&&fora.has('t'+p[8]))||z<300&&(TIME?l.some(x=>Math.abs(P()[x.i][1]-p[1])<4):ts.has(p[8])))continue;
-     // no Europeu há poucas partidas de cada time: vale a menor janela que existir
-     const v=this.vizinhos(i,r,K.modo==='eu'||z>=240?99:z<80?3:z<160?5:8);if(!v)continue;us.add(a);us.add(final(p));ts.add(p[8]);l.push({i,o:r.mistura([i,...v])});ok=1}if(ok)continue}
+   if(ano>=2){const eu2=ano===2&&K.modo==='eu',DAQUI=eu2?VALE:TODAS;let ok=0;for(let z=0;z<600&&!ok;z++){const i=DAQUI[r.i(DAQUI.length)],p=P()[i],a=this.marca(p);if(us.has(a)||us.has(final(p))||z<400&&fora&&(fora.has(a)||z<200&&fora.has('t'+p[8]))||z<300&&(TIME?l.some(x=>Math.abs(P()[x.i][1]-p[1])<4):ts.has(p[8])))continue;
+     // regra 3: a mesma, com as partidas das ligas europeias. A regra 2 do Europeu, de poucos anos vizinhos, só vale para quem já estava no meio dela
+     const v=this.vizinhos(i,r,eu2||z>=240?99:z<80?3:z<160?5:8,eu2);if(!v)continue;us.add(a);us.add(final(p));ts.add(p[8]);l.push({i,o:r.mistura([i,...v])});ok=1}if(ok)continue}
    for(let z=0;;z++){const i=DE[r.i(DE.length)],p=P()[i];if(z<200&&fora&&fora.has(final(p))||us.has(final(p)))continue;
    const lim=z<60?6:z<160?7:z<400?8:10,o=[i],f=new Set([final(p)]),bom=j=>{const q=P()[j];return!f.has(final(q))&&P()[i][9].filter(x=>q[9].some(z=>z[1]===x[1])).length<=lim};
    // dois do mesmo clube em outros anos, dois da mesma época e um qualquer

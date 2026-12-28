@@ -35,7 +35,7 @@ function emb(c,p=''){
  else for(const n of p==='EQU'&&NO_SITE[c]?[...NO_SITE[c],c]:[c,...(NO_SITE[c]||[])]){if(p==='EQU'&&c==='Barcelona'&&n===c)break;h=soImg(emblema('clube',n,{pais:p}),c)||soImg(clubeComEscudo(n,'','',p),c)||(EU?soImg(clubeComEscudo(Object.keys(clubs).find(x=>clubs[x]===n)||n,''),c):'');if(h)break}
  escudos.set(ch,h||=sigla(c));return h
 }
-const copa=(n,y)=>soImg(emblema('liga',n==='Copa do Mundo'&&y?'copa'+y:n==='Copa da Uefa'?'Europa League':({'Campeonato Inglês':'ing','Campeonato Espanhol':'esp','Campeonato Italiano':'ita'})[n]||n),n)||window.TACA_EMB?.(n)||sigla(n);
+const copa=(n,y)=>soImg(emblema('liga',n==='Copa do Mundo'&&y?'copa'+y:n==='Copa da Uefa'?'Europa League':({'Campeonato Inglês':'ing','Campeonato Espanhol':'esp','Campeonato Italiano':'ita','Campeonato Alemão':'ale','Campeonato Francês':'fra','Campeonato Português':'por','Campeonato Holandês':'hol'})[n]||n),n)||window.TACA_EMB?.(n)||sigla(n);
 const rosto=id=>foto(id>0?id:0,'jogo','h').replace('class="retrato','class="r retrato').replace(/ data-j="[^"]*"/,'');
 const RFC={emb,copa,foto:rosto,calmo,esc:t=>esc(t),fonte:(u,t='fonte')=>link(u,t),aviso:t=>toast(t)};
 // arrastar: pega um [data-arrasta] e solta em [data-solta]. Toque simples continua sendo clique.
@@ -45,11 +45,13 @@ RFC.arrasta=(X,solta)=>{const raiz=X.cena.getRootNode();X.cena.querySelectorAll(
  const larga=ok=>{el.onpointermove=el.onpointerup=el.onpointercancel=null;el.style.opacity='';if(c){c.remove();alvo?.classList.remove('mira');const para=ev=>{ev.stopPropagation();ev.preventDefault()};el.addEventListener('click',para,{capture:true,once:true});setTimeout(()=>el.removeEventListener('click',para,{capture:true}),50);if(ok&&alvo)solta(el,alvo)}};
  el.onpointerup=()=>larga(1);el.onpointercancel=()=>larga(0)}})};
 
+// As partidas das ligas europeias vêm num formato leve: nomes, clubes e fontes uma vez só, e cada partida com os números deles.
+const porExtenso=({clubes:C,paises:A,fontes:U,nomes:J,partidas:P})=>P.map(([c,d,a,b,x,y,fora,u,p,l])=>[c,+d.slice(0,4),'',d,C[a],C[b],[x,y],'',C[fora?b:a],l.map(i=>[J[i],i]),U[u],A[p],A[p]]);
 function abreMundo(){
  // se outro destes jogos abriu primeiro, as partidas a mais ainda não tinham baixado: refaz
- if(mundo&&(!BR||mundo.raiz.ANTIGAS||!window.DADOS_NOVOS['partidas-escalado']))return mundo;const N=window.DADOS_NOVOS,D=N['motores-saber-dados'],raiz={...D,CONF:{...D.CONF}};
+ if(mundo&&(mundo.raiz.ANTIGAS||!window.DADOS_NOVOS['partidas-escalado']))return mundo;const N=window.DADOS_NOVOS,D=N['motores-saber-dados'],raiz={...D,CONF:{...D.CONF}};
  // Só Pela Escalação: as partidas a mais entram depois das de sempre, para nenhum número antigo mudar.
- if(BR&&N['partidas-escalado']){raiz.ANTIGAS=D.PARTIDAS.length;raiz.PARTIDAS=[...D.PARTIDAS,...N['partidas-escalado']]}
+ const mais=N['partidas-escalado'];if(mais){raiz.ANTIGAS=D.PARTIDAS.length;raiz.PARTIDAS=[...D.PARTIDAS,...(Array.isArray(mais)?mais:porExtenso(mais))]}
  if(typeof PERIODO!=='undefined'&&!PERIODO.tudo)Object.assign(raiz.CONF,{ini:PERIODO.ini,fim:PERIODO.fim});
  const {MOTOR,FATOS}=N['motores-saber'](raiz),def={};RFC.G=MOTOR.G;
  // cada tela só existe se o jogo tiver dados no período escolhido
@@ -68,12 +70,12 @@ function X(id){let x=abertas.get(s);if(x)return x;const dono=s,{G,def}=mundo,viv
 const topo=x=>x.def.topo?'<div class="sb-topo">'+x.def.topo(x).replaceAll('class="placar"','class="sb-p"')+'</div>':'';
 const FALTA={rede:'Este jogo usa o Brasileirão de pontos corridos, de 2006 para cá, e precisa de pelo menos cinco anos.',resto:'Faltam jogos ou fichas neste período para montar este desafio.'};
 const jogo=([id,m,nome,chamada,medida])=>({id,nome,versao:1,unidade:0,medida,chamada,classe:'sb-jogo sb-'+m,passos:PASSOS[m],
- arquivos:[...(BR?['saber-'+m,'partidas-escalado']:[]),'motores-saber-dados','motores-saber','motores-saber-telas'],
+ arquivos:[...(BR?['saber-'+m]:[]),...(m==='escalado'&&!TIME?['partidas-escalado']:[]),'motores-saber-dados','motores-saber','motores-saber-telas'],
  regra(){return mundo?.def[m]?.regra||chamada},
  fonte:()=>mundo?.def[m]?.dados||'Os dados e as fontes de cada resposta aparecem no fim da partida.',
  sortear(n){const w=abreMundo();if(!w.def[m])return{falta:1};if(m==='escalado'&&mode==='dia'&&!s.e)s.ano=n<PRIMEIRO_DIA+2?0:2;if(BR&&mode==='dia'){const d=window.DADOS_NOVOS['saber-'+m];return m==='cao'?w.G.cao.gera(w.sorte('cao'+d.sementes[((n-PRIMEIRO_DIA)%DIAS+DIAS)%DIAS])):d.dias[((n-PRIMEIRO_DIA)%DIAS+DIAS)%DIAS]}if(m!=='escalado')return w.G[m].gera(w.sorte(id+'-'+n));
-  // s.ano: 0, a regra do começo; 1, seis jogos do mesmo ano; 2, seis jogos do mesmo time em anos vizinhos. Quem já abriu nome ou rasgou ingresso termina como começou.
-  const e=s.e,virgem=!e||mode==='treino'&&!(typeof duelo!=='undefined'&&duelo)&&!s.done&&!e.fim&&!e.h.length&&!e.x.length&&e.ab===1;if(virgem&&mode!=='dia'){s.ano=2;if(e)e.m=14}return w.G[m].gera(w.sorte(id+'-'+n),null,s.ano)},
+  // s.ano: 0, a regra do começo; 1, seis jogos do mesmo ano; 2, seis jogos do mesmo time em anos vizinhos; 3, a mesma no Europeu, já com as partidas das ligas. Quem já abriu nome ou rasgou ingresso termina como começou.
+  const e=s.e,virgem=!e||mode==='treino'&&!(typeof duelo!=='undefined'&&duelo)&&!s.done&&!e.fim&&!e.h.length&&!e.x.length&&e.ab===1;if(virgem&&mode!=='dia'){s.ano=EU?3:2;if(e)e.m=14}return w.G[m].gera(w.sorte(id+'-'+n),null,s.ano)},
  inicio(){s.e=g.falta?{fim:''}:mundo.G[m].ini(g,s.ano!==0)},
  tela(){if(g.falta)return['',s.done?'':'<div class="sb-falta"><p>'+(FALTA[m]||FALTA.resto)+'</p><p>Troque o período na tela dos jogos.</p></div>'];
   if(s.done&&!s.e.fim)s.e.fim=s.win?'ganhou':s.desistiu?'desistiu':'perdeu';return[s.done?'':topo(X(m)),'<div class="sb-casa"></div>']},
@@ -91,6 +93,6 @@ const jogo=([id,m,nome,chamada,medida])=>({id,nome,versao:1,unidade:0,medida,cha
  partilha(){return mundo.G[m].texto(g,s.e)}
 });
 LOGOS.push(...META.map(x=>SELO[x[1]]));
-Novos.juntar(META.map(jogo),'<h3>Cai na Rede, Caô do Zé, Rebobina, Dança das Cadeiras, Só Pela Escalação e Figurinha Virada</h3><p>Estes seis usam sempre os próprios dados, conferidos em 27/12/2026. '+(TIME?'As goleadas, estreias, escalações e técnicos vêm das fichas de jogo do banco do time, com o link no fim da partida. A classificação do Brasileirão vem do Brasileirao_Dataset, no GitHub.':EU?'As finais vêm da Wikipédia, os técnicos campeões, das listas da Wikipédia, e a classificação dos campeonatos Inglês, Espanhol e Italiano foi calculada com os resultados do engsoccerdata e do openfootball, no GitHub.':'As finais, escalações e técnicos são os mesmos do Caminho da Taça e da Escalação. A classificação do Brasileirão foi calculada com os resultados do Brasileirao_Dataset, no GitHub. As vendas são do Transfermarkt.')+' O Seu Zé é inventado, e o caô dele também: ele só fala de clubes e seleções.</p>')
+Novos.juntar(META.map(jogo),'<h3>Cai na Rede, Caô do Zé, Rebobina, Dança das Cadeiras, Só Pela Escalação e Figurinha Virada</h3><p>Estes seis usam sempre os próprios dados, conferidos em 27/12/2026. '+(TIME?'As goleadas, estreias, escalações e técnicos vêm das fichas de jogo do banco do time, com o link no fim da partida. A classificação do Brasileirão vem do Brasileirao_Dataset, no GitHub.':EU?'As finais vêm da Wikipédia, os técnicos campeões, das listas da Wikipédia, e a classificação dos campeonatos Inglês, Espanhol e Italiano foi calculada com os resultados do engsoccerdata e do openfootball, no GitHub. Os titulares das partidas de liga vêm do European Soccer Database, no Kaggle (2008 a 2016, licença ODbL), do footballStats (Inglês de 1994 a 1998) e do Fantasy-Premier-League (Inglês de 2022 para cá), os dois no GitHub.':'As finais, escalações e técnicos são os mesmos do Caminho da Taça e da Escalação. A classificação do Brasileirão foi calculada com os resultados do Brasileirao_Dataset, no GitHub. As vendas são do Transfermarkt.')+' O Seu Zé é inventado, e o caô dele também: ele só fala de clubes e seleções.</p>')
 Novos.saber=()=>mundo;Novos.saberEmb={emb,copa};
 })();

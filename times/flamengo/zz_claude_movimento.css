@@ -59,7 +59,7 @@ dialog:not([open])::backdrop{opacity:0;pointer-events:none}
 #modal .row .balao{color:#fff;font-size:14px;line-height:1.4;text-align:left}
 
 /* Partida */
-.chao:not(.draw){position:relative}.sobra{pointer-events:none;z-index:3}
+.chao:not(.draw):not(.area-tecnica){position:relative}.sobra{pointer-events:none;z-index:3}
 .slot,.connect,.footballer,.match .slot b{position:relative}
 .footballer{isolation:isolate;overflow:hidden}
 .flash{position:absolute;inset:0;z-index:4;background:#fff;opacity:0;pointer-events:none}

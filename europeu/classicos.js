@@ -8,6 +8,8 @@ const timeDoJogo=(e,n,rotulo)=>e.c==='ucl'?clubeComEscudo(siglaDe(n)||n,rotulo):
 const CHANCES=6,JOGOS_ESC=ESCALACOES.filter(e=>!e.r);
 const VAGAS={GOL:['Goleiro','GOL','gol'],LD:['Lateral-direito','LD','ld'],ZAG:['Zagueiro','ZAG','def'],LAT:['Lateral','LAT','def'],DEF:['Defensor','DEF','def'],LE:['Lateral-esquerdo','LE','le'],VOL:['Volante','VOL','meio'],MC:['Meio-campo','MEIO','meio'],MEI:['Meia','MEIA','meio'],ATA:['Atacante','ATA','ata'],TEC:['Técnico','TEC','tec']};
 // Técnico (pedido do Marcos, 27/12/2026): a 12ª vaga da Escalação, igual à do modo Brasil. Nome e fonte no zz_claude_tecnicos.js. Vale no treino e, no desafio do dia, de 28/12/2026 em diante. Partida sem técnico confirmado fica com 11.
+// Quem não tem ficha na base pode ter foto: FOTOS.sem guarda o número dela pelo nome da escalação.
+const fotoDe=(nome,id)=>id>0?id:TEM_FOTOS&&FOTOS.sem?.[nome]||0;
 const TEC_DESDE='2026-12-28',TEM_TEC=typeof TECNICOS!=='undefined';
 function comTecnico(e){
  const t=TEM_TEC&&TECNICOS.de[[e.c,e.d,e.f,e.t].join('|')];if(!t)return e;
@@ -93,7 +95,7 @@ function linhasCampo(){
 function vaga(i){
  const p=g.x[i][0],nome=nomeVaga(g.x[i]),v=viuVaga(i),ok=s.picks[i]||v,[longo,curto]=VAGAS[p],dica=s.dicas?.[i];
  const texto=ok||s.done?esc(nome):dica?esc(pista(nome)):'';
- return '<button data-i="'+i+'" class="slot '+(v?'good visto':ok?'good':s.done?'alt':'')+(dica&&!ok&&!s.done?' com-dica':'')+(!ok&&!s.done&&i===selected?' escolhida':'')+'" '+(ok||s.done?'disabled':'onclick="escalar('+i+')"')+' aria-label="'+longo+' · '+(ok||s.done?esc(nome)+(v?', mostrado pela ajuda':''):'vaga aberta')+'"><small>'+curto+'</small>'+(ok||s.done?foto(Math.max(0,g.x[i][2]),'aberta','h'):'')+'<b>'+texto+'</b></button>'
+ return '<button data-i="'+i+'" class="slot '+(v?'good visto':ok?'good':s.done?'alt':'')+(dica&&!ok&&!s.done?' com-dica':'')+(!ok&&!s.done&&i===selected?' escolhida':'')+'" '+(ok||s.done?'disabled':'onclick="escalar('+i+')"')+' aria-label="'+longo+' · '+(ok||s.done?esc(nome)+(v?', mostrado pela ajuda':''):'vaga aberta')+'"><small>'+curto+'</small>'+(ok||s.done?foto(fotoDe(g.x[i][1],g.x[i][2]),'aberta','h'):'')+'<b>'+texto+'</b></button>'
 }
 const pista=n=>n.split(' ').map(w=>w[0]+'•'.repeat(Math.max(1,w.length-1))).join(' ');
 function escalacao(){
@@ -120,7 +122,7 @@ function nomesNaTela(){
  if(norm(q).length<2)return mostrarLista('');
  if(!listaNomes){mostrarLista('<p class="carregando">Carregando jogadores…</p>');return void carregarNomes().then(()=>$('#query')&&nomesNaTela()).catch(()=>mostrarLista('<p>A lista de jogadores não carregou.</p><p><button class="light" onclick="nomesNaTela()">Tentar de novo</button></p>'))}
  achados=buscarNomes(q);
- mostrarLista(achados.length?achados.slice(0,20).map((r,i)=>'<button class="row" onclick="palpiteEscalacao('+i+')">'+pessoa(r.ids.length>1||r.soTec?0:r.ids[0],'<b>'+esc(r.nome)+'</b><small>'+(r.tec&&vagaTec()>=0?'técnico'+(r.soTec&&!r.completo&&!apelidoAchado(r,q)?'':', '):'')+(r.ids.length>1?esc([r.ids.length+' jogadores com esse nome'+(r.ano?', de '+idadeDe(0,r.ano):', sem ficha completa na base'),apelidoAchado(r,q)].filter(Boolean).join(', ')):esc([r.completo,r.ano&&idadeDe(r.ids[0],r.ano),apelidoAchado(r,q)].filter(Boolean).join(', ')))+'</small>','jogo','h')+'</button>').join('')+(achados.length>20?'<p>Digite mais letras para refinar.</p>':''):'<p>Nenhum '+(vagaTec()>=0?'jogador ou técnico':'jogador')+' com esse nome na base. Tente outro.</p>')
+ mostrarLista(achados.length?achados.slice(0,20).map((r,i)=>'<button class="row" onclick="palpiteEscalacao('+i+')">'+pessoa(r.ids.length>1?0:fotoDe(r.nome,r.soTec?0:r.ids[0]),'<b>'+esc(r.nome)+'</b><small>'+(r.tec&&vagaTec()>=0?'técnico'+(r.soTec&&!r.completo&&!apelidoAchado(r,q)?'':', '):'')+(r.ids.length>1?esc([r.ids.length+' jogadores com esse nome'+(r.ano?', de '+idadeDe(0,r.ano):', sem ficha completa na base'),apelidoAchado(r,q)].filter(Boolean).join(', ')):esc([r.completo,r.ano&&idadeDe(r.ids[0],r.ano),apelidoAchado(r,q)].filter(Boolean).join(', ')))+'</small>','jogo','h')+'</button>').join('')+(achados.length>20?'<p>Digite mais letras para refinar.</p>':''):'<p>Nenhum '+(vagaTec()>=0?'jogador ou técnico':'jogador')+' com esse nome na base. Tente outro.</p>')
 }
 function palpiteEscalacao(n){
  // Vale o nome, não a posição: quem foi titular entra direto na vaga dele.

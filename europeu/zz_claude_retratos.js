@@ -44,7 +44,7 @@ function creditoFoto(h){
  (lotesFoto[n]??=new Promise((ok,erro)=>{const t=document.createElement('script');t.src='fotos/creditos/'+n+'.js';t.onload=ok;t.onerror=()=>{delete lotesFoto[n];erro()};document.head.append(t)})).then(()=>{
   const el=modal.querySelector('[data-foto="'+h+'"]'),c=CREDITOS_FOTOS[n]?.[h];if(!el||!c)return;
   const [fonte,url,direitos,licenca,autor]=c,recorte=FOTOS.h[h].length>=5&&licenca?' · recorte':'';
-  el.innerHTML='Foto: '+(autor?esc(autor)+' · ':'')+link(url,fonte)+(direitos?' · '+(licenca?link(licenca,direitos):esc(direitos.replace(/\.$/,''))):'')+recorte
+  el.innerHTML='Foto: '+(autor?esc(autor)+' · ':'')+(url?link(url,fonte):esc(fonte))+(direitos?' · '+(licenca?link(licenca,direitos):esc(direitos.replace(/\.$/,''))):'')+recorte
  }).catch(()=>{})
 }
 function fontesFotos(){

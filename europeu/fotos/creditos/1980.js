@@ -1,0 +1,1 @@
+CREDITOS_FOTOS[1980]={"990001":["enviada ao site","","Autor e origem não informados.","",""],"990002":["enviada ao site","","Autor e origem não informados.","",""],"990003":["enviada ao site","","Autor e origem não informados.","",""]};

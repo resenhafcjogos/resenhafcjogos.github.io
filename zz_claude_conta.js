@@ -166,10 +166,11 @@ function pagina(){
  app.querySelector('.editor').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)escolher(b)});pintar()
 }
 function privacidade(){
- app.innerHTML='<section class="panel privacidade"><h1>Privacidade</h1><p>Dá para jogar tudo sem conta. Nesse caso, o que você joga fica só no seu aparelho.</p>'+
+ app.innerHTML='<section class="panel privacidade"><h1>Privacidade</h1><p>Dá para jogar tudo sem conta. Nesse caso, as suas partidas ficam só no seu aparelho.</p>'+
  '<h3>Se você entrar com o Google</h3><p>O Google informa o seu e-mail, o seu nome e o endereço da sua foto. O site usa o e-mail só para saber que é você, sugere o seu primeiro nome como apelido e não mostra a foto. Junto, ficam guardados o seu boneco, o apelido, os pontos, quais desafios valeram esses pontos, os seus duelos de 1x1 e as partidas do dia, de hoje e de ontem, para você continuar em outro aparelho.</p>'+
  '<h3>Onde fica</h3><p>No banco de dados do Resenha FC, no serviço Supabase, em São Paulo. A sua entrada fica salva neste navegador até você sair.</p>'+
- '<h3>Quem vê</h3><p>Só você vê o seu e-mail. No 1x1, quem recebe o seu link vê o seu apelido, o boneco e o nível, e o rival vê também se você acertou e em quanto tempo. Quem cuida do Resenha FC tem acesso ao banco para manter o serviço. Nada é vendido, e não há anúncio nem rastreador.</p>'+
+ '<h3>Quem vê</h3><p>Só você vê o seu e-mail. No 1x1, quem recebe o seu link vê o seu apelido, o boneco e o nível, e o rival vê também se você acertou e em quanto tempo. Quem cuida do Resenha FC tem acesso ao banco para manter o serviço. Nada é vendido, e não há anúncio.</p>'+
+ '<h3>Contagem de visitas</h3><p>O site conta quantas pessoas entram, em que modo, em quais jogos e se foi pelo aplicativo, com o serviço GoatCounter. Ele recebe o país, o idioma, o navegador, o sistema, o tamanho da tela e o nome do site de onde você veio. Não usa cookie, não guarda o seu endereço IP e não sabe quem você é: a contagem não se liga à sua conta.</p>'+
  '<h3>Como apagar</h3><p>Em Meu boneco, toque em Apagar a conta. O cadastro, o boneco, os pontos, as partidas do dia e os duelos que você criou somem na hora.</p>'+
  '<h3>Menores de 13 anos</h3><p>Joguem sem conta, ou peçam a um responsável para entrar com a dele.</p><p><a href="#boneco">Voltar ao boneco</a></p></section>'
 }

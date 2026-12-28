@@ -30,6 +30,8 @@ function barra(){
   '<button type="button" aria-expanded="false" aria-controls="lista-times"'+(AQUI?' aria-current="page"':'')+'>'+(t?img(t)+'<span class="so-leitor">Meu time: </span>'+t.nome:'Meu Time')+'<i class="seta" aria-hidden="true"></i></button><div class="escolha-time" id="lista-times" hidden>'+lista(t)+'</div></nav>');
  const b=document.querySelector('#app .modos button');b.onclick=()=>abrir(b.getAttribute('aria-expanded')!=='true')
 }
+// O contador de visitas, igual nos seis modos.
+{const e=document.createElement('script');e.src=RAIZ+'zz_claude_visitas.js';document.head.append(e)}
 const app=document.getElementById('app');if(!app)return;
 new MutationObserver(barra).observe(app,{childList:true});barra();
 // Fecha com Esc, com um toque fora ou no time em que já está.

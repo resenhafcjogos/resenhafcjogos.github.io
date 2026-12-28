@@ -145,7 +145,7 @@ const META=30,posicao=jogo('vale-a-posicao',false,n=>M.lista(D,n,0),{nome:'Vale 
 });
 
 // ---------- 51. Duelo dos Dez
-// Desde 28/12/2026 o 1º vale 10 e o 10º vale 1. s.inv marca as partidas da conta nova; as de antes terminam na conta delas.
+// Desde 28/12/2026 o 1º vale 10 e o 10º vale 1. s.inv marca as partidas da conta nova. A que estava aberta passa para ela; só a que já tinha terminado fica na conta antiga.
 const valeDez=k=>s.inv?10-k:k+1;
 const dueloDez=jogo('duelo-dos-dez',false,n=>M.lista(D,n,2),{nome:'Duelo dos Dez',chamada:'Um nome você, um nome o Seu Zé.',
  regra:'Um nome de cada vez. <b>O 1º da lista vale 10, o 10º vale 1</b>, e quem errar três vezes para. Vence quem somar mais.',
@@ -163,6 +163,7 @@ const dueloDez=jogo('duelo-dos-dez',false,n=>M.lista(D,n,2),{nome:'Duelo dos Dez
   else{const x=g.l.find(y=>y[1]===g.l[k][1]&&!s.f.includes(y[0])),v=M.vaga(g,s.f,x[0]);s.f[v]=x[0];s.dono[v]=1;s.diz=G(x[0])[1]+', '+(v+1)+'º. Anota aí.'}
   this.troca(1)},this.errei()<3?1100:650,true)},
  tela(){
+  if(!s.done)s.inv=1;
   const t=tabela({clube:()=>1,pontos:valeDez,quem:k=>s.dono[k]?'ze':'eu'});
   if(s.done)return ['',chao('<h3>'+esc(g.t)+'</h3><p class="es-chave"><span class="eu">Você</span><span class="ze-cor">Seu Zé</span></p>'+t+fonteLista())];
   return [barra(marcas(['Você',this.soma(0),'gema'],['Seu Zé',this.soma(1)]),vidas(Math.min(3,this.errei())))+campo(esc(g.t),s.vez?'Vez do Seu Zé':'Sua vez: diga um nome','',s.vez),

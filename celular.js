@@ -102,7 +102,9 @@
    trocar(90);
   }catch{barraNova(null);buscando='';atualizar();responder('Não deu para baixar. Confira a internet e tente de novo.')}
  }
- async function mostrarVersao(){try{const c=(await caches.keys()).find(x=>x.includes(':app-'));const e=pop.querySelector('#versao-app');if(c&&e)e.textContent='Versão '+c.split(':app-')[1].slice(0,4)}catch{}}
+ // A versão que está rodando nesta tela é a que estava guardada quando a página abriu. Outra pode ter chegado depois, por trás.
+ const guardada=async()=>{try{return (await caches.keys()).find(x=>x.includes(':app-'))?.split(':app-')[1].slice(0,4)||''}catch{return ''}},rodando=guardada();
+ async function mostrarVersao(){const v=await rodando||await guardada(),e=pop.querySelector('#versao-app');if(v&&e)e.textContent='Versão '+v+(atualizacao?'. Já chegou outra: toque em Atualizar agora':'')}
  botao.onclick=()=>{
   // As partidas estão guardadas a cada jogada: recarregar não perde nada.
   if(atualizacao&&navigator.onLine){botao.disabled=true;return trocar(0)}

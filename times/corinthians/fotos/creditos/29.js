@@ -1,0 +1,1 @@
+CREDITOS_FOTOS[29]={"14714": ["Meu Timão", "https://www.meutimao.com.br/jogador-do-corinthians/rafinha", "Sem licença livre confirmada.", "", ""]};

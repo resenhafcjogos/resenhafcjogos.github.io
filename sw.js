@@ -12,7 +12,16 @@ const arquivos = new Set(self.PACOTE.arquivos.map(path => path==='index.html' ? 
 
 const SEM_VARIAR={ignoreVary:true};
 
-// Não ativar uma versão incompleta. Completa, ela assume na hora (pedido do Marcos, 24/12/2026): quem está jogando continua na página aberta, e a próxima visita, o F5 ou o botão Atualizar já trazem a nova.
+// Conta aos sites abertos quanto da versão nova já chegou, em bytes lidos: é a barra do botão Atualizar (celular.js).
+let lidos=0,avisado=0;
+function avisar(fim){
+ const t=Date.now();if(!fim&&t-avisado<150)return;avisado=t;
+ self.clients.matchAll({includeUncontrolled:true,type:'window'}).then(l=>l.forEach(c=>c.postMessage({tipo:'baixando',lidos,total:self.PACOTE.bytes}))).catch(()=>{})
+}
+async function medir(r){
+ try{const le=r.body.getReader();for(;;){const {done,value}=await le.read();if(done)return;lidos+=value.byteLength;avisar()}}catch{ /* Sem a medida, a versão entra do mesmo jeito. */ }
+}
+// Não ativar uma versão incompleta. Completa, ela assume na hora (24/12/2026): quem está jogando continua na página aberta, e a próxima visita, o F5 ou o botão Atualizar já trazem a nova.
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache = await caches.open(principal);
  const fila = Array.from(arquivos);
@@ -22,10 +31,12 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
    const r = await fetch(url,{cache:'no-cache',credentials:'same-origin'});
    if (!r.ok || (url===raiz ? r.redirected : /text\/html/i.test(r.headers.get('content-type')||'')))
     throw new Error('Arquivo ausente no pacote: '+url);
-   await cache.put(url,r);
+   const copia=r.clone();
+   await Promise.all([cache.put(url,r),medir(copia)]);
   }
  }
  await Promise.all(Array.from({length:5},baixar));
+ avisar(true);
  await self.skipWaiting();
 })()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{

@@ -70,10 +70,20 @@
   pop.querySelector('#instalar-direto').hidden=!convite||instalado;
   pop.querySelector('#instrucoes').hidden=!!convite||instalado;
  }
- // O botão do app (pedido do Marcos, 24/12/2026): procura, baixa e troca, sem fechar nada.
+ // A barra do Atualizar (28/12/2026). O desenho está no index.html, porque ela continua depois de recarregar. Baixar vai até 90%; abrir a página, o resto. Versão que já chegou começa em 0%, só com a parte de abrir.
+ let recebido={lidos:0,total:0},quieto=0,seguir=null;
+ if(suportado)navigator.serviceWorker.addEventListener('message',e=>{if(e.data?.tipo==='baixando'){recebido=e.data;quieto=0;seguir?.()}});
+ const barraNova=(p,t)=>window.barraDeAtualizar?.(p,t);
+ function trocar(de){
+  try{sessionStorage.setItem('resenha.atualizando',JSON.stringify({t:Date.now(),de,n:document.querySelectorAll('script[src]').length}))}catch{}
+  barraNova(de,'Abrindo a versão nova');
+  // Um instante para a barra aparecer antes de a página recarregar.
+  setTimeout(()=>location.reload(),80)
+ }
+ // O botão do app (24/12/2026): procura, baixa e troca, sem fechar nada.
  const responder=t=>{const r=pop.querySelector('#resposta-app');if(r)r.textContent=t};
  async function procurar(){
-  if(atualizacao)return location.reload();
+  if(atualizacao)return trocar(0);
   if(buscando)return;
   buscando='Procurando';responder('');atualizar();
   try{
@@ -81,15 +91,21 @@
    await reg.update();ultima=Date.now();
    const sw=reg.installing||reg.waiting;
    if(!sw){buscando='';atualizar();return responder('Você já está com a versão mais nova.')}
-   buscando='Baixando';responder('Baixando a versão nova. Pode levar um minuto.');atualizar();
-   await new Promise((ok,ruim)=>{const ver=()=>sw.state==='activated'?ok():sw.state==='redundant'&&ruim(new Error('não baixou'));sw.addEventListener('statechange',ver);ver()});
-   location.reload();
-  }catch{buscando='';atualizar();responder('Não deu para buscar. Confira a internet e tente de novo.')}
+   buscando='Baixando';atualizar();quieto=0;
+   seguir=()=>barraNova(recebido.total?90*Math.min(1,recebido.lidos/recebido.total):0,'Baixando a versão nova');seguir();
+   let parado;
+   try{await new Promise((ok,ruim)=>{
+    const ver=()=>sw.state==='activated'?ok():sw.state==='redundant'&&ruim(new Error('não baixou'));sw.addEventListener('statechange',ver);ver();
+    // Sem internet, ou 40 segundos sem chegar nada: a barra sai e a pessoa volta ao site. Conta de segundo em segundo, para o tempo com a tela apagada não valer.
+    parado=setInterval(()=>{if(!navigator.onLine||++quieto>40)ruim(new Error('parou'))},1000)
+   })}finally{clearInterval(parado);seguir=null}
+   trocar(90);
+  }catch{barraNova(null);buscando='';atualizar();responder('Não deu para baixar. Confira a internet e tente de novo.')}
  }
  async function mostrarVersao(){try{const c=(await caches.keys()).find(x=>x.includes(':app-'));const e=pop.querySelector('#versao-app');if(c&&e)e.textContent='Versão '+c.split(':app-')[1].slice(0,4)}catch{}}
  botao.onclick=()=>{
   // As partidas estão guardadas a cada jogada: recarregar não perde nada.
-  if(atualizacao&&navigator.onLine){botao.disabled=true;return location.reload()}
+  if(atualizacao&&navigator.onLine){botao.disabled=true;return trocar(0)}
   const instrucoes=ios?'No Safari, toque em <b>Compartilhar</b>, depois em <b>Adicionar à Tela de Início</b>. Ative <b>Abrir como App da Web</b>, se aparecer, e toque em <b>Adicionar</b>.':
    'No Chrome, abra o menu <b>⋮</b> e procure <b>Adicionar à tela inicial</b> ou <b>Instalar aplicativo</b>. Se já instalou, abra pelo ícone do Resenha FC.';
   abrir(instalado?'Meu aplicativo':'Instalar Resenha FC','<div class="app-conteudo"><div class="app-identidade"><img src="app-192.png" width="64" height="64" alt=""><div><b>Resenha FC</b><span>Futebol brasileiro</span><small id="versao-app"></small></div></div><p id="instrucoes">'+instrucoes+'</p><button type="button" class="primary" id="instalar-direto" hidden>Instalar aplicativo</button><button type="button" class="light" id="buscar-atualizacao">Buscar atualização</button><p id="resposta-app" role="status"></p><p id="estado-app"></p><div id="offline-app"></div><p>Seu progresso fica salvo neste navegador ou aplicativo, neste aparelho.</p></div>');

@@ -111,3 +111,9 @@ header .nav nav{margin-left:auto}
 /* Versão nova pronta: o botão muda de cor. */
 #instalar.tem-nova{background:var(--gema);color:var(--preto)}#instalar.tem-nova svg{color:var(--grena)}
 #buscar-atualizacao{width:100%;margin:14px 0 0;min-height:48px;justify-content:center;background:var(--creme)}#buscar-atualizacao:disabled{opacity:.7}#resposta-app{min-height:1.4em;margin:8px 0 0}#versao-app{display:block;font-size:14px;color:var(--cinza)}
+/* A barra do Atualizar. */
+#atualizando{width:min(420px,calc(100% - 32px));max-width:none;margin:auto;padding:22px 22px 18px;border:0;background:var(--cal);color:var(--preto);box-shadow:var(--sombra)}#atualizando::backdrop{background:#2a0a14cc}
+#atualizando h2{margin:0 0 14px;font:400 28px/1.05 var(--pintada);color:var(--grena);text-wrap:balance}
+#atualizando .trilho{height:22px;background:#d8d1c0;overflow:hidden}#atualizando .trilho i{display:block;height:100%;width:0;background:var(--grena);transition:width .2s linear}
+#atualizando p{display:flex;align-items:center;gap:12px;margin:14px 0 0;font-size:17px;line-height:1.25}#atualizando .placa{flex:none;min-width:78px}
+@media(prefers-reduced-motion:reduce){#atualizando .trilho i{transition:none}}

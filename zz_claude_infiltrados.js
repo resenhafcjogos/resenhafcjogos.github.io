@@ -407,10 +407,14 @@ const portaria=jogo({id:'portaria',nome:'Portaria',
    (parado?botao('abrirPortao',s.f==='pausa'?'Continuar':'Abrir o portão','primary','id="abrir"'):'<div class="torcedor" id="torcedor">'+rosto(a.id)+'<b>'+nome(a.id)+'</b><small>'+fichinha(a.id)+'</small><em class="diz-entra">Entra</em><em class="diz-barra">Barrado</em></div>')+
    '</div><div class="botoes-porta">'+botao('barrar','<kbd>←</kbd> Barrar','barrar','id="barrar" '+(parado?'disabled':''))+botao('entrar','Deixar entrar <kbd>→</kbd>','deixar','id="entrar" '+(parado?'disabled':''))+'</div></div>']
  },
- depois(){if(!s.done&&(s.f==='jogo'||s.f==='troca'))this.deslizar()},
+ depois(){if(s.done)return;this.adiantar();if(s.f==='jogo'||s.f==='troca')this.deslizar()},
+ // As próximas seis fotos vêm antes da hora, também as do tema seguinte.
+ adiantar(){for(const id of g.blocos.flatMap(b=>b.ids).slice(s.n+1,s.n+7)){const u=rosto(id).match(/ src="([^"]+)"/);if(u&&!this.vistas?.has(u[1])){(this.vistas??=new Set()).add(u[1]);new Image().src=u[1]}}},
+ // Na troca de tema já se pode responder, menos no primeiro instante, para um toque repetido não valer no tema novo.
+ aceita(){return s.f==='jogo'||s.f==='troca'&&performance.now()-this.mudou>350},
  abrirPortao(){if(!['pronto','pausa'].includes(s.f))return;if(s.er>=ERROS)return this.fechar('Três erros: portão fechado.');if(s.n>=g.blocos.length*POR)return this.fechar('A fila acabou!');this.vivo=s;this.anunciar()},
- // Mostra o tema novo com o relógio parado.
- anunciar(){s.f='troca';salva();$('.portao').classList.add('troca');virar($('.letreiro-porta b'));espera(()=>{if(s.f!=='troca')return;s.f='jogo';$('.portao')?.classList.remove('troca');save();this.correr()},1400,true)},
+ // O tema novo e a foto aparecem juntos, com o relógio parado para dar tempo de ler.
+ anunciar(){s.f='troca';this.mudou=performance.now();salva();virar($('.letreiro-porta b'));espera(()=>{if(s.f!=='troca')return;s.f='jogo';save();this.correr()},1400,true)},
  correr(){
   const dono=s;let ult=performance.now(),seg=Math.ceil(s.ms/1000);
   const passo=t=>{
@@ -423,7 +427,7 @@ const portaria=jogo({id:'portaria',nome:'Portaria',
  },
  barrar(){this.decidir(false)},entrar(){this.decidir(true)},
  decidir(entra){
-  if(s.f!=='jogo')return;const a=this.atual(),ok=entra!==a.inf;s.f='sai';s.l.push([a.id,ok?1:0,this.bloco().t]);
+  if(!this.aceita())return;const a=this.atual(),ok=entra!==a.inf;s.f='sai';s.l.push([a.id,ok?1:0,this.bloco().t]);
   if(ok){s.pts+=10*this.mult();s.seq++;s.max=Math.max(s.max,s.seq)}else{s.er++;s.seq=0}
   const el=$('#torcedor');el.style.transform='';el.classList.add(entra?'passou':'voltou',ok?'certo':'errado');$('.portao').classList.add(ok?'luz-ok':'luz-erro');if(entra)$('#bracos').classList.add('gira');$('#pts').textContent=s.pts;
   const muda=(s.n+1)%POR===0;s.n++;save();
@@ -432,7 +436,7 @@ const portaria=jogo({id:'portaria',nome:'Portaria',
  fechar(por){s.f='fim';s.por=por;this.vivo=null;terminar(s.er<ERROS&&s.pts>0)},
  deslizar(){
   const el=$('#torcedor');if(!el)return;let x0=null,dx=0;
-  el.onpointerdown=v=>{if(s.f!=='jogo')return;x0=v.clientX;dx=0;try{el.setPointerCapture(v.pointerId)}catch{}el.classList.add('puxando')};
+  el.onpointerdown=v=>{if(!this.aceita())return;x0=v.clientX;dx=0;try{el.setPointerCapture(v.pointerId)}catch{}el.classList.add('puxando')};
   el.onpointermove=v=>{if(x0===null)return;dx=v.clientX-x0;el.style.transform='translateX('+dx+'px) rotate('+dx/18+'deg)';el.style.setProperty('--e',Math.max(0,Math.min(1,dx/80)));el.style.setProperty('--b',Math.max(0,Math.min(1,-dx/80)))};
   el.onpointerup=el.onpointercancel=v=>{if(x0===null)return;x0=null;el.classList.remove('puxando');el.style.setProperty('--e',0);el.style.setProperty('--b',0);if(v.type==='pointerup'&&Math.abs(dx)>64)this.decidir(dx>0);else el.style.transform=''}
  },

@@ -1,0 +1,1 @@
+CREDITOS_FOTOS[2]={"1280": ["nauticope.com", "https://nauticope.com/elenco/", "Direitos do clube e/ou fotógrafo. Fonte oficial; sem licença livre declarada.", "", ""]};

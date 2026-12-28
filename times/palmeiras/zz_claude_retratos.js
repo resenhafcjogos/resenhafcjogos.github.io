@@ -7,12 +7,22 @@ const SEM_COR=new Set(TEM_FOTOS&&FOTOS.pb||[2583,2630,2686,2704,2730,2817,2820,3
 const numeroFoto=(id,base=BASE_FOTO)=>{if(base==='h')id=UNIDOS[id]||id;const h=!TEM_FOTOS?0:base==='h'?(FOTOS.h[id]?id:0):FOTOS[base][id]||0;return SEM_COR.has(h&&+(FOTOS.n[h]||h))?0:h};
 const arquivoFoto=h=>'fotos/'+(FOTOS.n[h]||h)+'.'+EXT_FOTO[FOTOS.h[h][0]];
 function semFoto(img){const el=img.parentElement;el.classList.remove('tem');img.remove()}
-// modo "aberta": busto em cores, para quem já foi revelado. Modo "jogo": só o rosto, sem a camisa. Sempre em cores.
+// Quatro fotos em que o índice aponta o companheiro que aparece na frente, e não o jogador. A chave traz o recorte errado: se o índice for refeito, a correção sai de cena sozinha.
+const ROSTO_CERTO={'13559:129,618,382':[352,219,370],'900094:456,556,444':[275,194,380],'900045:456,556,444':[275,194,380],'900028:0,364,345':[283,353,260]};
+const rostoDe=(h,f)=>ROSTO_CERTO[h+':'+f.slice(5)]||f.slice(5);
+// Foto revelada: o rosto com o cabelo e quase nada da camisa. Sai do recorte do rosto, que no índice tem 1,12 vez a caixa do rosto. Sem ele, vale o busto do índice.
+const rostoPerto=(f,rosto)=>{
+ if(f.length<8)return f.slice(2,5);
+ const [x,y,l]=rosto,r=l/1.12,meio=y+l/2,L=Math.min(1.5*r,1000,f[1]),dentro=(v,m)=>Math.min(Math.max(v,0),m);
+ // Quando o rosto já enche a foto e não cabe tudo, o queixo tem preferência sobre o alto do cabelo.
+ return [dentro(x+l/2-L/2,1000-L),dentro(Math.max(meio-.06*r-L/2,meio+.58*r-L),f[1]-L),L].map(Math.round)
+};
+// modo "aberta": rosto de perto, em cores, para quem já foi revelado. Modo "jogo": só o rosto, sem a camisa. Sempre em cores.
 // Fotos em que a camisa tem cor, mas a pele quase não tem: só com o rosto, pareceriam em preto e branco. Durante a partida vale a silhueta. Hoje nenhuma: a do 2810 foi trocada por uma em cor (Lote 18).
 const ROSTO_SEM_COR=new Set([]);
 // recorte: [x, y, lado] no lugar do recorte do índice, para quem precisa de um rosto mais fechado.
 function foto(id,modo='aberta',base,tamanho='',recorte){
- const n=numeroFoto(id,base),h=modo==='jogo'&&ROSTO_SEM_COR.has(n)?0:n,f=h?FOTOS.h[h]:[],c=h&&recorte||(modo==='aberta'?f.slice(2,5):f.slice(5));
+ const n=numeroFoto(id,base),h=modo==='jogo'&&ROSTO_SEM_COR.has(n)?0:n,f=h?FOTOS.h[h]:[],c=h&&recorte||(modo==='aberta'?rostoPerto(f,rostoDe(h,f)):rostoDe(h,f));
  // data-j: de quem é, pelo número da base histórica. É por ele, e nunca pelo nome, que a bandeira encontra o jogador.
  const dono=(base||BASE_FOTO)==='h'&&id>0?' data-j="'+(UNIDOS[id]||id)+'"':'';
  if(c.length<3)return '<i class="retrato '+tamanho+'"'+dono+'></i>';

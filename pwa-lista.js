@@ -1,5 +1,5 @@
 self.PACOTE={
- "versao": "4ca750799211684e5f",
+ "versao": "9d32e4d26085034fae",
  "arquivos": [
   "app-180.png",
   "app-192.png",
@@ -111,6 +111,8 @@ self.PACOTE={
   "zz_claude_novos/entrosamento.js",
   "zz_claude_novos/envelope-fechado.js",
   "zz_claude_novos/escolhidos-carreiras.js",
+  "zz_claude_novos/escolhidos-duvidas.js",
+  "zz_claude_novos/escolhidos-fatos.js",
   "zz_claude_novos/escolhidos-listas.js",
   "zz_claude_novos/escolhidos-nomes.js",
   "zz_claude_novos/faro-de-empresario.js",
@@ -181,5 +183,5 @@ self.PACOTE={
   "zz_claude_tecnicos.js",
   "zz_claude_temas.js"
  ],
- "bytes": 21659607
+ "bytes": 22093556
 };

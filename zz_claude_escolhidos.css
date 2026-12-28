@@ -66,3 +66,10 @@
 }
 @media(max-width:345px){.novos.es-jogo .panel.match{min-height:600px}.novos.es-jogo .es-marcas{font-size:16px;gap:5px 9px}.novos.es-jogo .palpite-titulo{font-size:18px}.novos.es-jogo .es-par button{font-size:18px}.novos.es-duelo-dos-dez .balao-ze{font-size:15.5px}.novos.es-jogo .es-topo>.text{max-width:88px;font-size:13px}.novos.es-jogo .es-dica{font-size:13.5px}.novos.es-jogo .es-oculto small{font-size:12.5px}.novos.es-jogo .es-dez li{gap:6px;padding:0 5px}.novos.es-jogo .es-pos{width:28px;font-size:19px}}
 @media(max-width:760px) and (max-height:640px){.novos.es-vale-a-posicao .panel.match,.novos.es-duelo-dos-dez .panel.match{min-height:610px}}
+
+/* Termômetro com nota abaixo de zero (27/12/2026) */
+.novos.es-jogo .qn i:not(.es-menos){background:#0b2a5c}.novos.es-jogo .placa.qn{background:#d5ecfa;color:#0b2a5c;outline:2px solid #0b2a5c;outline-offset:-2px}
+.novos.es-jogo .es-menos{display:inline-block;width:.42em;height:.15em;margin-right:.09em;vertical-align:.27em;background:currentColor}
+.novos.es-jogo .es-calor.es-zero{position:relative}.novos.es-jogo .es-calor.es-zero i{position:absolute;top:0}.novos.es-jogo .es-calor.es-zero:after{content:"";position:absolute;left:var(--zero);top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--cinza)}
+.novos.es-jogo .es-quentes .placa{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center}.novos.es-jogo .es-quentes .placa{min-width:58px}
+@media(max-width:700px){.novos.es-jogo .es-quentes .placa{min-width:52px}}

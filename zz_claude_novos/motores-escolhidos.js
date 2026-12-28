@@ -58,14 +58,16 @@ const paisDe=(D,x)=>x[0]<0?x[3]:D.clubes[x[0]][1],paises=(D,l)=>new Set(l.map(x=
 const VIZ={'gol':[],'zag':['lat'],'lat':['zag','mei'],'mei':['lat','ata'],'ata':['mei']},NACS=[['n_ar','argentinos'],['n_uy','uruguaios'],['n_py','paraguaios'],['n_co','colombianos'],['n_cl','chilenos']];
 // Conta de 27/12/2026 (regra D), escolhida pelo Marcos no protótipo zz_claude_melhorias\termometro. Sem regra, vale a conta antiga, só de somas: é a das partidas já começadas.
 // Só desconta o que a base sabe: posição ou nascimento em branco, carreira parcial e passagem em dúvida nunca tiram ponto.
-const PISO={D:-50};
+const PISO={D:-50,E:-50};
+// Regra E (28/12/2026): a D com 11 posições e um nascimento que faltavam na base. Partida anterior usa os dados de antes: D.antes[i]=[ano, posição].
+const ficha=(D,i,regra)=>{const x=regra!=='E'&&D.antes?.[i];return x?Object.assign([...D.gente[i]],{2:x[0],3:x[1]}):D.gente[i]};
 const duvidas=(D,a)=>D.duv?.[a]?.[0]||[],emBranco=(D,a)=>D.duv?.[a]?.[1]||[],vao=l=>[Math.min(...l.map(x=>x[1]||9999)),Math.max(...l.map(x=>x[2]||x[1]))];
 // D.fatos[i]=[clube principal, títulos, Copas, nacionalidade, prêmios, clube de hoje]; título é competição*10000+ano.
 const COMP={1:'Brasileirão',2:'Copa do Brasil',3:'Libertadores',4:'Sul-Americana'},titulo=t=>COMP[Math.floor(t/1e4)]+' de '+t%1e4,PLURAL_PAIS={Argentina:'argentinos',Uruguai:'uruguaios',Paraguai:'paraguaios','Colômbia':'colombianos',Chile:'chilenos',Equador:'equatorianos',Peru:'peruanos',Venezuela:'venezuelanos','Bolívia':'bolivianos',Portugal:'portugueses'};
 const e2=l=>l.join(', ').replace(/, ([^,]*)$/,' e $1');
-function calorD(D,a,b,extra){
+function calorD(D,a,b,regra,extra){
  if(a===b)return {c:100,m:[]};
- const p=D.gente[a],q=D.gente[b],meu=extra?p[6].concat(extra):p[6],m=[],f=D.fatos?.[a]||[-1,[],[],0,[[],0],-1],h=D.fatos?.[b]||[-1,[],[],0,[[],0],-1];const lado=new Map,todos=new Set,nome=c=>D.clubes[c][0];
+ const p=ficha(D,a,regra),q=ficha(D,b,regra),meu=extra?p[6].concat(extra):p[6],m=[],f=D.fatos?.[a]||[-1,[],[],0,[[],0],-1],h=D.fatos?.[b]||[-1,[],[],0,[[],0],-1];const lado=new Map,todos=new Set,nome=c=>D.clubes[c][0];
  // Tempo junto: os anos em que os dois estavam no mesmo clube, somando os clubes. Cada ano conta uma vez.
  for(const x of meu)for(const y of q[6])if(x[0]===y[0]){todos.add(x[0]);const t=anos(x,y);if(t){let s=lado.get(x[0]);if(!s)lado.set(x[0],s=new Set);for(let k=t[0];k<=t[1];k++)s.add(k)}}
  const comum=todos.size>0,n=new Set([...lado.values()].flatMap(s=>[...s])).size,cl=[...lado].sort((x,y)=>y[1].size-x[1].size).map(x=>x[0]),porAnos=n+(n>1?' anos':' ano');
@@ -98,8 +100,8 @@ function calorD(D,a,b,extra){
 }
 // Calor e os motivos, do mais forte ao mais fraco: [pontos, frase]. extra: passagens em dúvida, para saber quanto a nota mudaria com elas.
 function calor(D,a,b,regra,extra){
- if(regra==='D')return calorD(D,a,b,extra);
- if(a===b)return {c:100,m:[]};const p=D.gente[a],q=D.gente[b],meu=extra?p[6].concat(extra):p[6],m=[];let junto=null,outros=new Map;
+ if(PISO[regra])return calorD(D,a,b,regra,extra);
+ if(a===b)return {c:100,m:[]};const p=ficha(D,a,regra),q=ficha(D,b,regra),meu=extra?p[6].concat(extra):p[6],m=[];let junto=null,outros=new Map;
  for(const x of meu)for(const y of q[6])if(x[0]===y[0]){const t=anos(x,y);if(t&&(!junto||t[1]-t[0]>junto[1][1]-junto[1][0]))junto=[x[0],t];outros.set(x[0],1)}
  if(junto){outros.delete(junto[0]);const [i,f]=junto[1];m.push([f>i?40:34,'Mesmo clube na mesma época: '+D.clubes[junto[0]][0]+', '+(f>i?i+' a '+f:i)])}
  const o=[...outros.keys()];if(o.length)m.push([Math.min(20,12*Math.min(1,o.length)+6*(o.length-1)),(junto?'Outro clube em comum: ':'Clube em comum, em épocas diferentes: ')+o.slice(0,3).map(c=>D.clubes[c][0]).join(', ')]);
@@ -123,7 +125,7 @@ const termometro=(D,n)=>({x:fila(D,'t',n)});   // sem nome de saída: a pessoa c
 const FAIXAS=[[80,'Fervendo'],[60,'Quente'],[40,'Morno'],[20,'Frio'],[0,'Gelado'],[-99,'Abaixo de zero']],faixa=c=>c===100?'É ele':FAIXAS.find(f=>c>=f[0])[1];
 // Seu Zé lembra das contas só por alto: guarda quem combina com os palpites da mesa, com folga, e às vezes chuta.
 // Com a escala mais comprida, o erro dele cresce junto: medido por robôs para ele ganhar tanto quanto antes.
-const ERRO_ZE={D:[13.5,7.5]};
+const ERRO_ZE={D:[13.5,7.5],E:[13.5,7.5]};
 function palpiteZe(D,x,feitos,n,regra){const [erro,folga]=ERRO_ZE[regra]||[11,6];
  const r=sorte('ze',n,feitos.length),ja=new Set(feitos.map(f=>f[0])),L=segredos(D).filter(i=>!ja.has(i));let c=L.filter(i=>feitos.every(f=>Math.abs(calor(D,f[0],i,regra).c-f[1])<=erro+folga*r()));
  if(!c.length)c=L;if(r()<.25){const m=feitos.reduce((a,b)=>b[1]>a[1]?b:a);const v=L.filter(i=>calor(D,m[0],i,regra).c>=30);if(v.length)c=v}return escolhe(c,r)

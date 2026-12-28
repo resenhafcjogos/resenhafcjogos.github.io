@@ -7,7 +7,7 @@ let M=null,D=null;const montadas={};
 // A base volta ao formato do protótipo: [id, nome, ano, posição, nota da carreira, fama, passagens, clubes em dúvida, outros nomes, fonte].
 function base(carreiras){
  const N=window.DADOS_NOVOS,g=N['escolhidos-nomes'].gente,C=carreiras&&N['escolhidos-carreiras'];
- return montadas[carreiras?'cheia':'leve']??=carreiras?{nb:C.nb,clubes:C.clubes,crit:C.crit,gente:g.map((p,i)=>[p[0],p[1],p[2],p[3],p[4],p[5],C.carreiras[i][0],C.carreiras[i][1],p[6],p[7]]),duv:N['escolhidos-duvidas']?.duv||{},fatos:N['escolhidos-fatos']?.fatos||[]}:{listas:N['escolhidos-listas'].listas,gente:g.map(p=>[p[0],p[1],p[2],p[3],p[4],p[5],[],[],p[6],p[7]])}
+ return montadas[carreiras?'cheia':'leve']??=carreiras?{nb:C.nb,clubes:C.clubes,crit:C.crit,gente:g.map((p,i)=>[p[0],p[1],p[2],p[3],p[4],p[5],C.carreiras[i][0],C.carreiras[i][1],p[6],p[7]]),duv:N['escolhidos-duvidas']?.duv||{},fatos:N['escolhidos-fatos']?.fatos||[],antes:N['escolhidos-fatos']?.antes}:{listas:N['escolhidos-listas'].listas,gente:g.map(p=>[p[0],p[1],p[2],p[3],p[4],p[5],[],[],p[6],p[7]])}
 }
 // No dia, o número é o do protótipo. O treino usa números fora da faixa do calendário: nunca repete o desafio de um dia.
 // Dois toques seguidos no nome da busca: o segundo cai no que ficou embaixo da lista. Ele não pode gastar dica, "Por quê?", decidir a rodada, pular o resultado nem abrir ficha. No teclado (detail 0) não há esse engano.
@@ -173,7 +173,7 @@ const dueloDez=jogo('duelo-dos-dez',false,n=>M.lista(D,n,2),{nome:'Duelo dos Dez
 // ---------- a temperatura
 // A regra das notas fica gravada na partida: quem começou com a antiga termina com a antiga. s.regra vazio é a de antes de 27/12/2026.
 // No 1x1 vale o dia em que o duelo nasceu, para os dois terem a mesma conta.
-const REGRA='D',DESDE=Date.parse('2026-12-28')/864e5,regraDaPartida=()=>typeof duelo!=='undefined'&&duelo&&duelo.dia<DESDE?undefined:REGRA,piso=()=>M?.PISO[s?.regra]||0;
+const REGRA='E',DESDE=Date.parse('2026-12-28')/864e5,regraDaPartida=()=>typeof duelo==='undefined'||!duelo||duelo.dia>DESDE?REGRA:duelo.dia===DESDE?'D':undefined,piso=()=>M?.PISO[s?.regra]||0;
 const COMO_NOVO='O que mais aproxima é jogar junto hoje; depois, já ter jogado junto e a mesma posição. Quanto mais anos juntos, mais quente. Também contam títulos juntos, outros clubes em comum, idade, nacionalidade (se não for brasileiro), título da mesma competição, Copa do Mundo, país de fora, prêmios e clube principal. Só perde ponto quem não tem nenhum clube em comum com ele: por posição, idade, época ou nacionalidade opostas. O que a base não sabe não tira ponto.';
 const comoE=r=>r?COMO_NOVO:COMO;
 // O sinal de menos é desenhado: a letra das placas não tem um, e o hífen some no celular.

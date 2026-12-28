@@ -86,7 +86,7 @@ function verDois(){
 function pecaPlacar(){
  const [a,b]=g.p,p=g.pen;
  // Escudos colados no placar, mandante à esquerda e visitante à direita, sempre. O escudo do time a escalar vem na frente da pergunta (pedido do Marcos, 26/12/2026); aqui, o nome dele fica em amarelo, também no fim, quando a pergunta sai da tela.
- const lado=c=>clubeComEscudo(c).replace('club-badge','club-badge'+(c===g.t?' alvo-da-vez':''));
+ const lado=c=>{const h=clubeComEscudo(c);return h.replace('club-badge','club-badge'+(c===g.t?' alvo-da-vez':'')+(/[^\s-]{11,}/.test(h.replace(/<[^>]*>/g,''))?' nome-longo':''))};
  return '<div class="placar-do-jogo"><div class="confronto com-alvo" role="img" aria-label="'+esc(g.m+' '+a+' a '+b+' '+g.v+'. Escale '+artigo(g.t)+' '+g.t)+'">'+lado(g.m)+'<span class="gols">'+placa(a)+'<i>x</i>'+placa(b)+'</span>'+lado(g.v)+'</div><p class="ficha-do-jogo">'+comEmblema('liga',g.c,COPAS[g.c])+' '+g.y+', '+esc(g.f)+(p?'. Nos pênaltis, '+p[0]+' a '+p[1]:'')+'</p>'+(s.done?'<p class="fonte">'+link(g.s[1],'Conferir a escalação')+', '+esc(g.s[0])+(g.ft?'. '+link(g.ft[1],'Técnico')+', '+esc(g.ft[0]):'')+'</p>':'')+'</div>'
 }
 const artigo=n=>['Ponte Preta','Portuguesa','Chapecoense','Ferroviária','Inter de Limeira'].includes(n)?'a':'o';

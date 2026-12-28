@@ -80,7 +80,7 @@ function verDois(){
 function pecaPlacar(){
  const [a,b]=g.p,p=g.pen;
  // Igual ao modo Brasil (28/12/2026): escudos colados no placar, o nome do time a escalar em amarelo e o escudo dele na frente da pergunta.
- const lado=n=>timeDoJogo(g,n).replace('club-badge','club-badge'+(n===g.t?' alvo-da-vez':''));
+ const lado=n=>{const h=timeDoJogo(g,n);return h.replace('club-badge','club-badge'+(n===g.t?' alvo-da-vez':'')+(/[^\s-]{11,}/.test(h.replace(/<[^>]*>/g,''))?' nome-longo':''))};
  return '<div class="placar-do-jogo"><div class="confronto com-alvo" role="img" aria-label="'+esc(g.m+' '+a+' a '+b+' '+g.v+'. Escale '+(g.t==='Portugal'?'':artigo(g.t)+' ')+g.t)+'">'+lado(g.m)+'<span class="gols">'+placa(a)+'<i>x</i>'+placa(b)+'</span>'+lado(g.v)+'</div><p class="ficha-do-jogo">'+emblemaDaCopa(g)+' '+g.y+', '+esc(g.f)+(p?'. Nos pênaltis, '+p[0]+' a '+p[1]:'')+'</p>'+(s.done?'<p class="fonte">'+link(g.s[1],'Conferir a escalação')+', '+esc(g.s[0])+(g.ft?'. '+link(g.ft[1],'Técnico')+', '+esc(g.ft[0]):'')+'</p>':'')+'</div>'
 }
 const ARTIGO_A=new Set('Juventus|Inter de Milão|Roma|Lazio|Fiorentina|Sampdoria|Atalanta|Udinese|Salernitana|Reggina|Cremonese|Estrela Vermelha|Alemanha|Argentina|Itália|Inglaterra|Suécia|Holanda|Dinamarca|Bulgária|República Tcheca|França|Croácia|Turquia|Coreia do Sul|Grécia|Rússia|Espanha|Bélgica'.split('|'));

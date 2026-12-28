@@ -31,3 +31,8 @@
 /* Janela baixa: no fim, o campo com a resposta fica com o espaço; o período volta na partida seguinte. */
 @media(max-height:640px){.jogo1.fim .esc-periodo{display:none}}
 @media(max-width:340px){.esc-periodo select{min-height:48px}.com-alvo>.club-badge,.com-alvo>.club-badge:last-child{--crest:28px}.confronto.com-alvo{font-size:15px}}
+/* Palavra de 11 letras ou mais (Internacional, Independiente): letra menor em tela estreita, para não partir no meio. */
+@media(min-width:761px) and (max-width:1180px){.com-alvo>.nome-longo{font-size:15px}}
+@media(max-width:380px){.com-alvo>.club-badge.nome-longo,.com-alvo>.club-badge.nome-longo:last-child{gap:4px;font-size:15px}}
+@media(max-width:350px){.com-alvo>.club-badge.nome-longo,.com-alvo>.club-badge.nome-longo:last-child{--crest:28px;font-size:14px}}
+@media(max-width:340px){.com-alvo>.club-badge.nome-longo,.com-alvo>.club-badge.nome-longo:last-child{font-size:12.5px}}

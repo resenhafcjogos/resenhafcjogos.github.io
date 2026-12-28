@@ -40,7 +40,7 @@ const NIVEIS=[[.12,1,'Óbvia'],[.3,2,'Boa'],[.55,4,'Rara'],[.8,7,'Lado B'],[1.01
 const nivel=(q,i)=>{const p=q.v.indexOf(i);return p<0?null:NIVEIS.findIndex(x=>(p+.5)/q.v.length<x[0])};
 const julga=(q,i)=>q.sim.has(i)?'sim':q.tal.has(i)?'talvez':'nao';
 function pedidosDe(D,n,sal,k,min=0,max=420){const r=sorte(sal,n),P=pedidos(D).filter(q=>q.v.length>=min&&q.v.length<=max),tipos=mistura([...QUANDO,'dupla'].filter(t=>P.some(q=>q.tipo===t)),r),out=[];
- for(let u=0;out.length<k;u++){const q=escolhe(P.filter(x=>x.tipo===tipos[out.length%tipos.length]),r);if(!out.includes(q)&&(u>200||!out.some(o=>o.cs.some(c=>q.cs.includes(c)))))out.push(q)}return out}
+ for(let u=0;out.length<k;u++){if(u>3000){const s=P.filter(x=>tipos.includes(x.tipo)&&!out.includes(x)),l=s.filter(x=>!out.some(o=>o.cs.some(c=>x.cs.includes(c))));if(!s.length)throw Error('poucos pedidos neste período');out.push(escolhe(l.length?l:s,r));continue}const q=escolhe(P.filter(x=>x.tipo===tipos[out.length%tipos.length]),r);if(!out.includes(q)&&(u>200||!out.some(o=>o.cs.some(c=>q.cs.includes(c)))))out.push(q)}return out}
 // Seu Zé tira um nível por rodada; fala a verdade em três de cada quatro.
 function duelo(D,n){const r=sorte('duelo',n);return {q:pedidosDe(D,n,'dueloq',5,15).map(q=>{const nv=[0,1,1,2,2,2,3,3,4][Math.floor(r()*9)],c=q.v.filter(i=>nivel(q,i)===nv&&i<D.conhecidos+150),i=c.length?escolhe(c,r):q.v[Math.floor(q.v.length*.2)],verdade=r()<.75,forte=nivel(q,i)>=2;return {...q,ze:i,fala:forte===verdade}})}}
 

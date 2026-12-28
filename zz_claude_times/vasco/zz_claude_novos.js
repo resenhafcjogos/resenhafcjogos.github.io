@@ -816,7 +816,7 @@ const efeito={id:'efeito-domino',arquivos:['efeito-domino','fatos-flu'],classe:'
  },
  tela(){
   const e=s.e,serve=id=>MDO.jogou(pessoaD(id),e.ponta),oculta=!s.done&&!s.anda;
-  const mao='<div class="mao m'+e.mao.length+'">'+e.mao.map((id,i)=>oculta?'<span class="na-mao verso" aria-hidden="true"></span>':cartaD(id,i,'',s.done?serve(id)?'servia':'':e.erradas.some(x=>x[0]===id)?'riscada':'')).join('')+'</div>';
+  const mao='<div class="mao m'+e.mao.length+'">'+e.mao.map((id,i)=>oculta?'<span class="na-mao verso" aria-hidden="true"></span>':cartaD(id,i,'',s.done?serve(id)?'servia':'':e.erradas.some(x=>x[0]===id&&x[1]===e.ponta)?'riscada':'')).join('')+'</div>';
   const alvoC='<div class="ponta-c">'+(oculta?'<b>'+(e.postas.length||e.caidas?'Jogo parado':'A fila começa a cair quando você começar')+'</b>'+botao('comecar',e.postas.length||e.caidas?'Continuar':'Começar','primary'):escudo(e.ponta)+'<b>'+(s.done?'A última ponta: quem '+esc(faz(e.ponta)):'Quem '+esc(faz(e.ponta))+'?')+'</b>')+'</div>';
   const hoje=hojeD('Pontas de hoje');
   if(s.done)return ['<p class="legenda">Toque em um nome para ver onde ele servia e a fonte.</p>','<div class="efeito">'+this.fila()+'<div class="postas">'+e.postas.map(([id,a,b])=>'<button data-a="ver" data-v="'+id+'">'+escudo(a)+'<b>'+esc(nomeD(id))+bandeiras(id)+'</b>'+escudo(b)+'</button>').join('')+'</div>'+(e.mao.length&&!s.win?'<h3>Na última ponta'+(e.mao.some(serve)?', serviam os verdes':', ninguém da mão servia')+'</h3>':'')+mao+'</div>'];
@@ -845,7 +845,7 @@ const efeito={id:'efeito-domino',arquivos:['efeito-domino','fatos-flu'],classe:'
  naMao(i){this.poe(s.e.mao[i])},
  poe(id){
   const e=s.e;if(!s.anda||s.done||!e.mao.includes(id))return;const c=e.ponta;
-  if(e.erradas.some(x=>x[0]===id)){redesenhar();return toast(nomeD(id)+' '+naoFaz(c)+'. Você já tentou.','erro')}
+  if(e.erradas.some(x=>x[0]===id&&x[1]===c)){redesenhar();return toast(nomeD(id)+' '+naoFaz(c)+'. Você já tentou.','erro')}
   const de=caixaDe('.na-mao[data-id="'+id+'"]'),carta=$('.na-mao[data-id="'+id+'"]')?.outerHTML,cai=e.caidas,o=MDO.jogaC(D,e,id);
   if(o.tipo==='errou'){
    s.log.push('r');s.porque=nomeD(id)+' '+naoFaz(c);

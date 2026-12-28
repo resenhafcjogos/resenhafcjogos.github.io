@@ -138,11 +138,15 @@ G.cadeiras={T:[[4,5],[5,6],[5,7]].map(([n,k])=>[Math.min(n,Math.max(3,nT-1)),Mat
 (function(raiz){'use strict';const{G}=raiz.MOTOR,K=raiz.CONF,P=()=>raiz.PARTIDAS,VALE=raiz.PARTIDAS.map((_,i)=>i).filter(i=>!K.ini||P()[i][1]>=K.ini&&P()[i][1]<=K.fim),TIME=K.modo==='time';
 const final=p=>TIME?p[3]:p[0]+p[1]+p[8];
 G.escalado={R:3,N:6,META:19,serve:VALE.length>=12,
- gera(r,fora){const l=[],us=new Set();for(let k=0;k<3;k++){for(let z=0;;z++){const i=VALE[r.i(VALE.length)],p=P()[i];if(z<200&&fora&&fora.has(final(p))||us.has(final(p)))continue;
+ // De 29/12/2026 em diante (e em todo treino novo) os seis jogos são do mesmo ano sempre que há partidas para isso: saber em que ano alguém jogou não basta.
+ fartas(){if(this.lf)return this.lf;const c=VALE.map(i=>{const p=P()[i],f=new Set([final(p)]);for(const j of VALE){const q=P()[j];if(q[1]===p[1]&&!f.has(final(q))&&p[9].filter(x=>q[9].some(z=>z[1]===x[1])).length<=7)f.add(final(q))}return f.size-1});
+  for(let n=5;n>1;n--){const l=VALE.filter((_,k)=>c[k]>=n);if(l.length>=(TIME?30:100)||n===2&&l.length>=12)return this.lf=l}return this.lf=VALE},
+ gera(r,fora,ano){const l=[],us=new Set(),DE=ano?this.fartas():VALE;for(let k=0;k<3;k++){for(let z=0;;z++){const i=DE[r.i(DE.length)],p=P()[i];if(z<200&&fora&&fora.has(final(p))||us.has(final(p)))continue;
    const lim=z<60?6:z<160?7:z<400?8:10,o=[i],f=new Set([final(p)]),bom=j=>{const q=P()[j];return!f.has(final(q))&&P()[i][9].filter(x=>q[9].some(z=>z[1]===x[1])).length<=lim};
    // dois do mesmo clube em outros anos, dois da mesma época e um qualquer
    const m=r.mistura(VALE),pega=(t,n)=>{for(const j of m){if(n<=0)break;if(t(P()[j])&&bom(j)&&!o.includes(j)){o.push(j);f.add(final(P()[j]));n--}}};
-   if(TIME){pega(q=>Math.abs(q[1]-p[1])<=2,2);pega(q=>Math.abs(q[1]-p[1])<=5,2);pega(()=>1,6-o.length)}
+   if(ano){pega(q=>q[1]===p[1]&&q[8]===p[8]&&!TIME,1);pega(q=>q[1]===p[1],6-o.length);if(z<150&&o.length<5)continue;for(const v of [1,2,4,8])pega(q=>Math.abs(q[1]-p[1])<=v,6-o.length)}
+   else if(TIME){pega(q=>Math.abs(q[1]-p[1])<=2,2);pega(q=>Math.abs(q[1]-p[1])<=5,2);pega(()=>1,6-o.length)}
    else{pega(q=>q[8]===p[8],2);pega(q=>Math.abs(q[1]-p[1])<=2&&q[8]!==p[8],2);pega(q=>Math.abs(q[1]-p[1])<=8,6-o.length)}
    if(o.length<6&&z<2000)continue;us.add(final(p));l.push({i,o:r.mistura(o)});break}}return{r:l}},
  ini:()=>({fim:'',k:0,p:0,ab:1,x:[],h:[]}),

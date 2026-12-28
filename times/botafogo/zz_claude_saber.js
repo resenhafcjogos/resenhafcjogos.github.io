@@ -19,7 +19,7 @@ const PASSOS={
  cao:['O Zé diz algo sobre finais, títulos, quedas e campanhas. Escolha quantas tampinhas apostar e se é verdade ou caô.','Às vezes ele grita "dobro!". Topar vale o dobro, para ganhar ou perder. Correr custa metade da aposta.','Saia de 10 para 70 tampinhas em 10 rodadas. Aposte alto só no que você sabe.'],
  rebobina:['Escolha uma das três cartas da mão e arraste para o espaço certo da fita. Também dá para tocar na carta e depois no espaço.','O ano só aparece depois. Quanto mais cartas na fita, mais apertado fica cada espaço.','No terceiro erro, a fita arrebenta. Comece pelas que você sabe.'],
  cadeiras:['Arraste cada técnico para a cadeira dele, ou toque nele e depois na cadeira.','Tem mais técnico que cadeira. Certo vale 1, errado tira 1 e vazio não conta: na dúvida, deixe vazia.','A música para quando o tempo acaba ou quando você apitar. São três rodadas.'],
- escalado:['Os onze titulares aparecem um a um, do menos ao mais conhecido. O time é o do escudo com a borda amarela no ingresso.','Toque no ingresso que não pode ser e toque de novo para rasgar. Sobrando só o certo, você leva um ponto por nome ainda fechado. Rasgou o certo, zero.','Abrir mais um nome ajuda e custa 1. São três escalações, e a meta é 19.'],
+ escalado:['Os onze titulares aparecem um a um, do menos ao mais conhecido. O time é o do escudo com a borda amarela no ingresso. Os seis jogos são quase todos do mesmo ano.','Toque no ingresso que não pode ser e toque de novo para rasgar. Sobrando só o certo, você leva um ponto por nome ainda fechado. Rasgou o certo, zero.','Abrir mais um nome ajuda e custa 1. São três escalações, e a meta é 19.'],
  figurinha:['Vire duas por vez. Se for par, ficam abertas. Se não, viram de volta: guarde onde está cada uma.','Quem sabe a resposta vai direto na outra. Quem não sabe gasta jogada tentando.']};
 const SELO=window.SELOS_SABER;
 let mundo=null; // {G,sorte,def,css}
@@ -68,7 +68,9 @@ const jogo=([id,m,nome,chamada,medida])=>({id,nome,versao:1,unidade:0,medida,cha
  arquivos:[...(BR?['saber-'+m]:[]),'motores-saber-dados','motores-saber','motores-saber-telas'],
  regra(){return mundo?.def[m]?.regra||chamada},
  fonte:()=>mundo?.def[m]?.dados||'Os dados e as fontes de cada resposta aparecem no fim da partida.',
- sortear(n){const w=abreMundo();if(!w.def[m])return{falta:1};if(BR&&mode==='dia'){const d=window.DADOS_NOVOS['saber-'+m];return m==='cao'?w.G.cao.gera(w.sorte('cao'+d.sementes[((n-PRIMEIRO_DIA)%DIAS+DIAS)%DIAS])):d.dias[((n-PRIMEIRO_DIA)%DIAS+DIAS)%DIAS]}return w.G[m].gera(w.sorte(id+'-'+n))},
+ sortear(n){const w=abreMundo();if(!w.def[m])return{falta:1};if(BR&&mode==='dia'){const d=window.DADOS_NOVOS['saber-'+m];return m==='cao'?w.G.cao.gera(w.sorte('cao'+d.sementes[((n-PRIMEIRO_DIA)%DIAS+DIAS)%DIAS])):d.dias[((n-PRIMEIRO_DIA)%DIAS+DIAS)%DIAS]}if(m!=='escalado')return w.G[m].gera(w.sorte(id+'-'+n));
+  // s.ano: partida com os jogos do mesmo ano. A que já estava aberta continua como começou.
+  if(!s.e)s.ano=mode==='dia'&&n<PRIMEIRO_DIA+2?0:1;return w.G[m].gera(w.sorte(id+'-'+n),null,s.ano)},
  inicio(){s.e=g.falta?{fim:''}:mundo.G[m].ini(g)},
  tela(){if(g.falta)return['',s.done?'':'<div class="sb-falta"><p>'+(FALTA[m]||FALTA.resto)+'</p><p>Troque o período na tela dos jogos.</p></div>'];
   if(s.done&&!s.e.fim)s.e.fim=s.win?'ganhou':s.desistiu?'desistiu':'perdeu';return[s.done?'':topo(X(m)),'<div class="sb-casa"></div>']},

@@ -145,15 +145,17 @@ const META=30,posicao=jogo('vale-a-posicao',false,n=>M.lista(D,n,0),{nome:'Vale 
 });
 
 // ---------- 51. Duelo dos Dez
+// Desde 28/12/2026 o 1º vale 10 e o 10º vale 1. s.inv marca as partidas da conta nova; as de antes terminam na conta delas.
+const valeDez=k=>s.inv?10-k:k+1;
 const dueloDez=jogo('duelo-dos-dez',false,n=>M.lista(D,n,2),{nome:'Duelo dos Dez',chamada:'Um nome você, um nome o Seu Zé.',
- regra:'Um nome de cada vez. <b>O 1º vale 1, o 10º vale 10</b>, e quem errar três vezes para. Vence quem somar mais.',
- passos:['Você começa. Depois é a vez do Seu Zé, e assim por diante.','Cada nome certo vale a posição dele na lista: do 1 ao 10.','Errar ou passar gasta uma das três chances. Quem gastar as três para, e o outro segue sozinho.','O Seu Zé lembra mais dos primeiros da lista, então os de baixo costumam sobrar para você. Vence quem somar mais.'],fonte:DEZ_FONTE,
+ regra:'Um nome de cada vez. <b>O 1º da lista vale 10, o 10º vale 1</b>, e quem errar três vezes para. Vence quem somar mais.',
+ passos:['Você começa. Depois é a vez do Seu Zé, e assim por diante.','Quanto mais alto na lista, mais vale: o 1º dá 10 pontos, o 2º dá 9, até o 10º, que dá 1.','Errar ou passar gasta uma das três chances. Quem gastar as três para, e o outro segue sozinho.','O Seu Zé também lembra mais dos primeiros: diga logo os do alto, antes dele. Vence quem somar mais.'],fonte:DEZ_FONTE,
  // dono: 0 você, 1 o Seu Zé. lance: quantas vezes ele já falou; recarregar a página repete a mesma fala dele, nunca uma a mais.
- inicio(){Object.assign(s,{f:Array(10).fill(null),dono:Array(10).fill(null),fora:[],passou:0,errosZe:0,vez:0,lance:0,diz:'Pode começar, freguês.'})},
+ inicio(){Object.assign(s,{f:Array(10).fill(null),dono:Array(10).fill(null),fora:[],passou:0,inv:1,errosZe:0,vez:0,lance:0,diz:'Pode começar, freguês.'})},
  depois(){if(s.vez)this.ze();else focar()},
- soma:q=>s.dono.reduce((a,x,k)=>a+(x===q?k+1:0),0),errei:()=>s.fora.length+s.passou,
+ soma:q=>s.dono.reduce((a,x,k)=>a+(x===q?valeDez(k):0),0),errei:()=>s.fora.length+s.passou,
  passar(){if(s.done||s.vez)return;s.passou++;this.troca(0)},
- palpite(i){if(s.done||s.vez)return;const k=ve(i);if(k==null)return;if(k<0){s.fora.push(i);toast(foraLista(i),'erro')}else{s.f[k]=i;s.dono[k]=0;toast(G(i)[1]+': '+(k+1)+'º, +'+(k+1))}this.troca(0)},
+ palpite(i){if(s.done||s.vez)return;const k=ve(i);if(k==null)return;if(k<0){s.fora.push(i);toast(foraLista(i),'erro')}else{s.f[k]=i;s.dono[k]=0;toast(G(i)[1]+': '+(k+1)+'º, +'+valeDez(k))}this.troca(0)},
  troca(quem){const a=this.errei()<3,b=s.errosZe<3;if(s.f.every(x=>x!=null)||!a&&!b)return terminar(this.soma(0)>this.soma(1));s.vez=quem?(a?0:1):(b?1:0);jogada()},
  ze(){clearTimeout(this.pensa);this.pensa=espera(()=>{
   if(s.done||!s.vez)return;const k=M.zeDez(D,g,s.f,M.sorte('zd',g.n,s.lance++));
@@ -161,7 +163,7 @@ const dueloDez=jogo('duelo-dos-dez',false,n=>M.lista(D,n,2),{nome:'Duelo dos Dez
   else{const x=g.l.find(y=>y[1]===g.l[k][1]&&!s.f.includes(y[0])),v=M.vaga(g,s.f,x[0]);s.f[v]=x[0];s.dono[v]=1;s.diz=G(x[0])[1]+', '+(v+1)+'º. Anota aí.'}
   this.troca(1)},this.errei()<3?1100:650,true)},
  tela(){
-  const t=tabela({clube:()=>1,pontos:k=>k+1,quem:k=>s.dono[k]?'ze':'eu'});
+  const t=tabela({clube:()=>1,pontos:valeDez,quem:k=>s.dono[k]?'ze':'eu'});
   if(s.done)return ['',chao('<h3>'+esc(g.t)+'</h3><p class="es-chave"><span class="eu">Você</span><span class="ze-cor">Seu Zé</span></p>'+t+fonteLista())];
   return [barra(marcas(['Você',this.soma(0),'gema'],['Seu Zé',this.soma(1)]),vidas(Math.min(3,this.errei())))+campo(esc(g.t),s.vez?'Vez do Seu Zé':'Sua vez: diga um nome','',s.vez),
    chao('<div class="es-topo">'+ze((s.vez?'Deixa eu pensar…':esc(s.diz))+'<small>Erros dele: '+s.errosZe+' de 3</small>',s.vez?'pensa':'normal')+botao('passar','Passar a vez, gastando uma chance','text',s.vez?'disabled':'')+'</div>'+t)]

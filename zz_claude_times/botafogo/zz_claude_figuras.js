@@ -27,6 +27,9 @@ const ORIGEM={Estrangeiro:()=>'<circle cx="14" cy="14" r="12" fill="#3f8fd0" str
 // técnico sem foto: boné, apito e prancheta
 const prancheta='<rect x="1" y="1" width="26" height="26" rx="4" fill="#dfe8e2"/><path d="M4 27q0-8.500 8-8.500t8 8.500Z" fill="#10243a"/><circle cx="12" cy="12.500" r="5.200" fill="#d9a679"/><path d="M6.300 11q0-6.300 5.700-6.300T17.700 11l4 .6q.5 1.700-1 1.700L6.300 11.500Z" fill="'+F.cor+'"/><rect x="16.500" y="16" width="8.500" height="10" rx="1" fill="#fff" stroke="#10243a"/><path d="m18.200 18.500 2 2m0-2-2 2m2.600 3 2.500-3" stroke="#d8322a"/>'+moldura;
 const sombra='<rect x="1" y="1" width="26" height="26" rx="4" fill="#dfe8e2"/><circle cx="14" cy="11.500" r="5" fill="#91a99c"/><path d="M4 27q0-9.500 10-9.500T24 27Z" fill="'+F.cor+'"/>'+moldura;
+// técnico na Escalação (28/12/2026): a foto dele pelo nome; sem ela, a de jogador, pelo número; sem nenhuma, a silhueta
+TIME.fotoTecnico=(nome,id,modo)=>{const f=F.tecnicos['x'+TIME.liso(nome)];if(!Array.isArray(f))return foto(Math.max(0,typeof f==='number'?f:id),modo,'h');
+ const p=n=>+(n/f[4]*100).toFixed(1)+'%';return '<i class="retrato tem"><img alt="" loading="lazy" decoding="async" draggable="false" src="'+f[0]+'" style="width:'+p(1000)+';height:'+p(f[1])+';left:'+p(-f[2])+';top:'+p(-f[3])+'" onerror="semFoto(this)"></i>'};
 TIME.marca=(t,n)=>svg(t==='gols'?gols(n+'+'):camisa(n+'+'));
 TIME.selo=n=>{const c=TIME.porNome.get(n);if(!c)return '';const [k,,,,t]=c;if(t==='ano'||t==='decada'||t==='clube')return '';
  return guarda('s'+n,()=>{

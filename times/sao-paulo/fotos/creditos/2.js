@@ -1,0 +1,1 @@
+CREDITOS_FOTOS[2]={"1288": ["sportrecife.com.br", "https://sportrecife.com.br/jogadores/", "Direitos do clube e/ou fotógrafo. Fonte oficial; sem licença livre declarada.", "", ""], "1492": ["fortaleza1918.com.br", "https://fortaleza1918.com.br/elenco/", "Direitos do clube e/ou fotógrafo. Fonte oficial; sem licença livre declarada.", "", ""]};

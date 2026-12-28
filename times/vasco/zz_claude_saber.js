@@ -19,7 +19,7 @@ const PASSOS={
  cao:['O Zé diz algo sobre finais, títulos, quedas e campanhas. Escolha quantas tampinhas apostar e se é verdade ou caô.','Às vezes ele grita "dobro!". Topar vale o dobro, para ganhar ou perder. Correr custa metade da aposta.','Saia de 10 para 70 tampinhas em 10 rodadas. Aposte alto só no que você sabe.'],
  rebobina:['Escolha uma das três cartas da mão e arraste para o espaço certo da fita. Também dá para tocar na carta e depois no espaço.','O ano só aparece depois. Quanto mais cartas na fita, mais apertado fica cada espaço.','No terceiro erro, a fita arrebenta. Comece pelas que você sabe.'],
  cadeiras:['Arraste cada técnico para a cadeira dele, ou toque nele e depois na cadeira.','Tem mais técnico que cadeira. Certo vale 1, errado tira 1 e vazio não conta: na dúvida, deixe vazia.','A música para quando o tempo acaba ou quando você apitar. São três rodadas.'],
- escalado:['Os onze titulares aparecem um a um, do menos ao mais conhecido. O time é o do escudo com a borda amarela no ingresso. Os seis jogos são quase todos do mesmo ano.','Toque no ingresso que não pode ser e toque de novo para rasgar. Sobrando só o certo, você leva um ponto por nome ainda fechado. Rasgou o certo, zero.','Abrir mais um nome ajuda e custa 1. São três escalações, e a meta é 19.'],
+ escalado:['Os onze titulares aparecem um a um, do menos ao mais conhecido. O time é o do escudo com a borda amarela no ingresso. Os seis jogos são do mesmo time, no mesmo ano ou em anos próximos.','Toque no ingresso que não pode ser e toque de novo para rasgar. Sobrando só o certo, você leva um ponto por nome ainda fechado. Rasgou o certo, zero.','Abrir mais um nome ajuda e custa 1. São três escalações, e a meta aparece no alto, ao lado dos pontos.'],
  figurinha:['Vire duas por vez. Se for par, ficam abertas. Se não, viram de volta: guarde onde está cada uma.','Quem sabe a resposta vai direto na outra. Quem não sabe gasta jogada tentando.']};
 const SELO=window.SELOS_SABER;
 let mundo=null; // {G,sorte,def,css}
@@ -46,7 +46,10 @@ RFC.arrasta=(X,solta)=>{const raiz=X.cena.getRootNode();X.cena.querySelectorAll(
  el.onpointerup=()=>larga(1);el.onpointercancel=()=>larga(0)}})};
 
 function abreMundo(){
- if(mundo)return mundo;const N=window.DADOS_NOVOS,D=N['motores-saber-dados'],raiz={...D,CONF:{...D.CONF}};
+ // se outro destes jogos abriu primeiro, as partidas a mais ainda não tinham baixado: refaz
+ if(mundo&&(!BR||mundo.raiz.ANTIGAS||!window.DADOS_NOVOS['partidas-escalado']))return mundo;const N=window.DADOS_NOVOS,D=N['motores-saber-dados'],raiz={...D,CONF:{...D.CONF}};
+ // Só Pela Escalação: as partidas a mais entram depois das de sempre, para nenhum número antigo mudar.
+ if(BR&&N['partidas-escalado']){raiz.ANTIGAS=D.PARTIDAS.length;raiz.PARTIDAS=[...D.PARTIDAS,...N['partidas-escalado']]}
  if(typeof PERIODO!=='undefined'&&!PERIODO.tudo)Object.assign(raiz.CONF,{ini:PERIODO.ini,fim:PERIODO.fim});
  const {MOTOR,FATOS}=N['motores-saber'](raiz),def={};RFC.G=MOTOR.G;
  // cada tela só existe se o jogo tiver dados no período escolhido
@@ -65,13 +68,13 @@ function X(id){let x=abertas.get(s);if(x)return x;const dono=s,{G,def}=mundo,viv
 const topo=x=>x.def.topo?'<div class="sb-topo">'+x.def.topo(x).replaceAll('class="placar"','class="sb-p"')+'</div>':'';
 const FALTA={rede:'Este jogo usa o Brasileirão de pontos corridos, de 2006 para cá, e precisa de pelo menos cinco anos.',resto:'Faltam jogos ou fichas neste período para montar este desafio.'};
 const jogo=([id,m,nome,chamada,medida])=>({id,nome,versao:1,unidade:0,medida,chamada,classe:'sb-jogo sb-'+m,passos:PASSOS[m],
- arquivos:[...(BR?['saber-'+m]:[]),'motores-saber-dados','motores-saber','motores-saber-telas'],
+ arquivos:[...(BR?['saber-'+m,'partidas-escalado']:[]),'motores-saber-dados','motores-saber','motores-saber-telas'],
  regra(){return mundo?.def[m]?.regra||chamada},
  fonte:()=>mundo?.def[m]?.dados||'Os dados e as fontes de cada resposta aparecem no fim da partida.',
- sortear(n){const w=abreMundo();if(!w.def[m])return{falta:1};if(BR&&mode==='dia'){const d=window.DADOS_NOVOS['saber-'+m];return m==='cao'?w.G.cao.gera(w.sorte('cao'+d.sementes[((n-PRIMEIRO_DIA)%DIAS+DIAS)%DIAS])):d.dias[((n-PRIMEIRO_DIA)%DIAS+DIAS)%DIAS]}if(m!=='escalado')return w.G[m].gera(w.sorte(id+'-'+n));
-  // s.ano: partida com os jogos do mesmo ano. A que já estava aberta continua como começou.
-  if(!s.e)s.ano=mode==='dia'&&n<PRIMEIRO_DIA+2?0:1;return w.G[m].gera(w.sorte(id+'-'+n),null,s.ano)},
- inicio(){s.e=g.falta?{fim:''}:mundo.G[m].ini(g)},
+ sortear(n){const w=abreMundo();if(!w.def[m])return{falta:1};if(m==='escalado'&&mode==='dia'&&!s.e)s.ano=n<PRIMEIRO_DIA+2?0:2;if(BR&&mode==='dia'){const d=window.DADOS_NOVOS['saber-'+m];return m==='cao'?w.G.cao.gera(w.sorte('cao'+d.sementes[((n-PRIMEIRO_DIA)%DIAS+DIAS)%DIAS])):d.dias[((n-PRIMEIRO_DIA)%DIAS+DIAS)%DIAS]}if(m!=='escalado')return w.G[m].gera(w.sorte(id+'-'+n));
+  // s.ano: 0, a regra do começo; 1, seis jogos do mesmo ano; 2, seis jogos do mesmo time em anos vizinhos. Quem já abriu nome ou rasgou ingresso termina como começou.
+  const e=s.e,virgem=!e||mode==='treino'&&!(typeof duelo!=='undefined'&&duelo)&&!s.done&&!e.fim&&!e.h.length&&!e.x.length&&e.ab===1;if(virgem&&mode!=='dia'){s.ano=2;if(e)e.m=14}return w.G[m].gera(w.sorte(id+'-'+n),null,s.ano)},
+ inicio(){s.e=g.falta?{fim:''}:mundo.G[m].ini(g,s.ano!==0)},
  tela(){if(g.falta)return['',s.done?'':'<div class="sb-falta"><p>'+(FALTA[m]||FALTA.resto)+'</p><p>Troque o período na tela dos jogos.</p></div>'];
   if(s.done&&!s.e.fim)s.e.fim=s.win?'ganhou':s.desistiu?'desistiu':'perdeu';return[s.done?'':topo(X(m)),'<div class="sb-casa"></div>']},
  depois(){const casa=$('#palco .sb-casa');if(!casa)return;const x=X(m),r=casa.attachShadow({mode:'open'});r.innerHTML='<style>'+mundo.css+'</style><div class="cena'+(s.done?' acabou':'')+'"></div>';x.cena=r.lastChild;
@@ -82,7 +85,7 @@ const jogo=([id,m,nome,chamada,medida])=>({id,nome,versao:1,unidade:0,medida,cha
   x.cena.innerHTML=x.def.tela(x);x.def.depois?.(x)},
  // pontos e mensagens do fim, pela mesma conta do protótipo
  pontos(){const e=s.e;return m==='rede'?e.n||0:m==='cao'?e.c:m==='rebobina'?e.h.filter(x=>x).length:m==='figurinha'?e.ok.length:Math.max(0,e.p||0)},
- quase(){if(g.falta||s.desistiu)return false;const G=mundo.G[m],p=this.pontos();return m==='rede'?p===G.VALE-1:m==='cao'?p>=50:m==='rebobina'?p>=G.CARTAS-2:m==='figurinha'?p>=G.PARES-1:p>=G.META-2},
+ quase(){if(g.falta||s.desistiu)return false;const G=mundo.G[m],p=this.pontos();return m==='rede'?p===G.VALE-1:m==='cao'?p>=50:m==='rebobina'?p>=G.CARTAS-2:m==='figurinha'?p>=G.PARES-1:p>=(G.meta?.(s.e)??G.META)-2},
  letreiro(){const G=mundo.G[m],p=m==='cadeiras'?s.e.p:this.pontos();return m==='rede'?p+' de '+G.N:m==='rebobina'?p+' de '+g.m.length:m==='figurinha'?p+' de '+G.PARES:''+p},
  resultado(){if(g.falta)return['Partida encerrada.',''];const x=X(m);if(!s.e.fim)s.e.fim=s.win?'ganhou':s.desistiu?'desistiu':'perdeu';return[x.def.titulo(x),x.def.conta(x)]},
  partilha(){return mundo.G[m].texto(g,s.e)}

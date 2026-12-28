@@ -14,8 +14,8 @@ raiz.MOTOR={G:{},semente,sorte,nome:i=>(raiz.RESENHA_JOGADORES||{})[i][0]};
 // Frases e acontecimentos usados pelos jogos. Final: [copa, ano, campeão, país, vice, país, placares, pênaltis, fonte]
 // raiz.CONF: {modo:'br'|'eu'|'time', time, apelido}. raiz.LIGAS: {id:{nome,em,queda,cai,T:{ano:[clubes na ordem final]}}}
 (function(raiz){'use strict';const C=raiz.CONF||(raiz.CONF={modo:'br'});
-const CP={cdb:'Copa do Brasil',lib:'Libertadores',sul:'Sul-Americana',bra:'Brasileirão',ucl:'Champions League',copa:'Copa do Mundo',euro:'Eurocopa',uel:'Europa League',recopa:'Recopa Europeia',uecl:'Conference League',ing:'Campeonato Inglês',esp:'Campeonato Espanhol',ita:'Campeonato Italiano',car:'Carioca',brb:'Série B',brc:'Série C',rsp:'Rio-São Paulo',cnm:'Copa Conmebol',rec:'Recopa',pli:'Primeira Liga',cca:'Copa dos Campeões',mer:'Copa Mercosul',sbr:'Supercopa do Brasil',slb:'Supercopa da Libertadores',mundial:'Mundial de Clubes'};
-const MASC=new Set(['bra','car','rsp','mundial','ing','esp','ita']),ART=Object.fromEntries(Object.keys(CP).map(c=>[c,MASC.has(c)?'o':'a']));
+const CP={cdb:'Copa do Brasil',lib:'Libertadores',sul:'Sul-Americana',bra:'Brasileirão',ucl:'Champions League',copa:'Copa do Mundo',euro:'Eurocopa',uel:'Europa League',recopa:'Recopa Europeia',uecl:'Conference League',ing:'Campeonato Inglês',esp:'Campeonato Espanhol',ita:'Campeonato Italiano',car:'Carioca',pau:'Paulista',brb:'Série B',brc:'Série C',rsp:'Rio-São Paulo',cnm:'Copa Conmebol',rec:'Recopa',pli:'Primeira Liga',cca:'Copa dos Campeões',mer:'Copa Mercosul',sbr:'Supercopa do Brasil',slb:'Supercopa da Libertadores',mundial:'Mundial de Clubes'};
+const MASC=new Set(['bra','car','pau','rsp','mundial','ing','esp','ita']),ART=Object.fromEntries(Object.keys(CP).map(c=>[c,MASC.has(c)?'o':'a']));
 const cp=(c,y)=>c==='uel'&&y<2010?'Copa da Uefa':CP[c];
 const PEQ=new Set(['Ipatinga','Barueri','Grêmio Prudente','América-RN','Joinville','Brasiliense','CSA','Remo','Santa Cruz','Paraná','São Caetano','Santo André']);
 const FEM=new Set(['Portuguesa','Chapecoense','Ponte Preta','LDU','Universidad de Chile','Universidad Católica','Juventus','Inter de Milão','Roma','Lazio','Fiorentina','Sampdoria','Atalanta','Real Sociedad','Udinese','Reggina','Salernitana','Cremonese','SPAL','Alemanha','Alemanha Ocidental','França','Itália','Espanha','Holanda','Argentina','Croácia','Inglaterra','Dinamarca','Grécia','República Tcheca']),SEM=new Set(['Portugal']);
@@ -135,13 +135,29 @@ G.cadeiras={T:[[4,5],[5,6],[5,7]].map(([n,k])=>[Math.min(n,Math.max(3,nT-1)),Mat
 
 // Só Pela Escalação: os onze aparecem do menos ao mais famoso. Corte os jogos errados antes que fique fácil.
 // Partida: [copa, ano, fase, data, mandante, visitante, [gols], pênaltis, time, [[nome, id]], fonte, país do mandante, país do visitante]
-(function(raiz){'use strict';const{G}=raiz.MOTOR,K=raiz.CONF,P=()=>raiz.PARTIDAS,VALE=raiz.PARTIDAS.map((_,i)=>i).filter(i=>!K.ini||P()[i][1]>=K.ini&&P()[i][1]<=K.fim),TIME=K.modo==='time';
+(function(raiz){'use strict';const{G}=raiz.MOTOR,K=raiz.CONF,P=()=>raiz.PARTIDAS,TODAS=raiz.PARTIDAS.map((_,i)=>i).filter(i=>!K.ini||P()[i][1]>=K.ini&&P()[i][1]<=K.fim),VALE=TODAS.filter(i=>i<(raiz.ANTIGAS||1e9)),TIME=K.modo==='time';
+// VALE são as partidas de sempre: as regras antigas só olham para elas. TODAS inclui as que vieram do jogo Escalação (só no Brasil).
+const rival=p=>p[8]===p[4]?p[5]:p[4],comum=(a,b)=>a[9].filter(x=>b[9].some(z=>z[1]===x[1])).length;
+// [anos entre o primeiro e o último ingresso, titulares que dois ingressos podem ter em comum]: tenta sempre o mais apertado
+const JANELAS=[[0,7],[1,7],[1,8],[2,7],[2,8],[3,8],[4,8],[6,8],[10,8],[14,8],[20,9],[40,9]];let porTime=null;
 const final=p=>TIME?p[3]:p[0]+p[1]+p[8];
-G.escalado={R:3,N:6,META:19,serve:VALE.length>=12,
+G.escalado={R:3,N:6,META:14,serve:TODAS.length>=12,marca:p=>p[3]+p[8],
+ // a partida guarda a própria meta (s.m): as que começaram na regra antiga continuam valendo 19
+ meta:s=>s.m||19,
+ // cinco ingressos errados para a partida i: o mesmo time, na menor janela de anos que der. Nunca dois jogos contra o mesmo rival na mesma copa do mesmo ano.
+ vizinhos(i,r,ate){if(!porTime){porTime=new Map();for(const j of TODAS){const t=P()[j][8];porTime.has(t)?porTime.get(t).push(j):porTime.set(t,[j])}}
+  const p=P()[i],k=q=>q[0]+q[1]+rival(q),l=porTime.get(p[8]).filter(j=>j!==i&&k(P()[j])!==k(p)),cm=new Map(),em=j=>{if(!cm.has(j))cm.set(j,comum(p,P()[j]));return cm.get(j)};
+  for(const[w,lim]of JANELAS.slice(0,ate)){const c=l.filter(j=>Math.abs(P()[j][1]-p[1])<=w&&em(j)<=lim);if(c.length<5)continue;
+   // a partida certa pode ser a mais velha, a mais nova ou a do meio
+   for(const a of r.mistura(Array.from({length:w+1},(_,x)=>p[1]-x))){const o=[],v=new Set();for(const j of r.mistura(c)){const q=P()[j];if(q[1]<a||q[1]>a+w||v.has(k(q)))continue;v.add(k(q));o.push(j);if(o.length===5)return o}}}return null},
  // De 29/12/2026 em diante (e em todo treino novo) os seis jogos são do mesmo ano sempre que há partidas para isso: saber em que ano alguém jogou não basta.
  fartas(){if(this.lf)return this.lf;const c=VALE.map(i=>{const p=P()[i],f=new Set([final(p)]);for(const j of VALE){const q=P()[j];if(q[1]===p[1]&&!f.has(final(q))&&p[9].filter(x=>q[9].some(z=>z[1]===x[1])).length<=7)f.add(final(q))}return f.size-1});
   for(let n=5;n>1;n--){const l=VALE.filter((_,k)=>c[k]>=n);if(l.length>=(TIME?30:100)||n===2&&l.length>=12)return this.lf=l}return this.lf=VALE},
- gera(r,fora,ano){const l=[],us=new Set(),DE=ano?this.fartas():VALE;for(let k=0;k<3;k++){for(let z=0;;z++){const i=DE[r.i(DE.length)],p=P()[i];if(z<200&&fora&&fora.has(final(p))||us.has(final(p)))continue;
+ gera(r,fora,ano){const l=[],us=new Set(),DE=ano?this.fartas():VALE,ts=new Set();for(let k=0;k<3;k++){
+   if(ano===2){let ok=0;for(let z=0;z<600&&!ok;z++){const i=TODAS[r.i(TODAS.length)],p=P()[i],a=this.marca(p);if(us.has(a)||us.has(final(p))||z<400&&fora&&(fora.has(a)||z<200&&fora.has('t'+p[8]))||z<300&&(TIME?l.some(x=>Math.abs(P()[x.i][1]-p[1])<4):ts.has(p[8])))continue;
+     // no Europeu há poucas partidas de cada time: vale a menor janela que existir
+     const v=this.vizinhos(i,r,K.modo==='eu'||z>=240?99:z<80?3:z<160?5:8);if(!v)continue;us.add(a);us.add(final(p));ts.add(p[8]);l.push({i,o:r.mistura([i,...v])});ok=1}if(ok)continue}
+   for(let z=0;;z++){const i=DE[r.i(DE.length)],p=P()[i];if(z<200&&fora&&fora.has(final(p))||us.has(final(p)))continue;
    const lim=z<60?6:z<160?7:z<400?8:10,o=[i],f=new Set([final(p)]),bom=j=>{const q=P()[j];return!f.has(final(q))&&P()[i][9].filter(x=>q[9].some(z=>z[1]===x[1])).length<=lim};
    // dois do mesmo clube em outros anos, dois da mesma época e um qualquer
    const m=r.mistura(VALE),pega=(t,n)=>{for(const j of m){if(n<=0)break;if(t(P()[j])&&bom(j)&&!o.includes(j)){o.push(j);f.add(final(P()[j]));n--}}};
@@ -149,12 +165,12 @@ G.escalado={R:3,N:6,META:19,serve:VALE.length>=12,
    else if(TIME){pega(q=>Math.abs(q[1]-p[1])<=2,2);pega(q=>Math.abs(q[1]-p[1])<=5,2);pega(()=>1,6-o.length)}
    else{pega(q=>q[8]===p[8],2);pega(q=>Math.abs(q[1]-p[1])<=2&&q[8]!==p[8],2);pega(q=>Math.abs(q[1]-p[1])<=8,6-o.length)}
    if(o.length<6&&z<2000)continue;us.add(final(p));l.push({i,o:r.mistura(o)});break}}return{r:l}},
- ini:()=>({fim:'',k:0,p:0,ab:1,x:[],h:[]}),
+ ini:(d,nova=1)=>({fim:'',k:0,p:0,ab:1,x:[],h:[],...(nova?{m:14}:{})}),
  vale:s=>11-s.ab,
  // m: {t:'abre'} | {t:'corta',j}
  joga(d,s,m){if(s.fim)return null;const g=G.escalado,R=d.r[s.k];if(m.t==='abre'){if(s.ab>=11)return null;s.ab++;return{t:'abre'}}
-  if(m.t!=='corta'||!R.o.includes(m.j)||s.x.includes(m.j))return null;s.x.push(m.j);let e={t:'corta',ok:m.j!==R.i};if(!e.ok||s.x.length===5){const v=e.ok?g.vale(s):0;s.p+=v;s.h.push([v,s.ab,s.x.length]);e.fecha=1;e.v=v;s.k++;s.ab=1;s.x=[];if(s.k===g.R)s.fim=s.p>=g.META?'ganhou':'perdeu'}return e},
- texto:(d,s)=>'📋 '+s.p+' pontos (meta '+G.escalado.META+')\n'+s.h.map(h=>h[0]?'✅'+h[0]:'✂️0').join(' ')};
+  if(m.t!=='corta'||!R.o.includes(m.j)||s.x.includes(m.j))return null;s.x.push(m.j);let e={t:'corta',ok:m.j!==R.i};if(!e.ok||s.x.length===5){const v=e.ok?g.vale(s):0;s.p+=v;s.h.push([v,s.ab,s.x.length]);e.fecha=1;e.v=v;s.k++;s.ab=1;s.x=[];if(s.k===g.R)s.fim=s.p>=g.meta(s)?'ganhou':'perdeu'}return e},
+ texto:(d,s)=>'📋 '+s.p+' pontos (meta '+G.escalado.meta(s)+')\n'+s.h.map(h=>h[0]?'✅'+h[0]:'✂️0').join(' ')};
 })(raiz);
 
 // Figurinha Virada: memória em que o par é o feito com o clube (ou, no modo de um time, com o ano). Quem sabe não precisa procurar.

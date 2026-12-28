@@ -83,7 +83,7 @@ self.addEventListener('fetch', event=>{
   event.respondWith(pacote(raiz));
  }else if(arquivos.has(url.href)){
   event.respondWith(pacote(url.href));
- }else if(/^(zz_claude_europa\/|zz_claude_times\/[a-z-]+\/)?(escudos|fotos|figuras|zz_claude_rostos)\//.test(url.href.slice(raiz.length))&&(req.destination==='image'||req.destination==='script')){
+ }else if(/^(europeu\/|times\/[a-z-]+\/)?(escudos|fotos|figuras|zz_claude_rostos)\//.test(url.href.slice(raiz.length))&&(req.destination==='image'||req.destination==='script')){
   const salvar=[];
   const resposta=(async()=>{
    const cache=await caches.open(imagens);
@@ -98,7 +98,7 @@ self.addEventListener('fetch', event=>{
   })();
   event.respondWith(resposta);
   event.waitUntil(resposta.then(()=>Promise.all(salvar)).catch(()=>{}));
- }else if(/^(zz_claude_europa|zz_claude_times\/[a-z-]+)\//.test(url.href.slice(raiz.length))){
+ }else if(/^(europeu|times\/[a-z-]+)\//.test(url.href.slice(raiz.length))){
   event.respondWith(doModo(req,url.href.replace(/\/$/,'/index.html')));
  }
 });

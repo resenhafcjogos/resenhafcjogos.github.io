@@ -289,3 +289,8 @@
 .jogo18.fim .porta-fechada{flex:1 0 auto;min-height:auto;gap:16px;padding-block:18px 28px}.jogo18.fim :is(.erros-porta,.fila-porta){flex:none;min-height:auto}
 .jogo18.fim .barrado .retrato{--lado:84px}.jogo18.fim .fila-porta .retrato{--lado:max(58px,min(110px,150px - var(--n)*3.2px))!important}
 @media(max-width:760px){.jogo18.fim .porta-fechada{gap:12px;padding-block:12px 24px}.jogo18.fim .barrado .retrato{--lado:58px}.jogo18.fim .fila-porta .retrato{--lado:max(46px,70px - var(--n)*.6px)!important}}
+
+/* Quantos são?, 28/12/2026: em tela com pouca altura a segunda fila de fotos cobria a posição da primeira */
+@media(min-width:761px) and (min-height:800px){.novos.qs-c:not(.fim) .linha-q+.nove{container-type:size}}
+@media(min-width:1101px) and (min-height:800px){.novos.qs-c:not(.fim) .linha-q+.nove .suspeito .retrato{--lado:min(210px,calc(50cqh - 66px))}.novos.qs-c:not(.fim) .linha-q+.nove .suspeito.longo .retrato{--lado:min(190px,calc(50cqh - 84px))}}
+@media(min-width:1101px) and (min-height:800px) and (max-height:849px){.novos.qs-c:not(.fim) .linha-q+.nove .suspeito b{font-size:23px;line-height:1}.novos.qs-c:not(.fim) .linha-q+.nove .suspeito.longo b{font-size:19px}.novos.qs-c:not(.fim) .linha-q+.nove .suspeito small{font-size:15px;line-height:1.1}}

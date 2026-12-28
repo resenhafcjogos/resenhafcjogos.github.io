@@ -128,7 +128,7 @@ const clube=c=>M.LISTA[c][0],soTexto=c=>/^(ano|decada)$/.test(M.LISTA[c][1]),esc
 // Na casa, o nome do técnico leva "Téc.": Edinho e Ricardo Gomes também foram jogadores.
 const naCasa=c=>M.LISTA[c][1]==='ano'?clube(c).slice(-4):(M.LISTA[c][1]==='tecnico'?'Téc. ':'')+clube(c);
 const oClube=n=>'“'+n+'”',sim=c=>TIME.frase(clube(c)),nao=c=>TIME.frase(clube(c),true);
-const hifen=n=>n.replace('Paulo Henrique ','').replace('Carlos Alberto ','').replace('Internacional','Interna\u00adcional').replace('Libertadores','Liberta\u00addores').replace('Flamengo','Corin\u00adthians');
+const hifen=n=>n.replace('Paulo Henrique ','').replace('Carlos Alberto ','').replace('Internacional','Interna\u00adcional').replace('Libertadores','Liberta\u00addores').replace('Corinthians','Corin\u00adthians');
 const quem=p=>[p.full,p.ano&&idadeDe(p.id,p.ano),p.pos&&POSICOES[p.pos]].filter(Boolean).join(', ');
 const lista=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' ou '+l.at(-1);
 const linhas=(o=s.o)=>M.linhasFeitas(o),cheias=o=>Object.keys(o).length;

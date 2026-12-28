@@ -1,0 +1,1 @@
+CREDITOS_FOTOS[26]={"13241": ["oGol", "https://www.ogol.com.br/jogador/gilvan/84910", "Sem licença livre confirmada. Conferir com a fonte antes de publicar.", "", ""]};

@@ -1,0 +1,1 @@
+CREDITOS_FOTOS[13]={"6544": ["BDFutbol", "https://www.bdfutbol.com/j/j731005.html", "Sem licença livre confirmada. Conferir com a fonte antes de publicar.", "", ""], "6996": ["National Football Teams", "https://www.national-football-teams.com/player/10115/Arilson.html", "Crédito da fonte original. Sem licença livre confirmada.", "", ""]};

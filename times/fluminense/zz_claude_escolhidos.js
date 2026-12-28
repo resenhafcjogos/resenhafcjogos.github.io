@@ -60,6 +60,8 @@ function ficha(i){
 }
 
 // ---------- 49. Duelo Lado B
+// Contratado que não jogou pelo clube, com fonte: o aviso diz isso em vez de "a base não confirma". Biro Biro no Botafogo, 10/07 a 18/09/2019: lance.com.br/botafogo/fim-rescisao-biro-biro-com-botafogo-publicada-bid.html
+const SEM_JOGO={3299:{Botafogo:'2019'}};
 const NV=()=>M.NIVEIS,selo=n=>'<span class="es-selo n'+n+'">'+NV()[n][2]+' <b>'+NV()[n][1]+'</b></span>';
 const FALA={sim:['A minha é rara, hein. Quero ver.','Essa aqui só quem viu lembra.','Tirei do fundo do baú.','Pode desistir, a minha é boa.','Essa ninguém fala.'],nao:['Fui no fácil dessa vez.','Peguei um manjado mesmo.','Essa rodada é sua, acho.','Não me veio nada melhor.','Respondi o primeiro que lembrei.']};
 const pedido=q=>'<span class="es-pedido">'+q.cs.map(brasao).join('')+'<span>'+esc(q.t)+'</span></span>';
@@ -72,7 +74,7 @@ const ladoB=jogo('duelo-lado-b',true,n=>M.duelo(D,n),{nome:'Duelo Lado B',chamad
  soma(){return s.h.reduce((a,h)=>(a[h.g>0?0:1]+=Math.abs(h.g),a),[0,0])},
  palpite(i){
   if(s.done||s.fase!=='pensa')return;const j=M.julga(g.q[s.r],i);
-  if(j==='talvez'){toast('A base não confirma '+G(i)[1]+'. Não vale ponto e não conta como erro.');return limpa()}
+  if(j==='talvez'){const f=SEM_JOGO[G(i)[0]],c=f&&g.q[s.r].cs.map(c=>c).find(c=>f[c]);toast((c?G(i)[1]+' foi do '+c+' em '+f[c]+', mas não entrou em campo':'A base não confirma '+G(i)[1])+'. Não vale ponto e não conta como erro.');return limpa()}
   if(j==='nao')return this.acaba({i,g:-1,erro:1});s.i=i;s.fase='decide';jogada('.es-mesa')
  },
  passo(){if(!s.done&&s.fase==='pensa')this.acaba({i:null,g:-1,erro:1})},virar(){this.confere(1)},dobrar(){this.confere(2)},

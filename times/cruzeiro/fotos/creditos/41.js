@@ -1,0 +1,1 @@
+CREDITOS_FOTOS[41]={"20656": ["Superesportes", "https://www.mg.superesportes.com.br/app/noticias/futebol/cruzeiro/2020/09/11/noticia_cruzeiro,3862156/cruzeiro-muda-categoria-de-caio-rosa-pela-quarta-vez-na-temporada.shtml", "Sem licença livre confirmada.", "", "Bruno Haddad/Cruzeiro"]};

@@ -1,0 +1,1 @@
+CREDITOS_FOTOS[45]={"22666": ["Jogadores do Cruzeiro (Baú do Cruzeiro)", "https://baudocruzeiro2.blogspot.com/2022/10/matheus-xavier.html", "Sem licença livre confirmada.", "", ""]};

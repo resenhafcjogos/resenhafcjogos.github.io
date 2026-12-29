@@ -1,0 +1,1 @@
+CREDITOS_FOTOS[38]={"19212": ["capitaldf.com.br", "https://capitaldf.com.br/elenco/2025-01-07-dudu-silva/", "Sem licença livre confirmada. Conferir com a fonte antes de publicar.", "", ""]};

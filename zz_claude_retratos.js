@@ -8,6 +8,9 @@ const numeroFoto=(id,base=BASE_FOTO)=>{if(base==='h')id=UNIDOS[id]||id;const h=!
 const arquivoFoto=h=>'fotos/'+(FOTOS.n[h]||h)+'.'+EXT_FOTO[FOTOS.h[h][0]];
 // Rostos sem fundo, recortados da foto atual pelo zz_claude_recortar_rostos.py. Ficam em outra pasta porque o app guarda a imagem antiga pelo endereço. A lista vem do índice (r2).
 const ROSTO_NOVO=Object.fromEntries((TEM_FOTOS&&FOTOS.r2||[]).map(i=>[i,'v2/'+i]));
+// Recortes publicados com o retrato frontal de cada jogador.
+for (const id of [185, 508, 683, 858, 878, 889]) ROSTO_NOVO[id] = 'v3/' + id;
+for (const id of [2465, 2515, 4337, 4517]) ROSTO_NOVO[id] = 'v4/' + id;
 function semFoto(img){const el=img.parentElement;el.classList.remove('tem');img.remove()}
 // Quatro fotos em que o índice aponta o companheiro que aparece na frente, e não o jogador. A chave traz o recorte errado: se o índice for refeito, a correção sai de cena sozinha.
 const ROSTO_CERTO={'13559:129,618,382':[352,219,370],'900094:456,556,444':[275,194,380],'900045:456,556,444':[275,194,380],'900028:0,364,345':[283,353,260]};

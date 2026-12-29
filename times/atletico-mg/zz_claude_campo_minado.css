@@ -1,0 +1,61 @@
+/* Campo Minado, versão A: 12 bombas, 2 vidas e a pergunta que varia. Vem do extra.css de zz_claude_melhorias\campo-minado.
+   Tudo começa por .jogo8, menos o que só existe aqui: nenhum outro jogo muda. */
+.jogo8 .pais svg{display:block;width:58px;height:39px;box-shadow:0 0 0 2px #0004}
+.jogo8 .conta-minado{display:flex;align-items:center;gap:14px;font:400 22px/1 var(--pintada);white-space:nowrap}.jogo8 .falta i{font-style:normal}
+.jogo8 .vidas{display:flex;gap:4px}.jogo8 .vidas i{display:grid;color:#ff5a45}.jogo8 .vidas .foi{filter:grayscale(1);opacity:.28}
+.jogo8 .diz b{color:var(--gema)}.jogo8 .diz.bum b{color:#ffb3a8}
+.novos.jogo8 .vez-do-palpite .legenda{flex:0 1 400px;font-size:16px}
+.novos .minado .n0 em{color:var(--cinza)}.novos .minado .muda em{color:#9a9184}
+.minado .faisca{position:absolute;left:50%;top:50%;width:13px;height:13px;background:var(--gema);border-radius:50%;pointer-events:none;z-index:6}
+@media(max-width:760px){
+ .novos.jogo8 .alvo .club-badge{--crest:30px}.jogo8 .pais svg{width:42px;height:28px}
+ .jogo8 .conta-minado{flex:0 1 auto;justify-content:center;gap:9px;font-size:19px}.jogo8 .vidas svg{width:23px;height:23px}.jogo8 .falta i{display:none}
+ .novos.jogo8 .vez-do-palpite{justify-content:center;gap:6px 12px}.novos.jogo8 .lados{flex:0 1 auto}.novos.jogo8 .lado{padding-inline:12px}
+ .novos.jogo8 .vez-do-palpite .legenda{flex:1 1 100%;font-size:14px;min-height:52px;display:grid;align-content:center}
+ .novos.jogo8.fim .vez-do-palpite .legenda{min-height:0}
+}
+/* No fim, com pergunta de dois clubes, o recado não cabia na barra ao lado dela e caía em cima dos botões. */
+@media(min-width:761px) and (max-width:1700px){.novos.jogo8.fim .vez-do-palpite:has(.so-escudo~.so-escudo) :is(.legenda,.alvo small){display:none}}
+@media(min-width:761px) and (max-width:1360px){.novos.jogo8.fim .vez-do-palpite .legenda{display:none}}
+/* Depois da derrota, as respostas certas: em amarelo quem jogou, com bomba quem não jogou, e a lista com os anos embaixo. A página rola, em vez de espremer o campo. */
+.novos.jogo8.perdeu .panel.match:has(.cm-certas){height:auto;min-height:100dvh}.jogo8.perdeu .cena:has(.cm-certas){container-type:inline-size;display:block;overflow:visible}.jogo8.perdeu .cena:has(.cm-certas) #palco{display:block;height:auto;max-width:none;width:100%;margin:0;padding:0 0 30px}
+.novos #palco .cm-chave{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 12px;margin:0;padding:14px 12px 0;color:inherit;font:400 21px/1 var(--pintada)}.cm-chave span{display:inline-flex;align-items:center;gap:7px;padding:8px 13px 5px;background:var(--gema);color:var(--preto)}.cm-chave .cm-nao{background:var(--ferro);color:#fff}.cm-chave svg{width:21px;height:21px;margin-top:-3px;padding:1px;background:var(--cal);border-radius:50%}
+.novos .gramado.respostas{max-height:none;margin:0 auto;padding-block:14px 22px;grid-template-rows:none;grid-auto-rows:minmax(118px,auto)}
+.cm-certas{width:100%;max-width:1060px;margin:0 auto;padding:20px 22px 26px;background:var(--cal);color:var(--preto);box-shadow:var(--sombra)}.novos #palco .cm-certas h2{margin:0;font:900 32px/1 var(--pintada)}.novos #palco .cm-certas h3{margin:18px 0 8px;font:400 23px/1 var(--pintada)}
+.cm-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:0 22px}.cm-linha{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:11px;min-height:58px;padding:6px 0;border-top:2px solid var(--creme);text-align:left;color:var(--preto)}.cm-linha .retrato{--lado:44px}.cm-linha b{font:400 20px/1 var(--pintada)}.cm-linha small{display:block;margin-top:3px;font-size:14px;line-height:1.25;color:var(--cinza)}
+@media(hover:hover){.cm-linha:hover{background:var(--gema-clara)}}
+@media(max-width:760px){.novos #palco .cm-chave{padding-top:10px;gap:6px 8px;font-size:18px}.novos .gramado.respostas{padding-block:9px 14px;grid-auto-rows:minmax(108px,auto)}.cm-certas{padding:16px 12px 20px}.novos #palco .cm-certas h2{font-size:27px}}
+/* Figurinha: o rosto ocupa a casa inteira e o nome fica na faixa. Casa alta: foto em cima. Casa larga: foto do lado.
+   Verde, fechada. Amarela, segura, com o número no canto. Vermelha, bomba pisada. Cinza, bomba que sobrou. */
+.novos .figu .casa>*{--faixa:36px}
+.novos .figu .casa{--tom:#fff;--fita:#1d5729;--letra:#fff;container-type:size;display:block;padding:0;overflow:hidden;background:var(--tom);color:var(--letra);box-shadow:var(--sombra)}
+.novos .figu .casa.aberta,.novos .figu .casa.perdida{--tom:#ffe48a;--fita:var(--gema);--letra:var(--preto)}
+.novos .figu .casa.boom{--tom:#ff7a66;--fita:var(--verm)}.novos .figu .casa.mina{--tom:#cfc8ba;--fita:var(--ferro)}.novos .figu .casa.band{--tom:#e9d3da;--fita:var(--grena)}
+.novos .figu .casa:is(.aberta,.perdida,.boom,.mina,.band){background:var(--tom);color:var(--letra);box-shadow:var(--sombra)}
+.novos .figu .cara-m{position:absolute;inset:0 0 var(--faixa);display:grid;place-items:center;overflow:hidden;background:none}
+.novos .figu .casa .retrato,.novos .figu .casa:has(small) .retrato{--lado:min(100cqw,calc(100cqh - var(--faixa)))}
+.novos .figu .casa .retrato.tem{background:none;mix-blend-mode:multiply}.novos .figu .casa .retrato:not(.tem){--lado:min(66cqw,calc(100cqh - var(--faixa) - 10px));background:none}
+.novos .figu .casa b{position:absolute;inset:auto 0 0;height:var(--faixa);max-width:none;display:grid;place-items:center;align-content:center;padding:1px 3px 0;background:var(--fita);color:var(--letra);font-size:15px;line-height:.98;letter-spacing:-.01em;text-wrap:balance;overflow-wrap:normal}.novos .figu .casa b.longo{font-size:13px;letter-spacing:-.025em}.novos .figu .casa b.enorme{font-size:11px;letter-spacing:-.03em}
+.novos .figu .casa.aberta b{color:var(--letra)}
+.novos .figu .casa small{position:absolute;left:0;bottom:var(--faixa);padding:2px 5px 1px;background:var(--fita);color:var(--letra);font-size:11px;line-height:1.1}
+.novos .figu .casa em,.novos .figu .casa:is(.mina,.boom):has(small) em{position:absolute;left:0;top:0;display:grid;place-items:center;width:31px;height:31px;min-height:0;background:var(--preto);color:#fff;border-radius:0;font:900 25px/1 var(--pintada)}
+.novos .figu .casa:is(.mina,.boom,.band) em{background:var(--cal)}.novos .figu .casa em svg{width:25px;height:25px}
+.novos .figu .casa.muda em{background:#8f8574}.novos .figu .casa .n0 em{color:#fff}
+.novos .figu .casa .bandeiras{position:absolute;right:3px;top:calc(var(--faixa) - 100cqh + 3px);margin:0;font-size:14px;line-height:1}
+/* tela baixa: faixa mais fina, para sobrar rosto */
+@container (max-height:94px) and (max-aspect-ratio:13/10){.novos .figu .casa>*{--faixa:27px}.novos .figu .casa b{font-size:13px;line-height:.92}.novos .figu .casa b.longo{font-size:12px}.novos .figu .casa b.enorme{font-size:10.500px}.novos .figu .casa small{font-size:10px;padding:1px 3px 0}.novos .figu .casa em,.novos .figu .casa:is(.mina,.boom):has(small) em{width:25px;height:25px;font-size:20px}.novos .figu .casa em svg{width:20px;height:20px}}
+@container (min-aspect-ratio:13/10){
+ .novos .figu .casa .cara-m{inset:0 auto 0 0;width:min(100cqh,56cqw)}.novos .figu .casa .retrato,.novos .figu .casa:has(small) .retrato{--lado:min(100cqh,56cqw)}.novos .figu .casa .retrato:not(.tem){--lado:min(76cqh,44cqw)}
+ .novos .figu .casa b,.novos .figu .casa b.longo{inset:0 0 0 min(100cqh,56cqw);height:auto;padding:4px 8px;font-size:clamp(17px,10cqw,27px);letter-spacing:0;line-height:1}
+ .novos .figu .casa b.longo{font-size:clamp(15px,8.4cqw,23px)}.novos .figu .casa b.enorme{font-size:clamp(12px,6.8cqw,19px)}
+ .novos .figu .casa:has(small) b{padding-bottom:20px}
+ @container (max-height:104px){.novos .figu .casa b{font-size:18px;line-height:.95;padding-top:8px}.novos .figu .casa b.longo{font-size:16px}.novos .figu .casa b.enorme{font-size:14px}.novos .figu .casa small{bottom:3px;font-size:12px}.novos .figu .casa .bandeiras{right:4px;top:3px;font-size:13px}}
+ .novos .figu .casa small{left:min(100cqh,56cqw);right:0;bottom:6px;padding:0 8px;background:none;text-align:center;font-size:13px}
+ .novos .figu .casa em,.novos .figu .casa:is(.mina,.boom):has(small) em{width:clamp(30px,30cqh,48px);height:clamp(30px,30cqh,48px);font-size:clamp(24px,25cqh,40px)}.novos .figu .casa em svg{width:80%;height:80%}
+ .novos .figu .casa .bandeiras{right:6px;top:6px;font-size:16px}
+}
+.novos .figu .casa:focus-visible{outline:4px solid var(--gema);outline-offset:-4px;z-index:2}
+@media(hover:hover){.novos .figu .casa:not(.aberta):not(.boom):not(.mina):not(.perdida):not(.band):hover{--fita:var(--preto);background:var(--tom)}}
+@media(min-width:761px){.novos .gramado.figu{max-width:1240px;max-height:900px;padding-inline:18px}}
+@media(max-width:760px){.novos .gramado.figu{max-height:720px}}
+@media(max-width:350px){.novos .figu .casa b{font-size:13px}.novos .figu .casa b.longo{font-size:12px}}

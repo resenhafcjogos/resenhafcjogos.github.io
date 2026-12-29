@@ -1,0 +1,1 @@
+CREDITOS_FOTOS[1800]={"900044": ["Almanak do Botafogo", "https://almanakdobotafogo.blogspot.com/2018/03/cards-futebol-95-botafogo.html", "Álbum Cards Futebol 95, em Almanak do Botafogo. Sem licença livre confirmada. Conferir com a fonte antes de publicar.", "", ""]};

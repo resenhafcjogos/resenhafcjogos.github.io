@@ -1,0 +1,1 @@
+CREDITOS_FOTOS[28]={"14461": ["Futebol de Goyaz", "https://www.futeboldegoyaz.com.br/jogadores/1726/jogador", "Crédito da fonte original. Sem licença livre confirmada.", "", "Divulgação Atlético-MG"]};

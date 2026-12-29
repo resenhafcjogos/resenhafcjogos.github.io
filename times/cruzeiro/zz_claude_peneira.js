@@ -49,7 +49,7 @@ return {preparar,parte,peneira,valor,caiEm,treino,solto,VIDAS,SUBIDAS,NOMES,get 
 })();
 const Peneira=(()=>{
 const M=MotorPeneira,{plural,botao,salva,terminar,virar,tremer,cadaUm}=Novos.pecas,dados=()=>window.DADOS_NOVOS.peneira;
-const FONTE='Jogos e gols pelo Cruzeiro vêm das fichas de jogo. Faltam as escalações de cinco jogos do Mineiro dos anos 1990. Nos totais grandes, quem fica perto demais da régua não entra.';
+const FONTE='Jogos e gols pelo Cruzeiro vêm das fichas de jogo. Faltam as escalações de quatro jogos do Mineiro dos anos 1990. Nos totais grandes, quem fica perto demais da régua não entra.';
 const jg=j=>dados().jog[j],nome=j=>esc(jg(j)[0]),POS={gol:'goleiro',zag:'zagueiro',lat:'lateral',mei:'meio-campo',ata:'atacante'},ficha=j=>[POS[jg(j)[2]],idadeDe(j,jg(j)[1])].filter(Boolean).join(', ');
 // Durante a partida, só o rosto.
 const rosto=j=>foto(j,'jogo','h').replace(/ data-j="\d+"/,'');

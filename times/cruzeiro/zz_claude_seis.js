@@ -70,7 +70,7 @@ const sobe=jogo('sobe-sem-cair','sobe',{nome:'Sobe Sem Cair',unidade:10,
  regra:()=>'Escolha um por vez. Cada um precisa ter <b>mais '+(deJogos()?'jogos':'gols')+' pelo Cruzeiro</b> do que o último acerto. Acertou, sobe um degrau; errou, desce um. A meta é o 6º degrau.',
  passos:['São dez jogadores que passaram pelo Cruzeiro. Às vezes a conta é de gols, às vezes é de jogos, sempre pelo Cruzeiro. O número de cada um só aparece depois da escolha.','Escolheu alguém com mais do que o último acerto? Sobe um degrau.','Escolheu alguém com menos? Desce um degrau e segue o jogo. O número a superar continua o mesmo.','Dá para tropeçar três vezes. No quarto erro você cai e perde metade dos degraus.','Quem você pula fica para trás: o jogo acaba quando não sobra ninguém com número maior.','Pare quando quiser. Com 6 degraus você bate a meta; dali em diante, é risco por conta própria.'],
  teclado:'No computador: teclas 1 a 9 e 0 escolhem o jogador, e P para a partida.',
- fonte:'Gols e jogos são os totais de cada um pelo Cruzeiro, contando todos os anos dele no clube desde 1990. Faltam as escalações de cinco jogos do Mineiro dos anos 1990. Entra quem jogou de '+TIME.ini+' a '+TIME.fim+'. Quem ainda está no clube pode ter mais hoje.',
+ fonte:'Gols e jogos são os totais de cada um pelo Cruzeiro, contando todos os anos dele no clube desde 1990. Faltam as escalações de quatro jogos do Mineiro dos anos 1990. Entra quem jogou de '+TIME.ini+' a '+TIME.fim+'. Quem ainda está no clube pode ter mais hoje.',
  inicio(){s.sub=[];s.fim=null;s.med=g.med||'gols'},
  est:()=>M.sobeEstado(g,s.sub),
  tela(){

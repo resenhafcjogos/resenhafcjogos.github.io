@@ -78,7 +78,7 @@ async function gravar(cache,req,r) {
 let desde;
 const quando=r=>Date.parse(r?.headers.get('date')||'')||0;
 // Em 28 e 29/12/2026 as fotos ganharam fundo branco sem mudar de endereço. A que foi guardada antes disso espera a nova por até 2,5 segundos: mostrar a antiga na primeira vez parecia que nada tinha mudado. Numa próxima troca geral, atualize a data.
-const TROCA_GERAL=Date.parse('2026-12-29T22:30:00Z'),ESPERA=2500;
+const TROCA_GERAL=Date.parse('2026-12-29T23:00:00Z'),ESPERA=2500;
 async function envelheceu(r){desde??=quando(await (await caches.open(principal)).match(raiz));return quando(r)<desde}
 // O Europeu e os times: com internet, sempre o que está no ar; sem ela, o pacote que a pessoa baixou, inteiro e de uma versão só.
 async function doModo(req,url){

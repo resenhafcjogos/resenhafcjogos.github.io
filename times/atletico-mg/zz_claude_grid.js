@@ -106,7 +106,7 @@ const sinal=i=>clubeComEscudo(/^(ano|decada)$/.test(TIME.porNome.get(i)?.[4])?TI
 const nomeDe=i=>i,curtoDe=i=>i.replace('Paulo Henrique ','').replace('Carlos Alberto ','').replace('Fernando Henrique','F. Henrique').replace('Internacional','Interna\u00adcional').replace('Libertadores','Liberta\u00addores').replace('Brasileirão','Brasi\u00adleirão');
 const SUB={decada:'jogou no Atlético-MG',ano:'jogou nesse ano',titulo:'jogou na conquista',tecnico:'foi técnico dele',companheiro:'no mesmo jogo do Atlético-MG',clube:'também jogou lá',posicao:'posição dele',marca:'pelo Atlético-MG',origem:'origem'},subDe=i=>i==='Foi e voltou'?'duas passagens ou mais':SUB[M.fam(i)];
 // O amarelo é só da linha e da coluna da casa escolhida.
-const cab=(i,mira)=>ehDupla(i)?cabDupla(M.K[i],mira):cabUm(i,mira),cabUm=(i,mira)=>'<strong class="gb-cab gb-crit'+(mira?' gb-mira':'')+'"><span class="gb-simb">'+sinal(i)+'</span><b>'+esc(curtoDe(i))+'</b><small>'+esc(subDe(i))+'</small></strong>';
+const cab=(i,mira)=>(ehDupla(i)?cabDupla(M.K[i],mira):cabUm(i,mira)).replace('<span class="gb-simb">','<span class="gb-dentro">$&').replace('</strong>','</span></strong>'),cabUm=(i,mira)=>'<strong class="gb-cab gb-crit'+(mira?' gb-mira':'')+'"><span class="gb-simb">'+sinal(i)+'</span><b>'+esc(curtoDe(i))+'</b><small>'+esc(subDe(i))+'</small></strong>';
 // A pergunta da casa por extenso.
 function frase(a,b){if(ehDupla(a)&&!ehDupla(b))[a,b]=[b,a];const x=fr(a),y=fr(b),t=x+(ehDupla(a)?', e ':' e ')+(y.startsWith('jogou ')&&x.startsWith('jogou ')?y.slice(6):y);return t[0].toUpperCase()+t.slice(1)}
 // O que a base tem sobre ele naquele critério.

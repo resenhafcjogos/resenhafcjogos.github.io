@@ -33,3 +33,17 @@
 .gb-barrados button>span{font:400 17px/1 var(--pintada)}.gb-barrados button>span::before{content:'\00d7';margin-right:5px;color:#ff8a80;font:700 17px/1 system-ui,sans-serif}.gb-barrados .bandeira,.gb-barrados .nome-band img,.gb-barrados .nome-band svg{display:none}
 .gb.fim .gb-barrados{grid-column:1/-1}.gb .grid .gb-dupla b{font-size:18px}.gb .grid .gb-dupla small{color:#a3161c;font-weight:700}
 @media(max-width:760px){.gb-barrados{display:block;padding:7px 8px 0}.gb-barrados>b{display:block;margin-bottom:4px;font-size:15px}.gb-barrados>div{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}.gb-barrados button{justify-content:center;padding:3px 4px}.gb-barrados .retrato{display:none}.gb-barrados button>span{font-size:13px;overflow-wrap:anywhere}.gb .grid .gb-dupla b{font-size:13.5px}}
+/* Placas na medida da altura da linha (29/12/2026). */
+.gb-dentro{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;min-width:0}
+.gb:not(.fim) .grid>strong.gb-cab:nth-child(n+5){container-type:size;overflow:hidden}
+@media(min-width:761px) and (max-height:760px){.gb:not(.fim) .gb-barrados{padding-top:6px}.gb:not(.fim) .gb-barrados button{min-height:36px}.gb:not(.fim) .gb-barrados .retrato{--lado:30px}}
+@media(min-width:761px){
+ @container (max-width:400px) and (max-height:122px){.gb .grid .gb-dentro{gap:2px}.gb .grid .gb-dentro .gb-simb,.gb .grid .gb-dentro .gb-simb .club-badge{height:32px}.gb .grid .gb-dentro .gb-simb svg{width:32px;height:32px}.gb .grid .gb-dentro .gb-simb img{height:30px}.gb .grid .gb-dentro b{font-size:18px}}
+ @container (max-width:400px) and (max-height:104px){.gb .grid .gb-dentro{display:grid;grid-template-columns:auto minmax(0,auto);grid-template-rows:auto auto;align-content:center;gap:2px 8px;text-align:left}.gb .grid .gb-dentro .gb-simb{grid-row:1/3;align-self:center}.gb .grid .gb-dentro b{align-self:end;margin:0;font-size:17px}.gb .grid .gb-dentro small{align-self:start;font-size:12px}.gb .grid .gb-dentro b:last-child{grid-row:1/3;align-self:center}}
+ @container (max-width:400px) and (max-height:78px){.gb .grid .gb-dentro b{font-size:15px}.gb .grid .gb-dentro small{font-size:11px;line-height:1}}
+}
+@media(max-width:760px){
+ .gb-dentro{gap:2px}
+ @container (max-width:400px) and (max-height:104px){.gb .grid .gb-dentro{gap:1px}.gb .grid .gb-dentro .gb-simb,.gb .grid .gb-dentro .gb-simb .club-badge{height:22px}.gb .grid .gb-dentro .gb-simb svg{width:22px;height:22px}.gb .grid .gb-dentro .gb-simb img{height:20px}.gb .grid .gb-dentro b{margin:0;font-size:13px}.gb .grid .gb-dentro small{font-size:9.5px;line-height:1}}
+ @container (max-width:400px) and (max-height:84px){.gb .grid .gb-dentro b{font-size:12px}.gb .grid .gb-cab:not(.gb-dupla) .gb-dentro small{display:none}.gb .grid .gb-dupla .gb-dentro .gb-simb{display:none}}
+}

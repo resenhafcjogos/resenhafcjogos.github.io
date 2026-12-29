@@ -93,7 +93,10 @@ const NOVOS=games.map((_,i)=>i).filter(i=>i>=14),SETORES=[
  ['Arrisque o palpite','Palpite','bate-onde duvido gangorra sobe-sem-cair bolao-retro faro-de-empresario camarote envelope-fechado termometro quente-contra-o-ze']
 ].map(([nome,curto,l])=>({nome,curto,l:l.split(' ').map(x=>slugs.indexOf(x)).filter(i=>i>=0)}));
 {const soltos=games.map((_,i)=>i).filter(i=>!JOGOS_FORA.has(i)&&!SETORES.some(x=>x.l.includes(i)));if(soltos.length)SETORES.push({nome:'Mais jogos',curto:'Mais',l:soltos})}
-function setMode(m){if(!isHB||!TEM_DIA)m='treino';if(m===mode)return;aba=mode=m;home();$('.switch [aria-pressed=true]')?.focus({preventScroll:true})}
+function setMode(m){
+ // Com um período escolhido, o Diário abre com todos os anos e o Treino volta para o período.
+ if(isHB&&NO_SITE&&(m==='dia'?!TEM_DIA:PERIODO.pausado))return PERIODO.alternar(m==='dia');
+ if(!isHB||!TEM_DIA)m='treino';if(m===mode)return;aba=mode=m;home();$('.switch [aria-pressed=true]')?.focus({preventScroll:true})}
 // Jogo que só tem ganhar ou perder: um nome para descobrir, um rival para bater ou um arranjo que fecha ou não fecha. No cartão, depois de jogado, sai a palavra. Os outros contam acertos ou pontos, e lá o número diz alguma coisa.
 const SO_RESULTADO=new Set('carreira companheiros gangorra domino-de-boteco duvido passa-o-bastao truco-do-boleiro agente-duplo o-professor-quer tabelinha troca-de-figurinha bingo-do-seu-ze bate-onde cerca-lourenco rouba-monte par-ou-impar deixa-que-eu-deixo passarinho que-ano envelope-fechado vestiario duelo-lado-b duelo-dos-dez quente-contra-o-ze'.split(' ').map(x=>slugs.indexOf(x)));
 function placarDoCartao(i,st){
@@ -116,7 +119,7 @@ function home(){
  };
  const SET=dia&&NO_SITE?[{nome:'Desafios de hoje',curto:'Hoje',l:DIARIOS.map(x=>slugs.indexOf(x))}]:SETORES;
  const meio=SET.flatMap(x=>x.l).filter(i=>ver.get(i)&&!ver.get(i).done);
- app.innerHTML='<div class="inicio"><div class="topo-placar"><h1 data-dia="'+dateKey()+'">'+(NO_SITE?(dia?semana[0].toUpperCase()+semana.slice(1)+', '+d+'/'+mes:'Treino'):'Meu Time: Flamengo')+'</h1><div class="switch"'+(TEM_DIA?'>':' hidden>')+['dia','treino'].map((m,i)=>'<button onclick="setMode(\''+m+'\')" aria-pressed="'+(mode===m)+'">'+(i?'Treino':'Diário')+'</button>').join('')+(NO_SITE?'':'<button onclick="location.hash=\'duelo\'" class="ir-ao-duelo" aria-label="1 contra 1: jogar contra alguém">1x1'+Duelo.aviso()+'</button>')+'</div>'+
+ app.innerHTML='<div class="inicio"><div class="topo-placar"><h1 data-dia="'+dateKey()+'">'+(NO_SITE?(dia?semana[0].toUpperCase()+semana.slice(1)+', '+d+'/'+mes:'Treino'):'Meu Time: Flamengo')+'</h1><div class="switch"'+(NO_SITE?'>':' hidden>')+['dia','treino'].map((m,i)=>'<button onclick="setMode(\''+m+'\')" aria-pressed="'+(mode===m)+'">'+(i?'Treino':'Diário')+'</button>').join('')+(NO_SITE?'':'<button onclick="location.hash=\'duelo\'" class="ir-ao-duelo" aria-label="1 contra 1: jogar contra alguém">1x1'+Duelo.aviso()+'</button>')+'</div>'+
  (dia?'<div class="progress">'+placa(feitos,'','feitos')+' de '+DO_DIA.length+(feitos===DO_DIA.length?'. Amanhã tem mais.':'<span class="longa"> jogados</span>')+'</div>':'<p class="so-treino">'+(isHB?(NO_SITE?'Todos os jogos só com o Fla, de ':'Protótipo. Todos os jogos só com o Fla, de ')+TIME.ini+' a '+TIME.fim+'. Jogue quantas vezes quiser.'+(NO_SITE&&!TEM_DIA?' O desafio do dia usa todos os anos.':'')+PERIODO.tela():'Esta base é só para treino. O desafio do dia usa a <a href="?base=historica">base histórica</a>.')+'</p>')+'</div>'+
  '<div class="indice"'+(SET.length<2?' hidden':'')+' role="group" aria-label="Ir para um grupo de jogos">'+SET.map((x,n)=>'<button type="button" onclick="irAoSetor('+n+')"><span class="longa">'+x.nome+'</span><span class="curta">'+x.curto+'</span>'+(dia?'<b>'+conta(x).replace(' de ','/')+'</b>':'')+'</button>').join('')+'</div>'+
  (meio.length?'<div class="pela-metade"><h2>Ficou pela metade</h2><div>'+meio.map(i=>'<a href="'+rota(i)+'">'+logo(i)+'<span>'+games[i][0]+'</span></a>').join('')+'</div></div>':'')+

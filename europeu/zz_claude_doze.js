@@ -117,7 +117,7 @@ const resta=jogo('resta-um',{nome:'Resta Um do Rodado',chamada:'Quem rodou mais 
 
 // ---------- 34. Onde a Coruja Dorme
 // De 30/12/2026 em diante no dia, e já no treino, a linha é o número de gols na carreira. No 1x1, vale o dia em que o duelo nasceu. O desafio traz a marca g; sem ela, vale a maior venda.
-const CORUJA_POR_GOLS='2026-12-30';const desde=d=>typeof duelo!=='undefined'&&duelo?duelo.dia>=Date.parse(d)/864e5:typeof mode==='undefined'||mode!=='dia'||dateKey()>=d;
+const CORUJA_POR_GOLS='2026-12-30';const desde=()=>true;   // Europeu: o Diário e o 1x1 já nasceram com estas regras
 const gols=i=>plural(G().GOLS[i],'gol','gols'),valorDe=i=>g.g?gols(i):venda(i);
 function corujaGols(){
  if(typeof k!=='undefined'&&k>=0&&Novos.IDS[k-Novos.PRIMEIRO]==='coruja'&&g?.N&&s&&!s.espera)return !!(s.d||g).g;

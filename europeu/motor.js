@@ -110,7 +110,7 @@ let faixas;
 function daFaixa(seed,usados=new Set()){
  if(!faixas){const l=routePool.slice().sort((a,b)=>CONHECIDOS?CONHECIDOS.get(a.id)-CONHECIDOS.get(b.id):fama(b)-fama(a)||b.count-a.count||a.id-b.id),n=l.length/7;faixas=Array.from({length:7},(_,i)=>mix(l.slice(Math.round(i*n),Math.round((i+1)*n)),random(5003+i*977)))}
  const segunda=seed+3,f=faixas[segunda%7],q=Math.floor(segunda/7);
- for(let i=0;i<f.length;i++){const p=f[(q+i)%f.length];if(!usados.has(p.id))return p}
+ for(let i=0;i<f.length;i++){const p=f[(q+i)%f.length];if(!usados.has(p.id)&&caminho(p).every(t=>clubs[t]))return p}
  return f[q%f.length]
 }
 function puzzle(k,seed,usados){

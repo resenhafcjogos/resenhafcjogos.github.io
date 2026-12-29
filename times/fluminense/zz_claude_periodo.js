@@ -3,7 +3,9 @@
    primeiro o que a página toda usa, guardado no localStorage; depois os dados de cada jogo, na primeira vez que ele abre, guardados no IndexedDB. */
 const PERIODO=(()=>{
 const DESDE=1990,HOJE=2026,MINIMO=5,VERSAO='9d15e68e7a',CH='resenha.time.flu.periodo',LENTO=60000;
-let P=null;try{P=JSON.parse(localStorage.getItem(CH))}catch{}
+// Diário com um período escolhido: ele fica em pausa, guardado, e a página abre com todos os anos. Volta a valer no Treino.
+let P=null,pausado=null;try{P=JSON.parse(localStorage.getItem(CH));if(P&&localStorage.getItem(CH+'.pausa')){pausado={ini:P.ini,fim:P.fim};P=null}}catch{}
+function alternar(dia){try{dia?localStorage.setItem(CH+'.pausa','1'):localStorage.removeItem(CH+'.pausa')}catch{}history.replaceState(null,'','#inicio');location.reload()}
 const velho=P&&P.v!==VERSAO?P:null;if(velho)P=null;
 const tudo=!P,ini=P?P.ini:DESDE,fim=P?P.fim:HOJE,urls={},blob=t=>URL.createObjectURL(new Blob([t],{type:'text/javascript'}));
 const url=f=>P&&P.arq[f]?urls[f]??=blob(P.arq[f]):f,poe=f=>document.write('<script src="'+url(f)+'" onerror="falhou(this.src)"><\/script>');
@@ -37,6 +39,7 @@ async function aplicar(a,b){
  if(a===ini&&b===fim&&!velho)return diz('Este período já está valendo.');
  ocupado=true;document.querySelectorAll('.periodo button,.periodo select').forEach(x=>x.disabled=true);
  try{
+  localStorage.removeItem(CH+'.pausa');
   if(a===DESDE&&b===HOJE)localStorage.removeItem(CH);
   else{diz('Montando os jogos com '+nome(a,b)+'. Leva alguns segundos…');fecha();const arq=await monta(a,b,'eager');await limpa();localStorage.removeItem(CH);localStorage.setItem(CH,JSON.stringify({v:VERSAO,ini:a,fim:b,arq}))}
   history.replaceState(null,'','#inicio');location.reload()
@@ -49,5 +52,5 @@ let prazo=0;if(!tudo)globalThis.VIGIA=()=>{if(prazo&&Date.now()>prazo)throw Erro
 function guarda(f){if(tudo)return f();const fora=prazo;prazo=Date.now()+5000;try{return f()}catch(e){console.warn('período',e);semJogo(games[k][0])}finally{prazo=fora}}
 // Os dados do site mudaram desde que o período foi montado: monta de novo, sozinho.
 if(velho)addEventListener('load',()=>setTimeout(()=>{if(location.hash&&location.hash!=='#inicio')location.hash='#inicio';setTimeout(()=>aplicar(velho.ini,velho.fim),50)}));
-return {tudo,ini,fim,MINIMO,suf:tudo?'':ini+'-'+fim+'.',poe,url,busca,tela,aplicar,semJogo,guarda,nome}
+return {tudo,ini,fim,pausado,alternar,MINIMO,suf:tudo?'':ini+'-'+fim+'.',poe,url,busca,tela,aplicar,semJogo,guarda,nome}
 })();

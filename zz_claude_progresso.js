@@ -1,13 +1,13 @@
 /* A partida do dia pela metade, em qualquer aparelho (pedido do Marcos, 26/12/2026).
    Neste aparelho, quem guarda é o site.js, a cada jogada. Este arquivo leva essas partidas para a conta e traz as que a pessoa começou em outro lugar.
-   Serve ao modo Brasil e ao Meu Time, que o carrega pelo zz_claude_modos.js. Só o desafio do dia: treino e 1x1 ficam de fora.
+   Serve ao modo Brasil, ao Europeu e ao Meu Time, que o carrega pelo zz_claude_modos.js. Só o desafio do dia: treino e 1x1 ficam de fora.
    Sem conta, sem internet ou sem o zz_claude_4_progresso.sql no banco, nada muda: a partida continua guardada aqui e sobe depois. */
 const Progresso=(()=>{
 'use strict';
-const RAIZ=window.MEU_TIME_SITE?'../../':'',SERVIDOR='https://hkvnianijiivdqrscemg.supabase.co',CHAVE='sb_publishable_0VuyuGJi5M8wSLY5i3Sg6Q_BTlaRyri';
+const RAIZ=window.MEU_TIME_SITE?'../../':window.MODO_EUROPEU?'../':'',SERVIDOR='https://hkvnianijiivdqrscemg.supabase.co',CHAVE='sb_publishable_0VuyuGJi5M8wSLY5i3Sg6Q_BTlaRyri';
 const NOTAS='resenha.progresso',LOGIN='resenha.conta.login',DONO='resenha.conta.dono';
-// br: o modo Brasil. Nos times, a sigla do próprio site do time (resenha.time.fla. vira fla). Com um período escolhido não há desafio do dia.
-const modo=prefixo==='resenha.h1.'?'br':(prefixo.match(/^resenha\.time\.([a-z]{2,4})\.$/)||[])[1];
+// br: o modo Brasil. eu: o Europeu. Nos times, a sigla do próprio site do time (resenha.time.fla. vira fla). Com um período escolhido não há desafio do dia.
+const modo=prefixo==='resenha.h1.'?'br':prefixo==='resenha.eu.'?'eu':(prefixo.match(/^resenha\.time\.([a-z]{2,4})\.$/)||[])[1];
 const vazio={baixar(){},mandar(){},_:{}};if(!modo)return vazio;
 const DO_DIA=/^20\d\d-\d\d-\d\d\.\d{1,2}$/,ler=c=>{try{return JSON.parse(localStorage.getItem(c))}catch{return null}};
 const marca=t=>{let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h.toString(36)+t.length.toString(36)};

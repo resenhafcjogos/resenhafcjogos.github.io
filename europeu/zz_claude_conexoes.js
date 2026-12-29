@@ -8,7 +8,7 @@ const GENTIO={'Argentina':'Argentinos','Brasil':'Brasileiros','Uruguai':'Uruguai
 // Clube que só uma fonte liga ao jogador: o tema daquele clube não sabe julgar, e ele fica fora do desafio.
 const emDuvida=(p,c)=>!!DUVIDAS[p.id]?.includes(c);
 // Ano de nascimento não é mais tema: de 30/12/2026 em diante no dia, e já no treino. No 1x1, vale o dia em que o duelo nasceu (número de dias desde 1970), para os dois receberem o mesmo desafio.
-const conexoesDeAntes=()=>typeof duelo!=='undefined'&&duelo?duelo.dia<20817:typeof mode!=='undefined'&&mode==='dia'&&dateKey()<'2026-12-30';
+const conexoesDeAntes=()=>false;   // Europeu: ano de nascimento nunca é tema, nem no Diário nem no 1x1
 let listaTemas=null,temasDeAntes=false,criarTema,indiceClube;
 const temasPorAno={},anosTema=()=>isHB?[ANO_INICIAL,ANO_ATUAL]:isEl?[2026,2026]:[2018,2025];
 // O elenco de um clube num ano. Só é montado quando sorteado, porque percorre a base inteira.

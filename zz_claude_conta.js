@@ -4,6 +4,8 @@
 const Conta=(()=>{
 const SERVIDOR='https://hkvnianijiivdqrscemg.supabase.co',CHAVE='sb_publishable_0VuyuGJi5M8wSLY5i3Sg6Q_BTlaRyri';
 // A forma do boneco no site: 'inteiro', 'botao' ou 'figurinha'.
+// O modo Europeu usa esta mesma conta, de dentro de europeu/. RAIZ é o caminho até a pasta do site; MODO, a centena que vai na frente do número do jogo no banco.
+const EU=!!window.MODO_EUROPEU,RAIZ=EU?'../':'',MODO=EU?1:0;
 const FORMA='inteiro',PEQUENO=FORMA==='inteiro'?'rosto':FORMA;
 const PONTOS=[['Ganhar um desafio do dia',100],['Jogar um desafio do dia até o fim e perder',20],['Completar um grupo de jogos no dia',50],['Ganhar um treino, até 10 por dia',10],['Cada dia seguido jogando, até 7 dias','10 a 70']];
 const PREMIO=['Todo mundo começa aqui.','A bola no pé.','A munhequeira.','A estrela no peito.','A braçadeira de capitão.','A chuteira dourada.','A bola dourada.','A coroa. Poucos chegam.'];
@@ -16,7 +18,7 @@ const ler=c=>{try{return JSON.parse(localStorage.getItem(CAIXA+c))}catch{return 
 const gaveta=u=>u?'.'+u:'';
 let dono=ler('dono')||'',pt,eu;
 // base: a soma que o banco informou. fila: o que ainda não subiu. sabe: o que já subiu nos últimos dias, para não contar em dobro.
-const abrirGaveta=()=>{const p=ler('pontos'+gaveta(dono)),b=ler('boneco'+gaveta(dono));pt={base:Number(p?.base)||0,fila:p?.fila||{},sabe:p?.sabe||{}};eu={nome:b?.nome||'',o:Boneco.limpo(b?.o||Boneco.PADRAO),muda:!!b?.muda}};
+const abrirGaveta=()=>{const p=ler('pontos'+gaveta(dono)),b=ler('boneco'+gaveta(dono));pt={base:Number(p?.base)||0,fila:p?.fila||{},sabe:p?.sabe||{},passo:Number(p?.passo)||0};eu={nome:b?.nome||'',o:Boneco.limpo(b?.o||Boneco.PADRAO),muda:!!b?.muda}};
 const guardarPontos=()=>gravar('pontos'+gaveta(dono),pt),guardarBoneco=()=>gravar('boneco'+gaveta(dono),eu);
 abrirGaveta();
 // ras: o que está na tela do boneco. Só vira o boneco de verdade no botão Salvar (pedido do Marcos, 24/12/2026).
@@ -31,10 +33,13 @@ function marcar(marcas){let mudou=false;for(const [m,v] of Object.entries(marcas
 const vespera=d=>new Date(Date.parse(d+'T12:00:00Z')-864e5).toISOString().slice(0,10);
 const seguidos=(dias,d)=>{let n=0;while(n<7&&dias.has(d)){n++;d=vespera(d)}return n};
 const grupoFechado=(d,x)=>{const l=x.l.filter(i=>!foraDoDia(i));return l.length>=5&&l.every(i=>get(d+'.'+i)?.done)};
-const diasJogados=()=>new Set(Object.keys(get('hist')||{}).map(c=>c.slice(0,10)));
+// Dia jogado em qualquer um dos dois modos conta para os dias seguidos.
+const diasJogados=()=>new Set(['resenha.h1.hist','resenha.eu.hist'].flatMap(c=>{try{return Object.keys(JSON.parse(localStorage.getItem(c))||{})}catch{return []}}).map(c=>c.slice(0,10)));
+// No Europeu, o jogo 3 é o 103 e o grupo 2 é o 12: o mesmo número nos dois modos não vale um ponto só. O banco conhece esses números desde o zz_claude_5_europeu.sql; antes dele, os pontos esperam na fila.
+const doJogo=i=>MODO*100+i,doGrupo=n=>MODO*10+n,sobe=m=>pt.passo>=5||!/^(d:.{10}\.\d{3}|g:.{10}\.\d{2})$/.test(m);
 // Quem já jogava antes do boneco leva os pontos dos desafios do dia que estão no histórico, uma vez só.
 function trazerHistorico(){
- if(!isHB||ler('historico'))return;
+ if(!isHB||EU||ler('historico'))return;
  const hist=get('hist')||{},m={},dias=diasJogados();
  for(const [c,x] of Object.entries(hist))if(/^\d{4}-\d\d-\d\d\.\d{1,2}$/.test(c))m['d:'+c]=x.win?1:0;
  for(const d of dias){m['s:'+d]=seguidos(dias,d);SETORES.forEach((x,n)=>{if(grupoFechado(d,x))m['g:'+d+'.'+n]=1})}
@@ -45,8 +50,8 @@ function fimDeJogo(){
  const antes=total(),nivel=Boneco.nivelDe(antes),m={};
  if(mode==='dia'){
   if(!contaNoDia())return;
-  const d=key.slice(0,10),n=SETORES.findIndex(x=>x.l.includes(k));m['d:'+d+'.'+k]=s.win?1:0;
-  if(n>=0&&grupoFechado(d,SETORES[n]))m['g:'+d+'.'+n]=1;
+  const d=key.slice(0,10),n=SETORES.findIndex(x=>x.l.includes(k));m['d:'+d+'.'+doJogo(k)]=s.win?1:0;
+  if(n>=0&&grupoFechado(d,SETORES[n]))m['g:'+d+'.'+doGrupo(n)]=1;
   if(d===dateKey())m['s:'+d]=seguidos(diasJogados().add(d),d)
  }else{if(!s.win)return;const c='t:'+dateKey(),n=Math.max(0,tem(c));if(n>=10)return;m[c]=n+1}
  if(!marcar(m))return;
@@ -58,20 +63,21 @@ function fimDeJogo(){
 
 // ---------- conta. A biblioteca do Supabase só é baixada por quem entra.
 let cliente=null,chegando=null,sessao=null,estado='',enviando=false,saindo=false;
-const baixar=()=>chegando||=new Promise((ok,ruim)=>{if(window.supabase)return ok();const e=document.createElement('script');e.src='zz_claude_supabase.js';e.onload=ok;e.onerror=()=>{chegando=null;e.remove();ruim(new Error('sem rede'))};document.head.append(e)}).then(()=>{
+const baixar=()=>chegando||=new Promise((ok,ruim)=>{if(window.supabase)return ok();const e=document.createElement('script');e.src=RAIZ+'zz_claude_supabase.js';e.onload=ok;e.onerror=()=>{chegando=null;e.remove();ruim(new Error('sem rede'))};document.head.append(e)}).then(()=>{
  cliente=window.supabase.createClient(SERVIDOR,CHAVE,{auth:{flowType:'pkce',storageKey:CAIXA+'login',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  // Nada de esperar o banco dentro do aviso: a biblioteca trava se ele for chamado daqui.
  cliente.auth.onAuthStateChange((e,x)=>setTimeout(()=>{sessao=x;if(x)chegou(x);else if(e==='SIGNED_OUT'&&dono&&!saindo){estado='Sua entrada venceu. Entre de novo para os pontos subirem.';mostrar()}},0));
 });
 async function pedir(f,p){const {data,error}=await cliente.rpc(f,p);if(error)throw error;return data}
-const endereco=()=>location.origin+location.pathname.replace(/index\.html$/,'');
+// O Google devolve sempre para a entrada do site, que é o endereço liberado no Supabase. Quem saiu do Europeu volta para ele em seguida (iniciar).
+const endereco=()=>new URL(RAIZ||'./',location.origin+location.pathname).href.replace(/index\.html$/,'');
 async function entrar(){
  if(!igual())salvar();
  estado='Abrindo a página do Google.';mostrar();
  try{
   const r=await fetch(SERVIDOR+'/auth/v1/settings',{headers:{apikey:CHAVE}});if(!r.ok)throw new Error('servidor');
   if(!(await r.json()).external?.google){estado='A entrada com o Google ainda não está ligada. Volte daqui a pouco: seu boneco e seus pontos ficam guardados neste aparelho.';return mostrar()}
-  await baixar();try{sessionStorage.setItem(CAIXA+'volta',location.hash||'#boneco')}catch{}
+  await baixar();try{sessionStorage.setItem(CAIXA+'volta',(EU?'europeu/':'')+(location.hash||'#boneco'))}catch{}
   const {error}=await cliente.auth.signInWithOAuth({provider:'google',options:{redirectTo:endereco(),queryParams:{prompt:'select_account'}}});if(error)throw error
  }catch{estado='Não deu para falar com o servidor. Confira a internet e tente de novo. Seus pontos continuam neste aparelho.';mostrar()}
 }
@@ -88,7 +94,7 @@ async function chegou(x){
  mostrar();
  try{
   const c=await pedir('minha_conta');if(dono!==u)return;
-  pt.base=Number(c.total)||0;guardarPontos();
+  pt.base=Number(c.total)||0;pt.passo=Number(c.passo)||0;guardarPontos();
   const parado=igual();if(c.nome&&!(eu.muda&&ler('editou.'+u))){eu={nome:c.nome==='Sem nome'?'':c.nome,o:Boneco.limpo(c.boneco),muda:false};guardarBoneco()}
   else{if(!eu.nome){eu.nome=String(x.user.user_metadata?.given_name||x.user.user_metadata?.full_name||x.user.user_metadata?.name||'').trim().split(/\s+/)[0].slice(0,14)}eu.muda=true;guardarBoneco();await subirBoneco()}
   if(parado)largarRascunho();estado='';await enviar()
@@ -99,7 +105,7 @@ async function enviar(){
  if(enviando||!sessao||!cliente||sessao.user.id!==dono)return;enviando=true;const u=dono;
  try{
   if(eu.muda)await subirBoneco();
-  for(let l;(l=Object.entries(pt.fila).slice(0,400)).length;){
+  for(let l;(l=Object.entries(pt.fila).filter(([m])=>sobe(m)).slice(0,400)).length;){
    const t=await pedir('somar_pontos',{p_marcas:Object.fromEntries(l)});if(dono!==u)break;
    const ontem=vespera(dateKey());pt.base=Number(t)||0;
    for(const [m,v] of l){if(pt.fila[m]===v)delete pt.fila[m];pt.sabe[m]=v}
@@ -178,9 +184,14 @@ function privacidade(){
 function iniciar(){
  trazerHistorico();topo();
  const q=new URLSearchParams(location.search),voltou=q.has('code')||q.has('error');
+ let fora='';
  if(voltou){let h='#boneco';try{h=sessionStorage.getItem(CAIXA+'volta')||h;sessionStorage.removeItem(CAIXA+'volta')}catch{}
+  if(!EU&&h.startsWith('europeu/')){fora=h;h='#boneco';if(q.has('error'))return location.replace(fora)}
   if(q.has('error')){estado='A entrada com o Google não terminou. Tente de novo.';history.replaceState(null,'',endereco()+h);route()}else if(location.hash!==h)location.hash=h}
- if(dono||q.has('code')){if(q.has('code')){estado='Entrando.';mostrar()}baixar().then(()=>q.has('code')&&cliente.auth.getSession().then(({data})=>{if(!data.session&&!dono){estado='A entrada com o Google não terminou. Tente de novo.';mostrar()}})).catch(()=>{estado='Sem internet. Os pontos sobem depois.';mostrar()})}
+ if(dono||q.has('code')){if(q.has('code')){estado='Entrando.';mostrar()}baixar().then(()=>q.has('code')&&cliente.auth.getSession().then(({data})=>{
+  // Entrou pelo Europeu: espera a conta ficar guardada neste aparelho e volta para lá.
+  if(fora&&data.session){const t=Date.now(),ir=()=>dono===data.session.user.id&&!recebendo||Date.now()-t>6000?location.replace(fora):setTimeout(ir,80);return ir()}
+  if(!data.session&&!dono){estado='A entrada com o Google não terminou. Tente de novo.';mostrar()}})).catch(()=>{estado='Sem internet. Os pontos sobem depois.';mostrar()})}
  addEventListener('online',()=>{if(dono&&!cliente)baixar().catch(()=>{});else enviar()})
 }
 // ---------- para o modo 1x1

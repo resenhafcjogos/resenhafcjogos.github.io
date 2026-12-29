@@ -180,7 +180,7 @@ const corAntes=c=>c>=80?'q4':c>=60?'q3':c>=40?'q2':c>=20?'q1':'q0';
 const lacuna=i=>G(i)[4]>'B'?'<small class="es-lac">há passagem em dúvida: pode ser mais quente</small>':'';
 const cor=c=>s.fila?'q'+nivel(c)+(c<-99?' larga':''):corAntes(c),nota=c=>s.fila?(c<0?'<i class="es-menos" role="img" aria-label="menos"></i>':'')+fmt(Math.abs(c)):c;
 // Termômetro, nota pela fila (29/12/2026): cada nota é de um jogador só. No empate da soma, vem antes o mais conhecido.
-const filaVale=()=>typeof duelo==='undefined'||!duelo||duelo.dia>=Date.parse('2026-12-30')/864e5?1:0;
+const filaVale=()=>1;
 let filaFeita=null;
 function fila(){
  const de=g.x+'|'+(s.regra||'');if(filaFeita?.de===de&&filaFeita.D===D)return filaFeita;

@@ -326,7 +326,7 @@ const comZe={...comum,...porVez,id:'bingo-do-seu-ze',nome:'Bingo do Seu Zé',uni
 // ---------- C: a esteira. O tempo é do primeiro da fila e só corre com a tela visível, sem janela aberta e depois do Começar.
 const VAGA=M.REGRAS.c.vaga,passo=()=>M.REGRAS.c.passo[linhas()],vaiTempo=()=>g?.m==='c'&&s?.prox!==undefined&&!s.done;
 // Só vence quem preenche as 12 casas: de 30/12/2026 em diante no dia, e já no treino. No 1x1, vale o dia em que o duelo nasceu. A partida guarda a regra em s.tudo; sem ela, quatro linhas bastam.
-const desde=d=>typeof duelo!=='undefined'&&duelo?duelo.dia>=Date.parse(d)/864e5:typeof mode==='undefined'||mode!=='dia'||dateKey()>=d;
+const desde=()=>true;   // Europeu: o Diário e o 1x1 já nasceram com estas regras
 const ESTEIRA_CHEIA='2026-12-30',tudoNaEsteira=()=>typeof k!=='undefined'&&k>=0&&s&&!s.espera&&s.o&&Novos.IDS[k-Novos.PRIMEIRO]==='bingo-na-esteira'?!!s.tudo:desde(ESTEIRA_CHEIA),encheu=()=>s.tudo?cheias(s.o)===12:linhas()>=M.REGRAS.c.vence;
 const naEsteira={...comum,id:'bingo-na-esteira',nome:'Bingo na Esteira',unidade:12,unidadeDe:st=>st?.tudo?12:10,arquivos:['bingo'],versao:2,
  chamada:'Quatro à vista. O da ponta cai quando a barra zera.',

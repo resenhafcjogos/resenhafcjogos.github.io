@@ -94,7 +94,7 @@ const quantosAntigo=jogo({id:'quantos-sao',nome:'Quantos são?',
 // No dia, vale desta data em diante; no treino, já. Não mude depois de publicar: quem já jogou perderia a partida.
 const QUANTOS_NOVO='2026-12-24',META=1000,VALOR=100;
 // Regras de 30/12/2026 em diante no desafio do dia, e já no treino. No 1x1, vale o dia em que o duelo nasceu (número de dias desde 1970), para os dois jogarem igual.
-const REGRAS_2026_12_30='2026-12-30';const desde=d=>typeof duelo!=='undefined'&&duelo?duelo.dia>=Date.parse(d)/864e5:typeof mode==='undefined'||mode!=='dia'||dateKey()>=d;
+const REGRAS_2026_12_30='2026-12-30';const desde=()=>true;   // Europeu: o Diário e o 1x1 já nasceram com estas regras
 // No máximo cinco rodadas: quem não faz 1.000 pontos nelas perde. A partida guarda o limite em s.max; sem ele, é a regra de antes, sem limite.
 const RODADAS=5,cinco=()=>typeof k!=='undefined'&&k>=0&&s&&!s.espera&&s.log&&Novos.IDS[k-Novos.PRIMEIRO]==='quantos-sao'?!!s.max:desde(REGRAS_2026_12_30);
 const milhar=n=>n.toLocaleString('pt-BR'),sinal=n=>(n>0?'+':n<0?'−':'')+milhar(Math.abs(n)),nomes=l=>M.junta(l.map(x=>P(x).n));

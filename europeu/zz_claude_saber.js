@@ -73,7 +73,7 @@ const jogo=([id,m,nome,chamada,medida])=>({id,nome,versao:1,unidade:0,medida,cha
  arquivos:[...(BR?['saber-'+m]:[]),...(m==='escalado'&&!TIME?['partidas-escalado']:[]),'motores-saber-dados','motores-saber','motores-saber-telas'],
  regra(){return mundo?.def[m]?.regra||chamada},
  fonte:()=>mundo?.def[m]?.dados||'Os dados e as fontes de cada resposta aparecem no fim da partida.',
- sortear(n){const w=abreMundo();if(!w.def[m])return{falta:1};if(m==='escalado'&&mode==='dia'&&!s.e)s.ano=n<PRIMEIRO_DIA+2?0:2;if(BR&&mode==='dia'){const d=window.DADOS_NOVOS['saber-'+m];return m==='cao'?w.G.cao.gera(w.sorte('cao'+d.sementes[((n-PRIMEIRO_DIA)%DIAS+DIAS)%DIAS])):d.dias[((n-PRIMEIRO_DIA)%DIAS+DIAS)%DIAS]}if(m!=='escalado')return w.G[m].gera(w.sorte(id+'-'+n));
+ sortear(n){const w=abreMundo();if(!w.def[m])return{falta:1};if(m==='escalado'&&mode==='dia'&&!s.e)s.ano=EU?3:n<PRIMEIRO_DIA+2?0:2;if(BR&&mode==='dia'){const d=window.DADOS_NOVOS['saber-'+m];return m==='cao'?w.G.cao.gera(w.sorte('cao'+d.sementes[((n-PRIMEIRO_DIA)%DIAS+DIAS)%DIAS])):d.dias[((n-PRIMEIRO_DIA)%DIAS+DIAS)%DIAS]}if(m!=='escalado')return w.G[m].gera(w.sorte(id+'-'+n));
   // s.ano: 0, a regra do começo; 1, seis jogos do mesmo ano; 2, seis jogos do mesmo time em anos vizinhos; 3, a mesma no Europeu, já com as partidas das ligas. Quem já abriu nome ou rasgou ingresso termina como começou.
   const e=s.e,virgem=!e||mode==='treino'&&!(typeof duelo!=='undefined'&&duelo)&&!s.done&&!e.fim&&!e.h.length&&!e.x.length&&e.ab===1;if(virgem&&mode!=='dia'){s.ano=EU?3:2;if(e)e.m=14}return w.G[m].gera(w.sorte(id+'-'+n),null,s.ano)},
  inicio(){s.e=g.falta?{fim:''}:mundo.G[m].ini(g,s.ano!==0)},

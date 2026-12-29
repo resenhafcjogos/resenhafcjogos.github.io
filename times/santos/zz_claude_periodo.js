@@ -2,7 +2,7 @@
    O período inteiro usa os arquivos prontos. Qualquer outro é montado aqui mesmo, no navegador, pelos mesmos geradores (zz_claude_gerador.js):
    primeiro o que a página toda usa, guardado no localStorage; depois os dados de cada jogo, na primeira vez que ele abre, guardados no IndexedDB. */
 const PERIODO=(()=>{
-const DESDE=1990,HOJE=2026,MINIMO=5,VERSAO='f54de95383',CH='resenha.time.san.periodo',LENTO=60000;
+const DESDE=1990,HOJE=2026,MINIMO=5,VERSAO='f4b7fe55c8',CH='resenha.time.san.periodo',LENTO=60000;
 let P=null;try{P=JSON.parse(localStorage.getItem(CH))}catch{}
 const velho=P&&P.v!==VERSAO?P:null;if(velho)P=null;
 const tudo=!P,ini=P?P.ini:DESDE,fim=P?P.fim:HOJE,urls={},blob=t=>URL.createObjectURL(new Blob([t],{type:'text/javascript'}));

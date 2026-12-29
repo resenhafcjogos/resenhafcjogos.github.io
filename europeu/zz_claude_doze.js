@@ -147,7 +147,7 @@ function bolinha(i){
  const n=160,cv=document.createElement('canvas'),c=cv.getContext('2d'),t=document.createElement('template');cv.width=cv.height=n;rostos[i]={cv};
  c.fillStyle='#dbe6de';c.fillRect(0,0,n,n);c.fillStyle='#91a99c';c.beginPath();c.arc(n*.5,n*.396,n*.1875,0,7);c.fill();c.beginPath();c.ellipse(n*.5,n,n*.375,n*.354,0,Math.PI,0);c.fill();
  t.innerHTML=rosto(i);const im=t.content.querySelector('img');
- if(im){const m=new Image(),q=x=>parseFloat(im.style[x])/100*n;m.onload=()=>{c.fillStyle='#dbe6de';c.fillRect(0,0,n,n);c.drawImage(m,q('left'),q('top'),q('width'),q('height'));if(!anda)pinta()};m.src=im.getAttribute('src')}
+ if(im){const m=new Image(),q=x=>parseFloat(im.style[x])/100*n;m.onload=()=>{c.fillStyle='#fff';c.fillRect(0,0,n,n);c.drawImage(m,q('left'),q('top'),q('width'),q('height'));if(!anda)pinta()};m.src=im.getAttribute('src')}
  return cv
 }
 const golsNaBola=i=>g.b.find(b=>b[0]===i)?.[3],daBola=i=>plural(golsNaBola(i),'gol','gols');

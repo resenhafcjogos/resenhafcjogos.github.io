@@ -109,7 +109,7 @@
 .boneco:after{content:"";position:absolute;z-index:-1;left:8%;right:8%;bottom:-3px;height:12px;border-radius:50%;background:#0b3f2c80}
 .corpo{position:absolute;left:0;right:0;bottom:0;height:calc(40*var(--p));background-size:200% 100%;background-position:0 0;image-rendering:pixelated}
 .corpo .club-badge{position:absolute;left:58%;top:16%;--crest:calc(7*var(--p));display:block}.corpo .badge-img{filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff)}
-.cabeca{position:absolute;left:50%;top:0;width:calc(29*var(--p));height:calc(36*var(--p));margin-left:calc(-14.5*var(--p));overflow:hidden;border:3px solid #fff;border-radius:50%/47% 47% 53% 53%;background:#dbe6de;box-shadow:0 3px 0 #10243a59;transform-origin:50% 92%}
+.cabeca{position:absolute;left:50%;top:0;width:calc(29*var(--p));height:calc(36*var(--p));margin-left:calc(-14.5*var(--p));overflow:hidden;border:3px solid #fff;border-radius:50%/47% 47% 53% 53%;background:#fff;box-shadow:0 3px 0 #10243a59;transform-origin:50% 92%}
 .estadio .cabeca .retrato{--lado:calc(36*var(--p));position:absolute;top:-3px;left:50%;margin-left:calc(var(--lado)/-2);border-radius:0}
 .estadio .cabeca .retrato:not(.tem){--lado:calc(31*var(--p));top:4px}
 .estadio .footballer b{position:relative;z-index:1;margin-top:7px;padding:4px 10px 5px;background:#10243a;color:#fff;font:italic 800 20px/1.05 BC;letter-spacing:.01em;border-radius:3px;text-wrap:balance;hyphens:manual}

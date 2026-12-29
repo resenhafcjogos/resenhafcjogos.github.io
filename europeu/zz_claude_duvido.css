@@ -18,7 +18,7 @@
 .quadro-c{flex:1;min-height:0;max-height:480px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:min(12px,1.8cqh)}
 .nome-c{position:relative;display:flex;align-items:center;justify-content:center;gap:12px;min-width:0;min-height:0;padding:4px 10px;background:var(--cal);color:var(--preto);box-shadow:var(--sombra)}.nome-c b{font:400 min(23px,4.6cqh)/1.03 var(--pintada);text-wrap:balance}.nome-c .retrato{--lado:min(76px,14cqh)}.nome-c:disabled{opacity:1}
 /* Fora do rosto, cor neutra: a gola e o fundo nos cantos da foto também entregam o clube. */
-.nome-c .so-rosto:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 39.4% 51.4% at 50% 45.7%,transparent 91%,#dbe6de 106%)}
+.nome-c .so-rosto:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 39.4% 51.4% at 50% 45.7%,transparent 91%,#fff 106%)}
 .vale .nome-c:not(:disabled){box-shadow:inset 0 0 0 3px var(--gema),var(--sombra)}@media(hover:hover){.vale .nome-c:not(:disabled):hover{background:var(--gema-clara)}}
 .nome-c.certo{background:#a9dc84}.nome-c.errado{background:var(--verm);color:#fff}.nome-c.era{background:#dff0cf}.nome-c.nao{background:var(--ferro);color:#fff}.nome-c.foi:after{content:"apontado";position:absolute;right:0;top:0;padding:3px 6px 0;background:var(--preto);color:#fff;font:400 13px/1.1 var(--pintada)}
 .conta-c{gap:10px}.conta-c .risco{margin-left:8px;color:var(--gema);font-size:21px}

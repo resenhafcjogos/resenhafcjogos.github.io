@@ -1,5 +1,5 @@
 /* Os sete jogos do Infiltrado (14 a 20). Só vale dentro deles. Cores e letras saem da lista do zz_claude_placar.css. */
-.recorte{background:#dfe6e2}.recorte img{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:cover;object-position:50% 0}
+.recorte{background:#fff}.recorte img{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:cover;object-position:50% 0}
 .selo-inf{display:inline-block;padding:3px 7px 1px;background:var(--creme);color:var(--preto);font:400 15px/1.1 var(--pintada);font-style:normal}.selo-inf.certo{background:#2c6f38;color:#fff}.selo-inf.errado{background:var(--verm);color:#fff}
 .prova{display:block;font:500 13px/1.24 var(--miuda);color:#4b4143;text-wrap:pretty}
 .novos .vez-do-palpite .fala{text-align:center}.novos .vez-do-palpite .veredito{flex:0 1 auto;font-size:18px;color:#fff}.novos .vez-do-palpite .veredito b{font:400 24px/1.1 var(--pintada);color:var(--gema)}

@@ -1,6 +1,6 @@
 /* Fotos dos jogadores: tamanho reservado antes de carregar, recorte no rosto e silhueta para quem não tem foto. */
 .retrato{--lado:48px;position:relative;display:inline-block;flex:none;width:var(--lado);height:var(--lado);border-radius:50%;overflow:hidden;vertical-align:middle;background:#dbe6de url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='%2391a99c'%3E%3Ccircle cx='24' cy='19' r='9'/%3E%3Cpath d='M6 48c0-11 8-17 18-17s18 6 18 17z'/%3E%3C/svg%3E") center/100% no-repeat}
-.retrato.tem{background:#dbe6de}
+.retrato.tem{background:#fff}
 .retrato img{position:absolute;display:block;max-width:none;pointer-events:none}
 .pessoa{display:flex;align-items:center;gap:13px;min-width:0;text-align:left}.pessoa>div{min-width:0;overflow-wrap:anywhere}
 .match .lista-palpite .pessoa .retrato{--lado:40px}
@@ -13,7 +13,7 @@
 /* Ficha */
 .ficha-topo{display:flex;align-items:center;gap:18px;margin:4px 0 20px}.ficha-topo>div{min-width:0}
 .ficha-topo .retrato{--lado:112px;border-radius:20px}
-.retrato-inteiro{flex:0 1 auto;max-width:46%}.retrato-inteiro img{display:block;width:auto;max-width:100%;max-height:200px;border-radius:14px;background:#dbe6de}
+.retrato-inteiro{flex:0 1 auto;max-width:46%}.retrato-inteiro img{display:block;width:auto;max-width:100%;max-height:200px;border-radius:14px;background:#fff}
 .panel .ficha-topo p,dialog .ficha-topo p{margin:0 0 8px}
 .credito-foto{display:block;font-size:13px;line-height:1.45;color:#5b7068;overflow-wrap:anywhere}
 

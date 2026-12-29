@@ -77,6 +77,8 @@ async function gravar(cache,req,r) {
 // Uma foto pode mudar sem mudar de endereço. A que foi guardada antes da versão de agora aparece na hora e é conferida por trás, uma vez por versão.
 let desde;
 const quando=r=>Date.parse(r?.headers.get('date')||'')||0;
+// Em 28 e 29/12/2026 as fotos ganharam fundo branco sem mudar de endereço. A que foi guardada antes disso espera a nova por até 2,5 segundos: mostrar a antiga na primeira vez parecia que nada tinha mudado. Numa próxima troca geral, atualize a data.
+const TROCA_GERAL=Date.parse('2026-12-29T20:00:00Z'),ESPERA=2500;
 async function envelheceu(r){desde??=quando(await (await caches.open(principal)).match(raiz));return quando(r)<desde}
 // O Europeu e os times: com internet, sempre o que está no ar; sem ela, o pacote que a pessoa baixou, inteiro e de uma versão só.
 async function doModo(req,url){
@@ -100,7 +102,11 @@ self.addEventListener('fetch', event=>{
    const cache=await caches.open(imagens);
    const anterior=await cache.match(req,SEM_VARIAR);
    if(anterior){
-    if(navigator.onLine&&await envelheceu(anterior))salvar.push(fetch(req.url,{cache:'no-cache'}).then(r=>r.ok&&/^(image\/|(?:text|application)\/javascript)/i.test(r.headers.get('content-type')||'')?cache.put(req.url,r):0).catch(()=>{}));
+    if(navigator.onLine&&await envelheceu(anterior)){
+     const nova=fetch(req.url,{cache:'no-cache'}).then(r=>{if(!r.ok||!/^(image\/|(?:text|application)\/javascript)/i.test(r.headers.get('content-type')||''))return null;salvar.push(cache.put(req.url,r.clone()));return r}).catch(()=>null);
+     salvar.push(nova);
+     if(quando(anterior)<TROCA_GERAL&&/\/(fotos|zz_claude_rostos)\/(v\d+\/)?[^/]+$/.test(url.pathname)){const r=await Promise.race([nova,new Promise(f=>setTimeout(f,ESPERA))]);if(r)return r}
+    }
     return anterior
    }
    const r=await fetch(req);

@@ -1,0 +1,1 @@
+CREDITOS_FOTOS[1800]={"900012": ["Meu Timão", "https://www.meutimao.com.br/jogador-do-corinthians/andre-dos-santos", "Sem licença livre confirmada.", "", ""], "900020": ["Meu Timão", "https://www.meutimao.com.br/jogador-do-corinthians/carlos-angelo", "Sem licença livre confirmada.", "", ""]};

@@ -1,0 +1,1 @@
+CREDITOS_FOTOS[32]={"16036": ["BDFutbol", "https://www.bdfutbol.com/j/j31538.html", "Sem licença livre confirmada. Conferir com a fonte antes de publicar.", "", ""]};

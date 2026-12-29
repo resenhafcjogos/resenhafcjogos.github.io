@@ -1,0 +1,1 @@
+CREDITOS_FOTOS[27]={"13515": ["Grêmiopédia", "https://www.gremiopedia.com/wiki/Marcos_Rog%C3%A9rio_Oliveira_Duarte", "Crédito da fonte original. Sem licença livre confirmada.", "", ""]};

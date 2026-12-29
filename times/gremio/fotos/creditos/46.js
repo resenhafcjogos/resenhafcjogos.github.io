@@ -1,0 +1,1 @@
+CREDITOS_FOTOS[46]={"23468": ["Grêmiopédia", "https://www.gremiopedia.com/wiki/Freddy_Ariel_Noguera_Rol%C3%B3n", "Crédito da fonte original. Sem licença livre confirmada.", "", ""]};

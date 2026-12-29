@@ -1,0 +1,1 @@
+CREDITOS_FOTOS[30]={"15382": ["Futebol de Goyaz", "https://www.futeboldegoyaz.com.br/jogadores/1863/jogador", "Crédito da fonte original. Sem licença livre confirmada.", "", "Internet / Reprodução"], "15493": ["Grêmiopédia", "https://www.gremiopedia.com/wiki/Tiago_Machowski", "Crédito da fonte original. Sem licença livre confirmada.", "", ""]};

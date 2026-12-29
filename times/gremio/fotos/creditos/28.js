@@ -1,0 +1,1 @@
+CREDITOS_FOTOS[28]={"14295": ["Grêmiopédia", "https://www.gremiopedia.com/wiki/Geison_Rodrigues_Marrote", "Crédito da fonte original. Sem licença livre confirmada.", "", ""]};

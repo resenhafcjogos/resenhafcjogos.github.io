@@ -173,7 +173,7 @@ const FALA={
  nasci(p,v,r){const f=Fatos.p(p.id);if(f.pa!=='Brasil'||!f.uf)return null;const pv=Fatos.prova(p.id,'rj');if(v)return {txt:pv.replace('Nasceu','Nasci')+'.',pv};const o=[...new Set(POOL.map(x=>Fatos.p(x.id)).filter(x=>x.pa==='Brasil'&&x.uf&&x.uf!==f.uf).map(x=>x.uf))],q=POOL.find(x=>Fatos.p(x.id).uf===um(r,o));return q?{txt:Fatos.prova(q.id,'rj').replace('Nasceu','Nasci')+'.',pv}:null},
  passagem(p,v){const vai=val(p,'voltou')===1,diz=vai===v;return {txt:diz?'Saí do Flu e voltei mais tarde.':'Só tive uma passagem pelo Flu.',pv:vai?Fatos.prova(p.id,'voltou'):Fatos.contra(p.id,'voltou')}}
 };
-const PESO_FALA={ano:2.4,titulo:3,companheiro:3,tecnico:1.8,clube:2,nunca:1.4,classico:2,jogos:1.4,gols:1.6,nasci:1.2,passagem:1},JANELA=[7,5];
+const PESO_FALA={ano:2.4,titulo:3,companheiro:3,tecnico:1.8,clube:2,nunca:1.4,classico:2,jogos:1.4,gols:1.6,nasci:0,passagem:1},JANELA=[7,5];
 function coletiva(dia,i,nivel,usados){
  const dif=nivel?1:0,r=rnd('coletiva'+nivel+'|'+dia+'|'+i),K=Object.keys(PESO_FALA);
  for(let z=0;z<600;z++){

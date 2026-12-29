@@ -32,18 +32,21 @@ G['cerca-lourenco']={H,W,rota,melhorJ,serve,cols,no,grandes:D.grandes,DE,
 /* Onde a Coruja Dorme: sete lugares marcados no gol, catorze jogadores, e só um cai em cada lugar */
 {
 const LP=[2e6,5e6,1e7,2e7],LI=[45,40,35,30];
-const casa=(i,h)=>LP.filter(x=>preco(i)>=x).length*5+LI.filter(x=>idade(i,h)<=x).length;
+// gols: a linha é o número de gols na carreira (doze-gols.js, que a tela põe em GOLS). Quem está a um ou dois gols de mudar de linha fica fora, e quem nunca fez gol também.
+const LG=[20,50,100,150],LIG=LI,gol=i=>G.coruja.GOLS[i];let comGol=null;
+const casa=(i,h,gols)=>gols?LG.filter(x=>gol(i)>=x).length*5+LIG.filter(x=>idade(i,h)<=x).length:LP.filter(x=>preco(i)>=x).length*5+LI.filter(x=>idade(i,h)<=x).length;
+const quem=gols=>gols?comGol??=vivos(Object.keys(G.coruja.GOLS).map(Number)).filter(i=>J[i]?.[12]&&J[i][11]<600&&gol(i)>0&&!LG.some(x=>gol(i)>=x-2&&gol(i)<=x+1)):POCO;
 const POCO=vivos(M.BASE.coruja);
-G.coruja={casa,idade,LUGARES:7,ERROS:5,colunas:['46 ou +','41 a 45','36 a 40','31 a 35','até 30'],linhas:A.coruja.linhas,
- gera(r,h){for(;;){const by={};for(const i of POCO)(by[casa(i,h)]??=[]).push(i);
+G.coruja={casa,idade,colunasGols:['46 ou +','41 a 45','36 a 40','31 a 35','até 30'],linhasGols:['até 19','20 a 49','50 a 99','100 a 149','150 ou +'],LUGARES:7,ERROS:5,colunas:['46 ou +','41 a 45','36 a 40','31 a 35','até 30'],linhas:A.coruja.linhas,
+ gera(r,h,gols){for(;;){const by={};for(const i of quem(gols))(by[casa(i,h,gols)]??=[]).push(i);
   const N=r.tira(Object.keys(by).map(Number),7).sort((a,b)=>b-a);if(new Set(N.map(c=>c%5)).size<4||new Set(N.map(c=>Math.floor(c/5))).size<4)continue;
   const m=N.map(c=>r.um(by[c])),resto=r.mistura(Object.keys(by).map(Number).filter(c=>!N.includes(c)));let v=0;while(m.length<14&&v<40){const i=r.um(by[resto[v++%resto.length]]);if(!m.includes(i))m.push(i)}
-  if(m.length===14)return{h,N,m:r.mistura(m)}}},
+  if(m.length===14)return{h,N,m:r.mistura(m),...(gols?{g:1}:{})}}},
  ini:d=>({ok:{},er:0,vis:[],alvo:d.N[0],n:0,hist:'',fim:''}),
  livres:(d,s)=>d.N.filter(c=>!s.ok[c]),
- joga(d,s,[i,c]){if(!d.N.includes(c)||s.ok[c]||!d.m.includes(i)||Object.values(s.ok).includes(i))return null;const ok=casa(i,d.h)===c;s.n++;s.hist+=ok?'🦉':'⬜';
+ joga(d,s,[i,c]){if(!d.N.includes(c)||s.ok[c]||!d.m.includes(i)||Object.values(s.ok).includes(i))return null;const ok=casa(i,d.h,d.g)===c;s.n++;s.hist+=ok?'🦉':'⬜';
   if(ok){s.ok[c]=i;const l=this.livres(d,s);if(!l.length)s.fim='ganhou';else s.alvo=l[0]}else{s.er++;if(!s.vis.includes(i))s.vis.push(i);if(s.er>=this.ERROS)s.fim='perdeu'}
-  return{ok,i,c,certo:casa(i,d.h)}},
+  return{ok,i,c,certo:casa(i,d.h,d.g)}},
  texto:(d,s)=>Object.keys(s.ok).length+' de 7 corujas, com '+s.er+(s.er===1?' erro':' erros')+'\n'+s.hist};
 }
 

@@ -93,6 +93,10 @@ const quantosAntigo=jogo({id:'quantos-sao',nome:'Quantos são?',
 // Cada lista é uma rodada do motor de sempre: nove jogadores, um tema e de um a quatro infiltrados. Infiltrado expulso vale 100, inocente tira 100, e guardar com o campo limpo dá mais 100.
 // No dia, vale desta data em diante; no treino, já. Não mude depois de publicar: quem já jogou perderia a partida.
 const QUANTOS_NOVO='2026-12-24',META=1000,VALOR=100;
+// Regras de 30/12/2026 em diante no desafio do dia, e já no treino. No 1x1, vale o dia em que o duelo nasceu (número de dias desde 1970), para os dois jogarem igual.
+const REGRAS_2026_12_30='2026-12-30';const desde=d=>typeof duelo!=='undefined'&&duelo?duelo.dia>=Date.parse(d)/864e5:typeof mode==='undefined'||mode!=='dia'||dateKey()>=d;
+// No máximo cinco rodadas: quem não faz 1.000 pontos nelas perde. A partida guarda o limite em s.max; sem ele, é a regra de antes, sem limite.
+const RODADAS=5,cinco=()=>typeof k!=='undefined'&&k>=0&&s&&!s.espera&&s.log&&Novos.IDS[k-Novos.PRIMEIRO]==='quantos-sao'?!!s.max:desde(REGRAS_2026_12_30);
 const milhar=n=>n.toLocaleString('pt-BR'),sinal=n=>(n>0?'+':n<0?'−':'')+milhar(Math.abs(n)),nomes=l=>M.junta(l.map(x=>P(x).n));
 const bandeiraDe=n=>'<span class="so-pais" aria-hidden="true">'+comEmblema('pais',n==='Alemanha Ocidental'?'Alemanha':n,'')+'</span>';
 const escudosDoTema=t=>(['nac','argclube','copa','euro','final'].includes(t.k)&&t.x?bandeiraDe(t.x):t.k==='pais'?bandeiraDe(t.p):'')+(t.c||[]).map(escudoId).join('')+(t.k==='copa'?'<span class="so-pais" aria-hidden="true">'+comEmblema('liga','copa'+t.y,'')+'</span>':'');
@@ -106,9 +110,7 @@ const fichaFim=(id,t,inf,fora,inocente)=>{
  return '<button class="suspeito '+(inf?'era':'')+' '+cor+'" data-a="prova" data-v="'+id+'">'+aberta(id)+'<span><b>'+nome(id)+'</b>'+(selo?'<em class="selo-inf '+cor+'">'+selo+'</em>':'')+provar(id,selo||'É do tema',cor,inf?M.contraprova(t,P(id)):M.prova(t,P(id)))+'</span></button>'
 };
 const quantos=jogo({id:'quantos-sao',nome:'Quantos são?',versao:3,classe:'qs-c',
- chamada:'Chegue a 1.000 pontos no menor número de listas.',
- regra:'Marque quem não é do tema e expulse todos juntos. Infiltrado vale 100 pontos, inocente tira 100. Guarde quando quiser: entram outra lista e outro tema.',
- passos:['Em cada lista há nove jogadores, um tema e de 1 a 4 infiltrados. Ninguém diz quantos são.','Marque um ou mais que não são do tema e mostre o cartão: saem todos de uma vez. Cada infiltrado vale 100 pontos. Cada inocente tira 100, e o jogo continua.','Guardar soma os pontos da lista ao total e traz outra lista, com outro tema. Se não sobrou nenhum infiltrado, são mais 100 de bônus.','Você vence quando o total chega a 1.000. Quanto menos listas, melhor.'],
+ chamada:'Faça 1.000 pontos em até 5 rodadas.',regra:'',passos:[],
  // As listas saem do motor uma a uma, sempre as mesmas para o mesmo número. Tema não se repete na partida, e jogador só volta depois de quatro listas.
  sortear:n=>(motor(),{n,l:[]}),
  lista(k){
@@ -119,23 +121,23 @@ const quantos=jogo({id:'quantos-sao',nome:'Quantos são?',versao:3,classe:'qs-c'
   }
   return g.l[k]
  },
- inicio(){Object.assign(s,{sel:[],log:[[]],ver:0})},
+ inicio(){Object.assign(s,{sel:[],log:[[]],ver:0,...(desde(REGRAS_2026_12_30)?{max:RODADAS}:{})})},
  // Uma lista, refeita a partir do registro. Lista fechada é a que já tem outra depois dela.
  conta(k){const {ids,x}=this.lista(k),l=s.log[k],ac=l.filter(i=>x.includes(i)),er=l.filter(i=>!x.includes(i)),foge=x.filter(i=>!l.includes(i)),fim=k<s.log.length-1||!!s.fechou;return {ids,x,l,ac,er,foge,fim,limpo:!foge.length,pt:VALOR*(ac.length-er.length)+(fim&&!foge.length?VALOR:0)}},
  atual(){return s.log.length-1},fechadas(){return s.log.length-(s.fechou?0:1)},
  // O total nunca fica abaixo de zero.
  total(ate=this.fechadas()){let t=0;for(let k=0;k<ate;k++)t=Math.max(0,t+this.conta(k).pt);return t},
- frase(k){const c=this.conta(k);return (k+1)+'ª lista: '+sinal(c.pt)+'. '+(c.limpo?'Campo limpo, com 100 de bônus.':(c.foge.length>1?'Escaparam ':'Escapou ')+nomes(c.foge)+'.')},
+ frase(k){const c=this.conta(k);return (k+1)+(s.max?'ª rodada: ':'ª lista: ')+sinal(c.pt)+'. '+(c.limpo?'Campo limpo, com 100 de bônus.':(c.foge.length>1?'Escaparam ':'Escapou ')+nomes(c.foge)+'.')},
  linha(k,c,a){
-  if(a?.troca)return this.frase(k);if(!c.l.length)return k?this.frase(k-1):'Quem não é do tema? Marque um ou mais.';
+  if(a?.troca)return this.frase(k);if(!c.l.length)return k&&k+1===s.max?'Última rodada. Faltam '+milhar(META-this.total())+' pontos.':k?this.frase(k-1):'Quem não é do tema? Marque um ou mais.';
   const u=c.l.slice(-(s.ult||1)),ac=u.filter(i=>c.x.includes(i)),er=u.filter(i=>!c.x.includes(i));
   return (ac.length?nomes(ac)+(ac.length>1?' eram infiltrados. ':' era infiltrado. '):'')+(er.length?nomes(er)+(er.length>1?' são inocentes. ':' é inocente. '):'')+(c.ac.length===4?'Não há mais nenhum: são no máximo quatro.':'Será que tem mais?')
  },
  tela(){
   provas={};const a=emAto();if(s.done)return this.telaFim();
   const troca=!!a?.troca,k=troca?a.k:this.atual(),c=this.conta(k),t=M.TEMAS[this.lista(k).t],ocupado=!!a,total=this.total(),n=s.sel.length,mais=Math.min(c.pt,META-total);
-  return ['<div class="mesa-q">'+placarQ([['Lista',k+1],['Nesta lista',sinal(c.pt),c.pt<0?'menos':''],['Total',milhar(total)+' de '+milhar(META),'banco']])+'<div class="meta-q" aria-hidden="true"><i style="transform:scaleX('+total/META+')"></i>'+(!troca&&mais>0?'<i class="falta-guardar" style="left:'+total/META*100+'%;width:'+mais/META*100+'%"></i>':'')+'</div></div><div class="mao-do-juiz">'+
-   (troca?botao('segue','Próxima lista','primary segue-q','id="segue"'):'<button class="cartao-na-mao" data-a="expulsar" id="cartao" '+(n&&!ocupado?'':'aria-disabled="true"')+'><i class="cartao-v" aria-hidden="true"></i><span>'+(ocupado?'Conferindo…':n>1?'Expulsar os '+n:n?'Expulsar '+nome(s.sel[0]):'Marque quem sai')+'</span></button>'+botao('guardar',c.pt>0?'Guardar '+milhar(c.pt):c.pt<0?'Trocar e perder '+milhar(-c.pt):'Trocar de lista','light','id="guardar" '+(ocupado?'disabled':'')))+'</div>',
+  return ['<div class="mesa-q">'+placarQ([s.max?['Rodada',(k+1)+' de '+s.max]:['Lista',k+1],[s.max?'Nesta rodada':'Nesta lista',sinal(c.pt),c.pt<0?'menos':''],['Total',milhar(total)+' de '+milhar(META),'banco']])+'<div class="meta-q" aria-hidden="true"><i style="transform:scaleX('+total/META+')"></i>'+(!troca&&mais>0?'<i class="falta-guardar" style="left:'+total/META*100+'%;width:'+mais/META*100+'%"></i>':'')+'</div></div><div class="mao-do-juiz">'+
+   (troca?botao('segue',s.max?'Próxima rodada':'Próxima lista','primary segue-q','id="segue"'):'<button class="cartao-na-mao" data-a="expulsar" id="cartao" '+(n&&!ocupado?'':'aria-disabled="true"')+'><i class="cartao-v" aria-hidden="true"></i><span>'+(ocupado?'Conferindo…':n>1?'Expulsar os '+n:n?'Expulsar '+nome(s.sel[0]):'Marque quem sai')+'</span></button>'+botao('guardar',c.pt>0?'Guardar '+milhar(c.pt):c.pt<0?(s.max?'Fechar e perder ':'Trocar e perder ')+milhar(-c.pt):s.max?'Passar sem pontos':'Trocar de lista','light','id="guardar" '+(ocupado?'disabled':'')))+'</div>',
    '<div class="noite'+(a?.julga?' apagada':'')+(troca?' revelada':'')+'">'+this.quadro(t)+'<p class="linha-q" role="status">'+(a?.julga?'&nbsp;':e(this.linha(k,c,a)))+'</p><div class="nove">'+c.ids.map(id=>suspeito(id,{fora:c.ac.includes(id),inocente:c.er.includes(id),julgado:a?.julga?.includes(id),ocupado,revelado:troca,inf:c.foge.includes(id),marcado:s.sel.includes(id)})).join('')+'</div></div>']
  },
  // O tema no alto do campo, como a faixa do estádio: com os escudos ou a bandeira, e a letra do tamanho que couber.
@@ -143,12 +145,14 @@ const quantos=jogo({id:'quantos-sao',nome:'Quantos são?',versao:3,classe:'qs-c'
  verLista(k){s.ver=k;salva()},
  telaFim(){
   const n=s.log.length,k=Math.min(s.ver||0,n-1),c=this.conta(k),t=M.TEMAS[this.lista(k).t],l=[...c.ids].sort((a,b)=>c.x.includes(b)-c.x.includes(a));
-  return ['<div class="lados listas-q" role="group" aria-label="Qual lista ver">'+s.log.map((_,j)=>botao('verLista',(j+1)+'ª: '+(this.conta(j).fim?sinal(this.conta(j).pt):'aberta'),'lado','aria-pressed="'+(k===j)+'"',j)).join('')+'</div>'+LEGENDA,'<div class="noite">'+this.quadro(t)+'<div class="nove">'+l.map(id=>fichaFim(id,t,c.x.includes(id),c.ac.includes(id),c.er.includes(id))).join('')+'</div></div>']
+  return ['<div class="lados listas-q" role="group" aria-label="'+(s.max?'Qual rodada ver':'Qual lista ver')+'">'+s.log.map((_,j)=>botao('verLista',(j+1)+'ª: '+(this.conta(j).fim?sinal(this.conta(j).pt):'aberta'),'lado','aria-pressed="'+(k===j)+'"',j)).join('')+'</div>'+LEGENDA,'<div class="noite">'+this.quadro(t)+'<div class="nove">'+l.map(id=>fichaFim(id,t,c.x.includes(id),c.ac.includes(id),c.er.includes(id))).join('')+'</div></div>']
  },
  resultado(){
   const n=this.fechadas(),l=Array.from({length:n},(_,k)=>this.conta(k)),q=f=>l.reduce((a,c)=>a+c[f].length,0);
   const conta=plural(q('ac'),'infiltrado expulso','infiltrados expulsos')+', '+plural(q('er'),'inocente','inocentes')+' e '+plural(q('foge'),'que escapou','que escaparam')+'.';
-  return s.win?['Mil pontos em '+plural(n,'lista','listas')+'.',conta]:['Você parou em '+milhar(this.total())+'.',n?plural(n,'lista jogada','listas jogadas')+': '+conta:'Nenhuma lista guardada.']
+  if(s.max&&!s.win&&s.fechou)return ['Faltaram '+milhar(META-this.total())+' pontos.','Você fez '+milhar(this.total())+' em '+s.max+' rodadas: '+conta];
+  const [um,varios]=s.max?['rodada','rodadas']:['lista','listas'];
+  return s.win?['Mil pontos em '+plural(n,um,varios)+'.',conta]:['Você parou em '+milhar(this.total())+'.',n?plural(n,um+' jogada',varios+' jogadas')+': '+conta:'Nenhuma '+um+' guardada.']
  },
  partilha(){return Array.from({length:this.fechadas()},(_,k)=>{const c=this.conta(k);return c.limpo&&!c.er.length?'🟩':c.pt>0?'🟨':'🟥'}).join('')},
  teclado:'No teclado: setas para andar, Enter para marcar, C para o cartão e G para guardar.',
@@ -167,7 +171,7 @@ const quantos=jogo({id:'quantos-sao',nome:'Quantos são?',versao:3,classe:'qs-c'
  },
  guardar(){
   if(emAto())return;const k=this.atual();s.sel=[];s.log.push([]);
-  if(this.total(k+1)>=META){s.log.pop();s.fechou=1;s.ver=0;return terminar(true)}
+  const fez=this.total(k+1)>=META;if(fez||s.max&&k+1>=s.max){s.log.pop();s.fechou=1;s.ver=fez?0:k;return terminar(fez)}
   save();ato={s,troca:1,k};redesenhar('#segue');virar($('.placar-q .banco'));espera(()=>this.segue(),this.conta(k).limpo?TROCA*.7:TROCA,true)
  },
  segue(){if(!emAto()?.troca)return;ato=null;redesenhar('.suspeito');cadaUm('.nove .suspeito',(b,i)=>virar(b,i*18))},
@@ -181,8 +185,14 @@ const quantos=jogo({id:'quantos-sao',nome:'Quantos são?',versao:3,classe:'qs-c'
   l.map(b=>{const [u,v]=c(b),f=(u-x)*dx+(v-y)*dy,d=Math.abs((u-x)*dy)+Math.abs((v-y)*dx);return [f,f+d*2.5,b]}).filter(z=>z[0]>8).sort((a,b)=>a[1]-b[1])[0]?.[2].focus()
  },
  // Quem venceu é medido em listas; quem parou, nos pontos que tinha.
- pontos(){return s.win?this.fechadas():this.total()},medida:st=>st.win?st.points===1?' lista':' listas':' pontos',
- quase(){return this.total()>=META/2},letreiro(){return s.win?plural(this.fechadas(),'lista','listas'):milhar(this.total())}
+ pontos(){return s.win?this.fechadas():this.total()},medida:st=>st.win?(st.max?' rodada':' lista')+(st.points===1?'':'s'):' pontos',
+ quase(){return this.total()>=META/2},letreiro(){return s.win?s.max?plural(this.fechadas(),'rodada','rodadas'):plural(this.fechadas(),'lista','listas'):milhar(this.total())}
+});
+Object.defineProperties(quantos,{
+ chamada:{get:()=>cinco()?'Faça 1.000 pontos em até 5 rodadas.':'Chegue a 1.000 pontos no menor número de listas.'},
+ regra:{get:()=>'Marque quem não é do tema e expulse todos juntos. Infiltrado vale 100 pontos, inocente tira 100. '+(cinco()?'São 5 rodadas: ou você chega a 1.000 pontos, ou perde.':'Guarde quando quiser: entram outra lista e outro tema.')},
+ passos:{get:()=>cinco()?['Em cada rodada há nove jogadores, um tema e de 1 a 4 infiltrados. Ninguém diz quantos são.','Marque um ou mais que não são do tema e mostre o cartão: saem todos de uma vez. Cada infiltrado vale 100 pontos. Cada inocente tira 100, e o jogo continua.','Guardar soma os pontos da rodada ao total e traz outros nove, com outro tema. Se não sobrou nenhum infiltrado, são mais 100 de bônus.','São no máximo 5 rodadas. Chegou a 1.000 pontos, venceu. Fechou a quinta sem chegar lá, perdeu.']
+  :['Em cada lista há nove jogadores, um tema e de 1 a 4 infiltrados. Ninguém diz quantos são.','Marque um ou mais que não são do tema e mostre o cartão: saem todos de uma vez. Cada infiltrado vale 100 pontos. Cada inocente tira 100, e o jogo continua.','Guardar soma os pontos da lista ao total e traz outra lista, com outro tema. Se não sobrou nenhum infiltrado, são mais 100 de bônus.','Você vence quando o total chega a 1.000. Quanto menos listas, melhor.']}
 });
 
 // ---------- 15. Agente duplo: o vestiário dividido em dois

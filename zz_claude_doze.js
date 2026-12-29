@@ -12,7 +12,9 @@ function motor(id){
  const D=window.DADOS_NOVOS;M??=D['motores-doze']({RESENHA_JOGADORES:D['doze-jogadores'].J,RESENHA_CERA:CERA});
  if(!N2&&D['motores-doze-2']&&D['doze-dados-2']&&D['doze-brasileirao']){N2=D['motores-doze-2'](M,{...D['doze-brasileirao'],...D['doze-dados-2']});Object.assign(M.G,N2.G)}
  if(D['motor-bola-2']&&D['doze-gols']&&!M.G['bola-da-vez'].GOLS)M.G['bola-da-vez']=D['motor-bola-2'](M,D['doze-gols']);
+ if(D['motor-camarote-2']&&D['doze-gols']&&!M.G.camarote.GOLS)M.G.camarote=D['motor-camarote-2'](M,D['doze-gols']);
  if(id==='cera'&&!CERA.length)CERA.push(...D.cera.escalacoes);
+ if(id==='coruja'&&D['doze-gols'])M.G.coruja.GOLS=D['doze-gols'];
  return M.G[id]
 }
 const G=()=>M.G[Novos.IDS[k-Novos.PRIMEIRO]];
@@ -41,10 +43,13 @@ const zePensa=(ms,f)=>espera(()=>{if(!s.done)f()},ms,true);
 
 // O que o site pede de cada jogo. No treino, o número da partida vira a semente do sorteio do próprio protótipo.
 const temDois=id=>id==='bola-da-vez'||NOVAS.includes(id);
-const jogo=(id,o)=>Object.assign({quase:()=>false,medida:' pontos',unidade:0,toqueDoDedo:true},o,{id,versao:temDois(id)?2:1,classe:'doze dz-'+id+(o.nome.length>16?' dz-comprido':''),arquivos:id==='bola-da-vez'?[id+'-2','doze-gols','doze-jogadores','motores-doze','motor-bola-2']:NOVAS.includes(id)?[id+'-2','doze-jogadores','motores-doze','motores-doze-2','doze-dados-2','doze-brasileirao']:[id,'doze-jogadores','motores-doze'],
+const jogo=(id,o)=>Object.assign({quase:()=>false,medida:' pontos',unidade:0,toqueDoDedo:true},o,{id,versao:temDois(id)?2:1,classe:'doze dz-'+id+(o.nome.length>16?' dz-comprido':''),arquivos:id==='camarote'?[id,'doze-gols','doze-jogadores','motores-doze','motor-camarote-2']:id==='bola-da-vez'?[id+'-2','doze-gols','doze-jogadores','motores-doze','motor-bola-2']:NOVAS.includes(id)?[id+'-2',...(id==='coruja'?['doze-gols']:[]),'doze-jogadores','motores-doze','motores-doze-2','doze-dados-2','doze-brasileirao']:[id,'doze-jogadores','motores-doze'],
  sortear(n){
   const x=motor(id),nova=temDois(id),l=window.DADOS_NOVOS[nova?id+'-2':id].dias,i=n-DIA_UM;
   // No 1x1, a idade é a do dia em que o duelo foi criado: os dois recebem o mesmo desafio.
+  if(id==='camarote'&&(s.cg??=s.comecou?0:+desde(CORUJA_POR_GOLS)))return x.gera(M.sorte('camarote|gols|'+n),0,1);
+  // A Coruja e o Camarote por gols não têm fila pronta: o desafio sai da data, igual para todo mundo.
+  if(id==='coruja'&&desde(CORUJA_POR_GOLS))return x.gera(M.sorte('coruja|gols|'+n),typeof duelo!=='undefined'&&duelo?duelo.dia:dayNum(),1);
   if(mode!=='dia')return x.gera(M.sorte(id+'|'+n),typeof duelo!=='undefined'&&duelo?duelo.dia:dayNum());
   // Nas novas, a idade é a do dia do desafio: a fila não pode recomeçar, e depois do último dia o sorteio sai da data.
   return nova?l[i]||x.gera(M.sorte(id+'|2|'+n),n):l[(i%l.length+l.length)%l.length]
@@ -114,11 +119,18 @@ const resta=jogo('resta-um',{nome:'Resta Um do Rodado',chamada:'Quem rodou mais 
 });
 
 // ---------- 34. Onde a Coruja Dorme
-const FAIXA_ID=['46 anos ou mais','de 41 a 45 anos','de 36 a 40 anos','de 31 a 35 anos','até 30 anos'],FAIXA_EU=['até 2 milhões','de 2 a 5 milhões','de 5 a 10 milhões','de 10 a 20 milhões','20 milhões ou mais'],lugar=c=>FAIXA_ID[c%5]+', '+FAIXA_EU[Math.floor(c/5)];
+// De 30/12/2026 em diante no dia, e já no treino, a linha é o número de gols na carreira. No 1x1, vale o dia em que o duelo nasceu. O desafio traz a marca g; sem ela, vale a maior venda.
+const CORUJA_POR_GOLS='2026-12-30';const desde=d=>typeof duelo!=='undefined'&&duelo?duelo.dia>=Date.parse(d)/864e5:typeof mode==='undefined'||mode!=='dia'||dateKey()>=d;
+const gols=i=>plural(G().GOLS[i],'gol','gols'),valorDe=i=>g.g?gols(i):venda(i);
+function corujaGols(){
+ if(typeof k!=='undefined'&&k>=0&&Novos.IDS[k-Novos.PRIMEIRO]==='coruja'&&g?.N&&s&&!s.espera)return !!(s.d||g).g;
+ return desde(CORUJA_POR_GOLS)
+}
+const FAIXA_ID=['46 anos ou mais','de 41 a 45 anos','de 36 a 40 anos','de 31 a 35 anos','até 30 anos'],FAIXA_EU=['até 2 milhões','de 2 a 5 milhões','de 5 a 10 milhões','de 10 a 20 milhões','20 milhões ou mais'],FAIXA_IG=FAIXA_ID,FAIXA_GO=['até 19 gols','de 20 a 49 gols','de 50 a 99 gols','de 100 a 149 gols','150 gols ou mais'],lugar=c=>g.g?FAIXA_IG[c%5]+', '+FAIXA_GO[Math.floor(c/5)]:FAIXA_ID[c%5]+', '+FAIXA_EU[Math.floor(c/5)];
 const gol=(e,fim)=>{
- const q=G();let h='<div></div>'+q.colunas.map(c=>'<div class="dz-cab">'+c+'<i> anos</i></div>').join('');
- for(let y=4;y>=0;y--){h+='<div class="dz-cab">'+q.linhas[y]+'</div>';for(let z=0;z<5;z++){
-  const c=y*5+z,marca=g.N.includes(c),j=e.ok[c]||fim&&g.m.find(i=>q.casa(i,g.h)===c&&marca),certo=!!e.ok[c],cl='dz-cel'+(marca?' dz-lugar':'')+(certo?' dz-ni':fim&&marca?' dz-rev':'')+(!fim&&marca&&!certo&&e.alvo===c?' dz-mira':'')+(ui.ult===c?' dz-cresce':'');
+ const q=G(),linhas=g.g?q.linhasGols:q.linhas;let h=(g.g?'<div class="dz-cab">gols</div>':'<div></div>')+(g.g?q.colunasGols:q.colunas).map(c=>'<div class="dz-cab">'+c+'<i> anos</i></div>').join('');
+ for(let y=4;y>=0;y--){h+='<div class="dz-cab">'+linhas[y]+'</div>';for(let z=0;z<5;z++){
+  const c=y*5+z,marca=g.N.includes(c),j=e.ok[c]||fim&&g.m.find(i=>q.casa(i,g.h,g.g)===c&&marca),certo=!!e.ok[c],cl='dz-cel'+(marca?' dz-lugar':'')+(certo?' dz-ni':fim&&marca?' dz-rev':'')+(!fim&&marca&&!certo&&e.alvo===c?' dz-mira':'')+(ui.ult===c?' dz-cresce':'');
   const dentro=j?(fim?busto:rosto)(j)+'<em>'+esc(nome(j))+'</em>':marca?CORUJA:'';
   h+=!fim&&marca&&!certo?'<button type="button" class="'+cl+'" data-a="mirar" data-v="'+c+'" aria-pressed="'+(e.alvo===c)+'" aria-label="'+esc(lugar(c))+'">'+dentro+'</button>':'<div class="'+cl+'">'+dentro+'</div>'
  }}
@@ -129,16 +141,21 @@ const coruja=jogo('coruja',{nome:'Onde a Coruja Dorme',chamada:'Sete lugares mar
  passos:['No gol há sete lugares marcados. A coluna é a <b>idade</b> do jogador e a linha é a <b>maior venda</b> da carreira, em euros.','Escolha um lugar e toque no jogador que cai ali. Também dá para arrastar o jogador até o lugar.','São catorze jogadores: sete caem nos lugares marcados, um em cada, e sete não caem em nenhum. O quinto erro acaba o jogo. Quem erra o lugar mostra a idade e a venda.'],
  fonte:'Idade no dia do desafio. Vendas em euros da época, sem correção. Quem foi vendido por um valor exato de divisa (2, 5, 10 ou 20 milhões) fica fora do jogo.',
  topo:e=>quadro('Corujas',placa(Object.keys(e.ok).length,'gema'),'de 7 &nbsp; Erros',placa(e.er),'de '+G().ERROS)+recado(s.fala||'Quem cai aqui: '+lugar(e.alvo)+'?'),
- tela:e=>miolo(gol(e)+'<div class="dz-m14">'+g.m.filter(i=>!Object.values(e.ok).includes(i)).map(i=>cara(i,{a:'chutar',cls:e.vis.includes(i)?'dz-ruim':'',sob:e.vis.includes(i)?N2.idade(i,g.h)+' anos, '+venda(i):''})).join('')+'</div>'),
+ tela:e=>miolo(gol(e)+'<div class="dz-m14">'+g.m.filter(i=>!Object.values(e.ok).includes(i)).map(i=>cara(i,{a:'chutar',cls:e.vis.includes(i)?'dz-ruim':'',sob:e.vis.includes(i)?N2.idade(i,g.h)+' anos, '+valorDe(i):''})).join('')+'</div>'),
  depois(){arrasta('.dz-m14 .dz-cara','.dz-lugar[data-a]',(i,c)=>this.levar(i,+c.dataset.v))},
  mirar(c){s.e.alvo=c;s.fala='';redesenhar()},
  chutar(i){this.levar(i,s.e.alvo)},
- levar(i,c){const r=jogar([i,c]);if(!r)return redesenhar();ui.ult=r.ok?c:null;const d=nome(i)+' tem '+N2.idade(i,g.h)+' anos, e a maior venda foi '+venda(i);diz(r.ok?d+'. Tem coruja!':d+'. Não cai aí.',r.ok?'bem':'mau');segue();ui.ult=null},
+ levar(i,c){const r=jogar([i,c]);if(!r)return redesenhar();ui.ult=r.ok?c:null;const d=nome(i)+' tem '+N2.idade(i,g.h)+' anos'+(g.g?' e '+gols(i)+' na carreira':', e a maior venda foi '+venda(i));diz(r.ok?d+'. Tem coruja!':d+'. Não cai aí.',r.ok?'bem':'mau');segue();ui.ult=null},
  titulo:e=>e.fim==='ganhou'?e.er?'Achou todas as corujas!':'Sete corujas, sem erro!':e.fim==='desistiu'?'Deixou a coruja dormir':'Quinto erro',
  conta:e=>Object.keys(e.ok).length+' de 7 corujas, com '+plural(e.er,'erro','erros')+'.',
- fim:e=>gol(e,1)+'<h3>Onde cada um cai</h3>'+lista(g.m,i=>[N2.idade(i,g.h)+' anos',venda(i),Object.values(e.ok).includes(i)?'certo':g.N.includes(G().casa(i,g.h))?'errado':'']),
+ fim:e=>gol(e,1)+'<h3>Onde cada um cai</h3>'+lista(g.m,i=>[N2.idade(i,g.h)+' anos',valorDe(i),Object.values(e.ok).includes(i)?'certo':g.N.includes(G().casa(i,g.h,g.g))?'errado':'']),
  pontos:e=>Object.keys(e.ok).length,unidade:7,quase:e=>Object.keys(e.ok).length>=5,letreiro:e=>Object.keys(e.ok).length+' de 7'
 });
+{const {regra,passos,fonte}=coruja;Object.defineProperties(coruja,{
+ regra:{get:()=>corujaGols()?'A coluna é a <b>idade</b> do jogador; a linha, os <b>gols na carreira</b>.':regra},
+ passos:{get:()=>corujaGols()?['No gol há sete lugares marcados. A coluna é a <b>idade</b> do jogador e a linha é o número de <b>gols na carreira</b>. Contam os gols por clubes, sem a seleção.',passos[1],passos[2].replace('a idade e a venda','a idade e os gols')]:passos},
+ fonte:{get:()=>corujaGols()?'Idade no dia do desafio. Gols: a soma das passagens profissionais por clubes na base histórica de 21/12/2026, sem seleção. Só entra quem tem essa soma confirmada pela Wikipédia em português ou pelo Transfermarkt. Quem está a um ou dois gols de mudar de linha fica fora.':fonte}
+})}
 
 // ---------- 35. Bola da Vez
 // A tacada é calculada inteira e guardada na hora; o que se vê é a repetição dela. Recarregar no meio não desfaz a jogada.
@@ -383,20 +400,28 @@ const passarinho=jogo('passarinho',{nome:'Olha o Passarinho',chamada:'Nove craqu
 });
 
 // ---------- 42. Da Geral ao Camarote
-const escada=(e,fim)=>{let h='';for(let n=7;n>=0;n--){const i=e.c[n],t=n===7?'camarote':n===0?'geral':'';h+=i?'<div class="dz-lug dz-oc'+(ui.ult===n?' dz-entra':'')+'"><span class="dz-n">'+(n+1)+'</span>'+(fim?busto:rosto)(i)+'<b>'+esc(nome(i))+'</b><span>'+venda(i)+'</span></div>':fim?'<div class="dz-lug"><span class="dz-n">'+(n+1)+'</span>vazio</div>':'<button type="button" class="dz-lug dz-vaga" data-a="sentar" data-v="'+n+'" aria-label="Cadeira '+(n+1)+(t?', '+t:'')+'"><span class="dz-n">'+(n+1)+'</span>'+t+'<span></span></button>'}return '<div class="dz-escada">'+h+'</div>'};
+// Por gols de 30/12/2026 em diante no dia, e já no treino. No 1x1, vale o dia em que o duelo nasceu. s.cg guarda a regra da partida.
+const golsNoCamarote=()=>typeof k!=='undefined'&&k>=0&&Novos.IDS[k-Novos.PRIMEIRO]==='camarote'&&g?.l&&s&&!s.espera?!!g.g:desde(CORUJA_POR_GOLS),valeNaFila=i=>g.g?plural(M.G.camarote.GOLS[i],'gol','gols'):venda(i);
+const escada=(e,fim)=>{let h='';for(let n=7;n>=0;n--){const i=e.c[n],t=n===7?'camarote':n===0?'geral':'';h+=i?'<div class="dz-lug dz-oc'+(ui.ult===n?' dz-entra':'')+'"><span class="dz-n">'+(n+1)+'</span>'+(fim?busto:rosto)(i)+'<b>'+esc(nome(i))+'</b><span>'+valeNaFila(i)+'</span></div>':fim?'<div class="dz-lug"><span class="dz-n">'+(n+1)+'</span>vazio</div>':'<button type="button" class="dz-lug dz-vaga" data-a="sentar" data-v="'+n+'" aria-label="Cadeira '+(n+1)+(t?', '+t:'')+'"><span class="dz-n">'+(n+1)+'</span>'+t+'<span></span></button>'}return '<div class="dz-escada">'+h+'</div>'};
 const camarote=jogo('camarote',{nome:'Da Geral ao Camarote',chamada:'Oito lugares, do mais barato ao mais caro. A fila não espera.',regra:'Sente cada um sem saber quem vem depois. O <b>mais caro</b> fica no camarote.',
  passos:['Os jogadores chegam um por vez. Escolha a cadeira: 1 é a do mais barato, 8 é a do mais caro.','O preço da <b>maior venda</b> só aparece depois que ele senta. Se não couber na ordem, é barrado.','Ganha quem sentar cinco ou mais. O segredo é deixar espaço dos dois lados.'],
  fonte:'Vendas em euros da época, sem correção.',
  topo:e=>quadro('Sentados',placa(e.c.filter(x=>x).length,'gema'),'Barrados',placa(e.bar.length))+recado(s.fala||'Faltam '+(8-e.k)+' na fila.'),
  tela:e=>miolo('<div class="dz-chega">'+cara(g.l[e.k],{cls:'dz-entra',a:'vez'})+'<div><p>'+(e.k+1)+'º da fila</p><button type="button" class="text" data-a="barrar">Não cabe, barrar</button></div></div>'+escada(e),' dz-estreito'),
  depois(){arrasta('.dz-chega .dz-cara','.dz-vaga',(i,c)=>this.sentar(+c.dataset.v))},
- sentar(n){const r=jogar(n);if(!r)return;ui.ult=r.ok?n:-1;diz(nome(r.i)+': '+venda(r.i)+(r.ok?'.':'. Não cabia ali, foi barrado.'),r.ok?'bem':'mau');segue('[data-a="vez"]');ui.ult=-1},
+ sentar(n){const r=jogar(n);if(!r)return;ui.ult=r.ok?n:-1;diz(nome(r.i)+': '+valeNaFila(r.i)+(r.ok?'.':'. Não cabia ali, foi barrado.'),r.ok?'bem':'mau');segue('[data-a="vez"]');ui.ult=-1},
  barrar(){this.sentar(-1)},vez(){toast('Agora toque na cadeira')},
  titulo:e=>{const n=e.c.filter(x=>x).length;return e.fim==='ganhou'?n===8?'Casa cheia!':n+' de 8 sentados':e.fim==='desistiu'?'Fechou o portão':'Ficou gente demais na rua'},
  conta:e=>e.c.filter(x=>x).length+' sentados e '+e.bar.length+' barrados. Eram precisos cinco.',
- fim:e=>escada(e,1)+'<h3>A ordem certa</h3>'+lista(g.l.slice().sort((a,b)=>M.preco(b)-M.preco(a)),i=>[vendaTxt(i),venda(i),e.c.includes(i)?'certo':e.bar.includes(i)?'errado':'']),
+ fim:e=>escada(e,1)+'<h3>A ordem certa</h3>'+lista(g.l.slice().sort((a,b)=>G().valor(g,b)-G().valor(g,a)),i=>[g.g?'na carreira, por clubes':vendaTxt(i),valeNaFila(i),e.c.includes(i)?'certo':e.bar.includes(i)?'errado':'']),
  pontos:e=>e.c.filter(x=>x).length,unidade:8,quase:e=>e.c.filter(x=>x).length===4,letreiro:e=>e.c.filter(x=>x).length+' de 8'
 });
+{const {chamada,regra,passos,fonte}=camarote;Object.defineProperties(camarote,{
+ chamada:{get:()=>golsNoCamarote()?'Oito lugares, de quem tem menos gols a quem tem mais. A fila não espera.':chamada},
+ regra:{get:()=>golsNoCamarote()?'Sente cada um sem saber quem vem depois. Quem tem <b>mais gols na carreira</b> fica no camarote.':regra},
+ passos:{get:()=>golsNoCamarote()?['Os jogadores chegam um por vez. Escolha a cadeira: 1 é a de quem tem menos gols na carreira, 8 é a de quem tem mais.','O número de <b>gols</b> só aparece depois que ele senta. Se não couber na ordem, é barrado.',passos[2]]:passos},
+ fonte:{get:()=>golsNoCamarote()?'Gols: a soma das passagens profissionais por clubes na base histórica, sem seleção. Só entra na fila quem tem essa soma confirmada pela Wikipédia em português ou pelo Transfermarkt. Entre um e o seguinte há pelo menos 5 gols de diferença.':fonte}
+})}
 
 // ---------- 43. Que Ano É Hoje?
 const vida=i=>{const l=M.linha(i),r=[];let a=0;const T={A:'antes da estreia',B:'no Brasil',F:'fora',P:'parado'};for(let x=1;x<=37;x++)if(l[x]!==l[a]){if(l[a]!=='-'&&l[a]!=='A')r.push((1990+a)+(x-1>a?' a '+(l[a]==='P'?'hoje':1989+x):'')+' '+T[l[a]]);a=x}return r.join(', ')};

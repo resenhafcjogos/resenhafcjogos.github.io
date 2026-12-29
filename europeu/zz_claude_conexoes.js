@@ -7,7 +7,9 @@ const FUTEBOL={PT:'português',AR:'argentino',JP:'japonês',IT:'italiano',ES:'es
 const GENTIO={'Argentina':'Argentinos','Brasil':'Brasileiros','Uruguai':'Uruguaios','Portugal':'Portugueses','França':'Franceses','Itália':'Italianos','Espanha':'Espanhóis','Alemanha':'Alemães','Inglaterra':'Ingleses','Holanda':'Holandeses','Bélgica':'Belgas','Croácia':'Croatas','Dinamarca':'Dinamarqueses','Sérvia':'Sérvios','Turquia':'Turcos','Suíça':'Suíços','Polônia':'Poloneses','Camarões':'Camaroneses','Costa do Marfim':'Marfinenses','Nigéria':'Nigerianos','República Tcheca':'Tchecos','Suécia':'Suecos','Escócia':'Escoceses','Colômbia':'Colombianos','Estados Unidos':'Americanos'};
 // Clube que só uma fonte liga ao jogador: o tema daquele clube não sabe julgar, e ele fica fora do desafio.
 const emDuvida=(p,c)=>!!DUVIDAS[p.id]?.includes(c);
-let listaTemas=null,criarTema,indiceClube;
+// Ano de nascimento não é mais tema: de 30/12/2026 em diante no dia, e já no treino. No 1x1, vale o dia em que o duelo nasceu (número de dias desde 1970), para os dois receberem o mesmo desafio.
+const conexoesDeAntes=()=>typeof duelo!=='undefined'&&duelo?duelo.dia<20817:typeof mode!=='undefined'&&mode==='dia'&&dateKey()<'2026-12-30';
+let listaTemas=null,temasDeAntes=false,criarTema,indiceClube;
 const temasPorAno={},anosTema=()=>isHB?[ANO_INICIAL,ANO_ATUAL]:isEl?[2026,2026]:[2018,2025];
 // O elenco de um clube num ano. Só é montado quando sorteado, porque percorre a base inteira.
 function temasDoAno(a){
@@ -21,7 +23,8 @@ function temasDoAno(a){
  return T
 }
 function montarTemas(){
- if(listaTemas)return listaTemas;
+ const antes=conexoesDeAntes();if(listaTemas&&temasDeAntes===antes)return listaTemas;
+ temasDeAntes=antes;for(const a in temasPorAno)delete temasPorAno[a];
  const ESTRELAS=new Set(COMPANHEIROS.conhecidos.slice(0,1100));const sig=n=>siglaDe(n),fama=isHB?80:isEl?24:25,simples=p=>p.keys[0];
  // Quem tem o mesmo nome de outro jogador conhecido fica de fora: na peça não daria para saber quem é.
  const vezes=new Map();for(const p of players)if(p.count>=(isHB?30:0))vezes.set(simples(p),(vezes.get(simples(p))||0)+1);
@@ -64,7 +67,7 @@ function montarTemas(){
   // Titulares de uma final, somando os jogos de ida e volta.
   const finais={};for(const e of ESCALACOES)if(/^Final/.test(e.f)){const f=finais[e.c+e.y+e.t]??={e,ids:new Set()};e.x.forEach(v=>f.ids.add(v[2]))}
   for(const {e,ids} of Object.values(finais))novo('final',3,'Titulares '+doTime(e.t)+' na final da '+COPAS[e.c]+' de '+e.y,p=>ids.has(p.id),{c:e.c==='ucl'?[sig(e.t)].filter(Boolean):[],de:[...ids].map(i=>byId[i]).filter(p=>p&&conhecido.has(p.id)).sort((a,b)=>b.count-a.count)});
-  for(let a=1968;a<=2004;a++)novo('ano',4,'Nasceram em '+a,p=>p.ano===a,{sabe:p=>p.ano>0});
+  if(antes)for(let a=1968;a<=2004;a++)novo('ano',4,'Nasceram em '+a,p=>p.ano===a,{sabe:p=>p.ano>0});
   novo('rodado',3,'Jogaram em 12 clubes ou mais',p=>p.teams.length>=12,{sabe:p=>p.teams.length>=12||p.teams.length+(DUVIDAS[p.id]?.length||0)<=9});
  }
  criarTema=novo;indiceClube=lista;

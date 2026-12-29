@@ -144,9 +144,10 @@ const PESOS={
  quantos:[{clube:4,dois:2,clubex:2,pais:2,copa:2.5,atual:1,artilheiro:.7,premio:.6,grandes:.5},{clube:2,dois:3,clubex:2,pais:1.6,copa:2.5,atual:.7,artilheiro:.7,premio:.7,grandes:.8,umso:.6,venda:.6}],
  portaria:[{clube:5,clubex:2,pais:2,copa:3,atual:1.4,dois:.8},{clube:3,clubex:2,pais:2,copa:3,atual:1.2,dois:2,venda:.5,artilheiro:.6,premio:.6}]};
 const seqs={};
-function temaDaVez(jogo,dif,k,min){
- const ch=jogo+dif+min;let q=seqs[ch];
- if(!q||q.B!==B){const por={};for(const t of TEMAS)if(!t.so&&PESOS[jogo][dif][t.k]){const n=t.S.filter(id=>P[id]&&P[id].ft&&laco(t,P[id])>=(dif?8:20)).length;if(n>=min)(por[t.k]??=[]).push(t)}
+// semCidade: tira a cidade natal da fila. Só a fila do Tema secreto no Difícil tinha esse tema; as outras não mudam.
+function temaDaVez(jogo,dif,k,min,semCidade){
+ const ch=jogo+dif+min+(semCidade&&PESOS[jogo][dif].cidade?'s':'');let q=seqs[ch];
+ if(!q||q.B!==B){const por={};for(const t of TEMAS)if(!t.so&&!(semCidade&&t.k==='cidade')&&PESOS[jogo][dif][t.k]){const n=t.S.filter(id=>P[id]&&P[id].ft&&laco(t,P[id])>=(dif?8:20)).length;if(n>=min)(por[t.k]??=[]).push(t)}
   q=seqs[ch]={B,por,r:rnd('ordem'+ch),l:[],fila:{},ult:[]}}
  while(q.l.length<=k){const tipos=Object.keys(q.por).filter(x=>!q.ult.includes(x)),t=sorteia(tipos,x=>Math.min(PESOS[jogo][dif][x],q.por[x].length*.25),q.r);q.ult=[...q.ult,t].slice(-2);if(!q.fila[t]?.length)q.fila[t]=mistura(q.por[t],q.r);q.l.push(q.fila[t].pop())}
  return q.l[k]
@@ -154,10 +155,10 @@ function temaDaVez(jogo,dif,k,min){
 // ---------- 1. Tema secreto
 // Assuntos de um tema só: entram na vez deles, nunca como reserva, para não voltar toda semana.
 const UNICOS=new Set(['artilheiro','premio','venda','umso','nac','altura','andarilho','data','selecao3']);
-function temaSecreto(dia,i,nivel,usados){DIA=dia;
+function temaSecreto(dia,i,nivel,usados,semCidade){DIA=dia;
  const dif=nivel?1:0,r=rnd('tema'+nivel+'|'+dia+'|'+i),min=dif?8:20,vistos=new Set();
  for(let k=0;k<40;k++){
-  const t=temaDaVez('tema',dif,i<3?dia%4000*3+i+k*97:Math.floor(r()*2400),7);if(vistos.has(t.i)||k&&UNICOS.has(t.k))continue;vistos.add(t.i);
+  const t=temaDaVez('tema',dif,i<3?dia%4000*3+i+k*97:Math.floor(r()*2400),7,semCidade);if(vistos.has(t.i)||k&&UNICOS.has(t.k))continue;vistos.add(t.i);
   const livre=t.S.map(id=>P[id]).filter(p=>p&&p.ft&&!p.e&&!usados.has(p.id)&&laco(t,p)>=min);
   for(let z=0;z<5;z++){
    let g=inocentes(t,5,r,dif,usados);if(!g)break;const med=mediana(g.map(p=>p.a));
@@ -167,7 +168,7 @@ function temaSecreto(dia,i,nivel,usados){DIA=dia;
     if(!x){x=infiltrado(t,g,r,dif,usados);if(!x)break}
     const ps=[...g,x],o=outraResposta(ps,5),lc=g.map(p=>laco(t,p));
     const fraco=!dif&&lc.filter(v=>v>=60).length<2||dif&&lc[0]!==999&&lc.filter(v=>v>=150).length>2;
-    if(!o&&!fraco&&conhecidos(ps)>=4&&epocaJusta(ps,5)&&parecido(x,g,dif,vinculo(t,x))){const op=opcoes(t,g,x,r);if(op){const q=mistura(ps,r);return {ids:q.map(p=>p.id),x:x.id,t:t.i,op,dica:dicaTema(t),tent:k*1000+z*100+c}}}
+    if(!o&&!fraco&&conhecidos(ps)>=4&&epocaJusta(ps,5)&&parecido(x,g,dif,vinculo(t,x))){const op=opcoes(t,g,x,r,semCidade);if(op){const q=mistura(ps,r);return {ids:q.map(p=>p.id),x:x.id,t:t.i,op,dica:dicaTema(t),tent:k*1000+z*100+c}}}
     if(o&&o.f(x)>0&&r()<.25){x=infiltrado(t,g,r,dif,usados,p=>o.f(p)===0);continue}
     const sai=o?g.filter(p=>o.f(p)>0&&(p.id!==o.sobra||r()<.4)):g,v=um(r,sai.length?sai:g);
     const l=livre.filter(p=>!g.includes(p)&&p!==x&&Math.abs(p.a-med)<=9&&(!o||o.f(p)===0||o.f(p)===2&&r()<.1)),n=sorteia(l.length?l:livre.filter(p=>!g.includes(p)&&p!==x&&Math.abs(p.a-med)<=11),p=>peso(p,dif)*(p.b?1.6:1)*Math.exp(-Math.pow((p.a-med)/5.5,2)),r);
@@ -178,10 +179,10 @@ function temaSecreto(dia,i,nivel,usados){DIA=dia;
  return null
 }
 const FAMILIA={clube:'c',dois:'c',grandes:'c',golclube:'c',argclube:'c',direto:'c',base:'c',atual:'c',umso:'c',clubex:'e',pais:'e',copa:'t',final:'t',selecao:'t',selecao3:'t',premio:'t',artilheiro:'t',venda:'e'};
-function opcoes(t,g,x,r){
+function opcoes(t,g,x,r,semCidade){
  const l=[];
  for(const u of TEMAS){
-  if(u.so||u===t||u.r===t.r)continue;const e=g.map(p=>est(u,p)),s=e.filter(v=>v===2).length;
+  if(u.so||u===t||u.r===t.r||semCidade&&u.k==='cidade')continue;const e=g.map(p=>est(u,p)),s=e.filter(v=>v===2).length;
   if(e.every(v=>v>0)||s===5)continue;                                   // também serviria: não pode ser opção errada
   if(!g.some((p,i)=>e[i]===0&&(!u.lim||p.q)))continue;                    // precisa estar provado que não serve
   if(s<1)continue;
@@ -301,8 +302,9 @@ const FALA={
 };
 const PESO_FALA=[{clube:3,nunca:2,pais:2,copa:2.4,final:2.4,cidade:1.3,altura:1.2,venda:.8,selecao:1,artilheiro:.7},{clube:3,nunca:2.4,pais:2.2,copa:1.8,final:2.6,cidade:1.6,altura:1.2,venda:.8,selecao:1.4,artilheiro:.6}];
 const JANELA=[6,4];
-function coletiva(dia,i,nivel,usados){DIA=dia;
- apoioColetiva();const dif=nivel?1:0,r=rnd('coletiva'+nivel+'|'+dia+'|'+i),W=PESO_FALA[dif],K=Object.keys(W);
+// semCidade: ninguém fala de onde nasceu.
+function coletiva(dia,i,nivel,usados,semCidade){DIA=dia;
+ apoioColetiva();const dif=nivel?1:0,r=rnd('coletiva'+nivel+'|'+dia+'|'+i),W=semCidade?{...PESO_FALA[dif],cidade:0}:PESO_FALA[dif],K=Object.keys(W);
  for(let z=0;z<300;z++){
   const ks=[];while(ks.length<5)ks.push(sorteia(K.filter(k=>ks.filter(x=>x===k).length<1||ks.length>=4&&ks.filter(x=>x===k).length<2),k=>W[k],r));
   const m=Math.floor(r()*5);if(ks[m]==='venda'&&r()<.5||ks[m]==='artilheiro'&&r()<.25)continue;   // iguala: esses assuntos caíam mais na boca do mentiroso

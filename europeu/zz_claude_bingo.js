@@ -138,7 +138,7 @@ function desafio(m,n){
  s.d=d;return {m:l,cartela:d[0],bolas:d[1],ze:d[2],sorte:d[3],sabe:M.REGRAS.b.ze}
 }
 // Só no Bingo Europeu as linhas não contam: vale a casa.
-const porCasa=()=>g.m==='a';
+const porCasa=()=>g.m==='c'?!!s.tudo:g.m==='a';
 
 // ---------- textos e peças
 const no=Novos.no,oClube=n=>no(n).slice(1);
@@ -325,13 +325,16 @@ const comZe={...comum,...porVez,id:'bingo-do-seu-ze',nome:'Bingo do Seu Zé',uni
 };
 // ---------- C: a esteira. O tempo é do primeiro da fila e só corre com a tela visível, sem janela aberta e depois do Começar.
 const VAGA=M.REGRAS.c.vaga,passo=()=>M.REGRAS.c.passo[linhas()],vaiTempo=()=>g?.m==='c'&&s?.prox!==undefined&&!s.done;
-const naEsteira={...comum,id:'bingo-na-esteira',nome:'Bingo na Esteira',unidade:10,arquivos:['bingo'],versao:2,
+// Só vence quem preenche as 12 casas: de 30/12/2026 em diante no dia, e já no treino. No 1x1, vale o dia em que o duelo nasceu. A partida guarda a regra em s.tudo; sem ela, quatro linhas bastam.
+const desde=d=>typeof duelo!=='undefined'&&duelo?duelo.dia>=Date.parse(d)/864e5:typeof mode==='undefined'||mode!=='dia'||dateKey()>=d;
+const ESTEIRA_CHEIA='2026-12-30',tudoNaEsteira=()=>typeof k!=='undefined'&&k>=0&&s&&!s.espera&&s.o&&Novos.IDS[k-Novos.PRIMEIRO]==='bingo-na-esteira'?!!s.tudo:desde(ESTEIRA_CHEIA),encheu=()=>s.tudo?cheias(s.o)===12:linhas()>=M.REGRAS.c.vence;
+const naEsteira={...comum,id:'bingo-na-esteira',nome:'Bingo na Esteira',unidade:12,unidadeDe:st=>st?.tudo?12:10,arquivos:['bingo'],versao:2,
  chamada:'Quatro à vista. O da ponta cai quando a barra zera.',
- regra:'Escolha um dos quatro da esteira e toque num clube em que ele jogou. O primeiro da fila cai quando a barra zera. Três erros encerram. Com 4 linhas você vence.',
- passos:['Há quatro jogadores na esteira. Escolha qualquer um deles e toque num clube em que ele jogou. Entra outro no lugar.','A barra é o tempo do primeiro da fila. Zerou, ele cai e não volta. Cada linha fechada acelera a esteira.','São 24 jogadores, e três erros encerram o jogo. Com 4 linhas você vence. A cartela cheia vale 10 pontos.'],
+ regra:()=>'Escolha um dos quatro da esteira e toque num clube em que ele jogou. O primeiro da fila cai quando a barra zera. Três erros encerram. '+(tudoNaEsteira()?'Só vence quem preenche as 12 casas.':'Com 4 linhas você vence.'),
+ get passos(){return ['Há quatro jogadores na esteira. Escolha qualquer um deles e toque num clube em que ele jogou. Entra outro no lugar.','A barra é o tempo do primeiro da fila. Zerou, ele cai e não volta. Cada linha fechada acelera a esteira.',tudoNaEsteira()?'São 24 jogadores, e três erros encerram o jogo. Só vence quem preenche as 12 casas da cartela. Dá para encher todo dia, mas quem serve em duas casas precisa ir para a certa.':'São 24 jogadores, e três erros encerram o jogo. Com 4 linhas você vence. A cartela cheia vale 10 pontos.']},
  teclado:'Teclado: Tab e setas andam pela cartela, Enter marca, P deixa cair o primeiro e 1 a 4 escolhem na esteira.',
  sortear:n=>desafio(2,n),
- inicio(){Object.assign(s,{o:{},erros:0,jogadas:[],fila:[],prox:0,resta:0,sel:null})},
+ inicio(){Object.assign(s,{o:{},erros:0,jogadas:[],fila:[],prox:0,resta:0,sel:null,...(desde(ESTEIRA_CHEIA)?{tudo:1}:{})})},
  trilho(){
   const v=Array.from({length:VAGA},(_,i)=>s.fila[i]),sel=s.sel!=null?G.get(s.sel):null;
   return '<div class="bg-trilho"><div class="bg-esteira" role="group" aria-label="Esteira, do mais antigo para o mais novo">'+v.map((id,i)=>id==null?'<span class="bg-vao"></span>':'<button class="bg-peca'+(id===s.sel?' escolhida':'')+(i===0?' primeira':'')+'" data-a="pegar" data-v="'+id+'" aria-pressed="'+(id===s.sel)+'">'+foto(id,'jogo','h')+'<b>'+esc(G.get(id).n)+'</b></button>').join('')+'</div><div class="bg-pe"><div id="bg-tempo" aria-hidden="true"><i style="transform:scaleX('+Math.max(0,Math.min(1,s.resta/passo()))+')"></i></div><p class="bg-sub">'+(sel?'<b>'+esc(sel.n)+'</b> '+esc(quem(sel)):'')+'</p>'+botao('deixar','Deixar cair')+'</div></div>'
@@ -348,14 +351,14 @@ const naEsteira={...comum,id:'bingo-na-esteira',nome:'Bingo na Esteira',unidade:
  },
  // Tira quem está na posição v e chama o próximo. Se saiu o primeiro, a barra enche de novo.
  sai(v){s.fila.splice(v,1);if(s.prox<g.bolas.length)s.fila.push(g.bolas[s.prox++]);if(v===0)s.resta=passo();festa('entra',v)},
- cai(){const id=s.fila[0];s.jogadas.push([id,2]);dizer(G.get(id).n+' caiu da esteira.');this.sai(0);if(s.sel===id){s.sel=s.fila[0]??null;V().trava=performance.now()+600}if(!s.fila.length)return acaba(linhas()>=M.REGRAS.c.vence);salva()},
+ cai(){const id=s.fila[0];s.jogadas.push([id,2]);dizer(G.get(id).n+' caiu da esteira.');this.sai(0);if(s.sel===id){s.sel=s.fila[0]??null;V().trava=performance.now()+600}if(!s.fila.length)return acaba(encheu());salva()},
  deixar(){if(V().parada||s.done||modal.open||travado(300))return;this.cai()},
  pegar(id){if(V().parada||s.done||!s.fila.includes(id))return;s.sel=id;salva()},
  tentar(i){
   if(V().parada||s.sel==null)return;const v=s.fila.indexOf(s.sel);if(v<0||travado(350))return;
-  marcar(s.sel,i);this.sai(v);s.sel=s.fila[0]??null;if(cheias(s.o)===12||s.erros>=3||!s.fila.length)return acaba(linhas()>=M.REGRAS.c.vence);salva()
+  marcar(s.sel,i);this.sai(v);s.sel=s.fila[0]??null;if(cheias(s.o)===12||s.erros>=3||!s.fila.length)return acaba(encheu());salva()
  },
- pontos:pontosSolo,quase:()=>linhas()===3,letreiro:()=>conta(s.points,'ponto','pontos'),resultado:frasesSolo,partilha:solo.partilha
+ pontos:pontosSolo,quase:()=>s.tudo?cheias(s.o)===11:linhas()===3,letreiro:()=>s.tudo?cheias(s.o)+' de 12':conta(s.points,'ponto','pontos'),resultado:frasesSolo,partilha:solo.partilha
 };
 // Ao sair do jogo, trocar de aba ou recarregar, a esteira e o relógio dos outros dois param e o tempo que restava fica guardado.
 function guardarTempo(){if((vaiTempo()||noRelogio())&&!V().parada){V().parada=true;save();return true}}

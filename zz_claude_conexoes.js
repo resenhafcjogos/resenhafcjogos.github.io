@@ -2,11 +2,15 @@
 // Um tema tem: tipo, d (dificuldade de 1 a 4), t (título), c (clubes que ganham escudo), ok(p) e sabe(p).
 // "sabe" diz se a base tem o dado para julgar aquele jogador. Sem o dado, ele não entra no desafio.
 const CLASSICOS=[['Grêmio','Internacional','Gre-Nal'],['Flamengo','Fluminense','Fla-Flu'],['Flamengo','Vasco','Clássico dos Milhões'],['Botafogo','Fluminense','Clássico Vovô'],['Botafogo','Flamengo','Clássico da Rivalidade'],['Vasco','Fluminense','Clássico dos Gigantes'],['Vasco','Botafogo','Clássico da Amizade'],['Corinthians','Palmeiras','Derby Paulista'],['Corinthians','São Paulo','Majestoso'],['Palmeiras','São Paulo','Choque-Rei'],['Santos','Corinthians','Clássico Alvinegro'],['Santos','São Paulo','San-São'],['Santos','Palmeiras','Clássico da Saudade'],['Cruzeiro','Atlético-MG','Clássico Mineiro'],['Bahia','Vitória','Ba-Vi'],['Athletico-PR','Coritiba','Atletiba'],['Fortaleza','Ceará','Clássico-Rei'],['Sport','Náutico','Clássico dos Clássicos'],['Sport','Santa Cruz','Clássico das Multidões'],['Náutico','Santa Cruz','Clássico das Emoções'],['Goiás','Vila Nova','Derby do Cerrado'],['Guarani','Ponte Preta','Derby Campineiro'],['Avaí','Figueirense','Clássico de Florianópolis']];
+// Só jogador conhecido, em atividade ou aposentado, na ordem da fama: jogos nos doze grandes, Copas, seleção e a lista de Por onde andei?. São números da base histórica.
+const CONEXOES_FAMOSOS=[494,510,8844,501,502,2423,506,5306,643,2803,2707,9803,702,8219,2343,10288,499,554,5236,2440,512,521,2449,509,10068,7704,9430,2452,522,7101,8429,2419,9237,496,5778,10553,2641,7520,2648,2382,4438,495,2384,5636,5569,737,2510,808,2375,5509,2397,704,2380,2347,625,9177,7528,10792,556,11107,588,5890,2511,560,8243,645,2372,2458,2437,514,2434,5680,5202,2427,2517,2807,7792,2454,2430,7771,8756,623,2540,2700,7525,7775,7105,763,2410,2348,2436,2344,691,2379,2599,5849,2451,3859,2646,11191,7936,2753,2394,590,6094,721,613,2392,6194,619,2809,2359,2489,5445,11620,5593,8500,679,2459,9857,11829,7768,7,8158,681,2703,604,8805,5326,541,2431,2395,9025,5299,2535,2569,2509,2607,2656,5351,2501,5641,593,2468,2409,3339,2512,585,2499,9176,9218,729,7103,2504,7104,7702,2528,2708,5549,2514,5667,2383,2456,3291,6133,546,2353,3191,5816,2371,547,8923,508,7100,742,2446,3084,6159,2513,5335,2640,675,2717,2412,2714,7802,7791,8155,587,2534,2349,543,2350,2818,5473,500,8629,2792,2376,3295,2474,5497,9772,1706,2562,2566,2833,5878,793,7461,8507,5634,731,9196,2413,2506,2576,2447,532,5928,2477,2369,2486,2483,5191,5621,2396,565,8857,3521,563,10099,5428,3603,644,8410,614,2345,848,8156,5981,540,9738,2438,2553,572,8501,695,2627,2351,5597,5244,5219,2723,2363,6173,2986,7789,762,7102,2673,586,550,2519,2865,8430,611,5213,2400,4337,5719,2469,2806,2699,603,891,3133,2,8513,5895,4261,2366,520,11447,536,2368,2764,8514,2784,2879,7092,749,8729,12140,2432,5388,12252,516,2507,3218,5626,8407,3380,8966,2813,2492,3630,2810,9240,6017,809,2387,12702,8431,5085,5591,2537,669,7521,2577,528,577,3602,5594,8189,2465,657,12143,8724,2515,830,5620,10807,2552,8708,503,2442,6302,9239,2393,8372,527,2677,4395,2503,2558,5245,2555,2373,6018,523,7517,4597,2445,11277,2747,5635,2794,4994,569,3313,5261,5491,5567,2488,526,5404,595,254,531,693,740,2481,9804,2356,889,551,4204,5093,2425,853,9368,5693,7845,9201,9222,728,2843,10169,2399,7519,237,2472,7501,2667,2885,558,2622,8710,2962,117,2683,2365,2831,3023,9725,5622,5875,760,2778,34,3022,5505,10825,2404,2470,5829,2471,1950,43,2573,5738,24417,5382,1943,8597,8949,3002,544,7106,11081,2508,5625,641,2579,7522,8148,2594,2591,2420,3074,575,3111,2657,7099,713,9546,829,6061,192,8709,11867,8506,5437,723,3666,2874,3482,673,2429,739,49,2842,537,770,2560,654,698,3801,5628,580,583,5924,2490,8376,5251,2484,7093,11613,3044,8143,2897,3312,2711,3493,724,2479,7128,71,2633,6186,2971,9,2109,6153,6301,13031,5726,621,3810,8777,116,5402,2682,4045,143,2531,3146,4214,5978,9441,5433,5679,7158,150,2415,22,875,2866,9389,5398,511,3593,4052,2364,2520,2770,6182,697,892,5967,3164,683,2571,3776,8551,803,5696,8169,6212,2906,3288,10117,9324,3068,3805,155,1726,2450,690,6072,1800,27,5440,4246,817,4948,8737,2374,66,4006,498,5536,5360,2424,504,2418,649,9741,2716,689,2426,1573,2362,8677,2757,748,4531,2787,5862,3195,700,3752,799,5178,20,8744,2093,8401,1585,2663,823,3552,647,10163,631,630,8552,2549,9969,3408,2871,8380,2563,10979,515,1853,2779,3393,16,3103,2357,2457,1281,2177,5639,5592,9781,2769,671,2672,242,2644,5477,6294,10637,8505,7526,3895,4047,3323,534,1881,5457,7189,766,2385,5291,5844,2532,11276,732,2735,663,10047,609,4627,3445,2688,3723,4995,3057,864,12878,2370,610,3127,5218,13018,3179,3096,2543,2615,114,878,2408,570,716,507,2761,2856,828,2439,2938,879,656,2609,5791,2857];
 const GRANDES=[['três dos quatro grandes do Rio',['Flamengo','Vasco','Fluminense','Botafogo']],['três dos quatro grandes de São Paulo',['Corinthians','Palmeiras','São Paulo','Santos']]];
 const FUTEBOL={PT:'português',AR:'argentino',JP:'japonês',IT:'italiano',ES:'espanhol',UY:'uruguaio',CO:'colombiano',MX:'mexicano',CN:'chinês',KR:'sul-coreano',PY:'paraguaio',US:'dos Estados Unidos',CL:'chileno',TR:'turco',GR:'grego',SA:'da Arábia Saudita',GB:'britânico',FR:'francês',AE:'dos Emirados Árabes',DE:'alemão',EC:'equatoriano',RU:'russo',UA:'ucraniano',QA:'do Catar',NL:'holandês',BE:'belga',CH:'suíço',TH:'tailandês'};
 const GENTIO={'Argentina':'Argentinos','Colômbia':'Colombianos','Uruguai':'Uruguaios','Chile':'Chilenos','Paraguai':'Paraguaios','Equador':'Equatorianos','Portugal':'Portugueses','Peru':'Peruanos','Venezuela':'Venezuelanos','Bolívia':'Bolivianos'};
 const ESTADO=/(^|\s)(paulista|baiano|bahia|gaúcho|carioca|mineiro|pernambuco|pernambucano|paraíba|paraibano|capixaba|goiano|paraense|cearense|ceará|maranhão|alagoano|sergipano|potiguar|catarina|paraná|piauí|acreano|amazonas|brasília)(\s|$)/i;
-let listaTemas=null,criarTema,indiceClube;
+// Ano de nascimento não é mais tema: de 30/12/2026 em diante no dia, e já no treino. No 1x1, vale o dia em que o duelo nasceu (número de dias desde 1970), para os dois receberem o mesmo desafio.
+const conexoesDeAntes=()=>typeof duelo!=='undefined'&&duelo?duelo.dia<20817:typeof mode!=='undefined'&&mode==='dia'&&dateKey()<'2026-12-30';
+let listaTemas=null,temasDeAntes=false,criarTema,indiceClube;
 const temasPorAno={},anosTema=()=>isHB?[ANO_INICIAL,ANO_ATUAL]:isEl?[2026,2026]:[2018,2025];
 // O elenco de um clube num ano. Só é montado quando sorteado, porque percorre a base inteira.
 function temasDoAno(a){
@@ -20,11 +24,15 @@ function temasDoAno(a){
  return T
 }
 function montarTemas(){
- if(listaTemas)return listaTemas;
+ const antes=conexoesDeAntes();if(listaTemas&&temasDeAntes===antes)return listaTemas;
+ temasDeAntes=antes;for(const a in temasPorAno)delete temasPorAno[a];
  const sig=n=>siglaDe(n),fama=isHB?80:isEl?24:25,simples=p=>p.keys[0];
  // Quem tem o mesmo nome de outro jogador conhecido fica de fora: na peça não daria para saber quem é.
- const vezes=new Map();for(const p of players)if(p.count>=(isHB?30:0))vezes.set(simples(p),(vezes.get(simples(p))||0)+1);
- const bons=players.filter(p=>sorteavel(p)&&p.count>=fama&&vezes.get(simples(p))===1&&p.n.length<=22),T=[],conhecido=new Set(bons.map(p=>p.id));
+ // Com a lista de conhecidos, basta não haver outro conhecido com o mesmo nome: a foto está na peça.
+ const lugar=isHB&&!antes?new Map(CONEXOES_FAMOSOS.map((id,i)=>[id,i])):null;
+ const vezes=new Map();for(const p of players)if(lugar?lugar.has(p.id):p.count>=(isHB?30:0))vezes.set(simples(p),(vezes.get(simples(p))||0)+1);
+ const bons=players.filter(p=>sorteavel(p)&&(lugar?lugar.has(p.id):p.count>=fama)&&vezes.get(simples(p))===1&&p.n.length<=22),T=[],conhecido=new Set(bons.map(p=>p.id));
+ if(lugar)bons.sort((a,b)=>lugar.get(a.id)-lugar.get(b.id));
  const novo=(tipo,d,t,ok,{c=[],sabe=()=>true,de=bons,em=T}={})=>{if(de.length<6)return;const ids=de.filter(p=>sabe(p)&&ok(p)).map(p=>p.id);if(ids.length>=6)em.push({tipo,d,t,c,ok,sabe,ids})};
  const no=n=>'n'+artigo(n)+' '+n,jogou=(p,c)=>p.teams.includes(c)||p.roster.includes(c);
  // Índice por clube: evita percorrer a base inteira para cada tema.
@@ -41,7 +49,8 @@ function montarTemas(){
  const fim=(p,x)=>p.n.toLowerCase().split(' ').some(w=>w.length>x.length+1&&w.endsWith(x));
  novo('nome',2,'Têm um apelido ou nome em -inho',p=>fim(p,'inho'));
  novo('nome',2,'Têm um nome que termina em -ão',p=>fim(p,'ão'));
- novo('nome',2,'Levam um estado ou sua gente no nome',p=>ESTADO.test(p.n));
+ // Apelido que diz de que estado a pessoa é também saiu.
+ if(antes)novo('nome',2,'Levam um estado ou sua gente no nome',p=>ESTADO.test(p.n));
  novo('nome',3,'Apelido de sílaba dobrada',p=>/^([a-z]{2})\1$/.test(simples(p)));
  novo('nome',3,'Nome de até quatro letras',p=>/^\S{2,4}$/.test(p.n));
  novo('nome',2,'Têm Júnior no nome',p=>/(^|\s)j[uú]nior(\s|$)/i.test(p.n));
@@ -61,8 +70,8 @@ function montarTemas(){
   for(const c of HB.clubes)if(c[2]&2&&!(c[2]&4))novo('exterior',3,'Passaram pelo mesmo clube do exterior: '+(NOME_SUL[c[1]]||c[1]),p=>jogou(p,c[0]),{c:[c[0]],de:lista(c[0])});
   // Titulares de uma final, somando os jogos de ida e volta.
   const finais={};for(const e of ESCALACOES)if(/^Final/.test(e.f)){const f=finais[e.c+e.y+e.t]??={e,ids:new Set()};e.x.forEach(v=>f.ids.add(v[2]))}
-  for(const {e,ids} of Object.values(finais))novo('final',3,'Titulares '+(artigo(e.t)==='a'?'da ':'do ')+e.t+' na final: '+COPAS[e.c]+' de '+e.y,p=>ids.has(p.id),{c:[sig(e.t)].filter(Boolean),de:[...ids].map(i=>byId[i]).filter(p=>p&&conhecido.has(p.id)).sort((a,b)=>b.count-a.count)});
-  for(let a=1968;a<=2004;a++)novo('ano',4,'Nasceram em '+a,p=>p.ano===a,{sabe:p=>p.ano>0});
+  for(const {e,ids} of Object.values(finais))novo('final',3,'Titulares '+(artigo(e.t)==='a'?'da ':'do ')+e.t+' na final: '+COPAS[e.c]+' de '+e.y,p=>ids.has(p.id),{c:[sig(e.t)].filter(Boolean),de:[...ids].map(i=>byId[i]).filter(p=>p&&conhecido.has(p.id)).sort((a,b)=>lugar?lugar.get(a.id)-lugar.get(b.id):b.count-a.count)});
+  if(antes)for(let a=1968;a<=2004;a++)novo('ano',4,'Nasceram em '+a,p=>p.ano===a,{sabe:p=>p.ano>0});
   novo('rodado',3,'Jogaram em 15 clubes ou mais',p=>p.teams.length>=15,{sabe:p=>p.teams.length>=15||p.teams.length<=10});
  }
  criarTema=novo;indiceClube=lista;

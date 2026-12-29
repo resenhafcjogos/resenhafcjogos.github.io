@@ -4,10 +4,10 @@ Object.assign(COPAS,{pau:'Campeonato Paulista',car:'Campeonato Carioca',rsp:'Tor
 const CHANCES=6,JOGOS_ESC=ESCALACOES.filter(e=>!e.r);
 const VAGAS={GOL:['Goleiro','GOL','gol'],LD:['Lateral-direito','LD','ld'],ZAG:['Zagueiro','ZAG','def'],LAT:['Lateral','LAT','def'],DEF:['Defensor','DEF','def'],LE:['Lateral-esquerdo','LE','le'],VOL:['Volante','VOL','meio'],MC:['Meio-campo','MEIO','meio'],MEI:['Meia','MEIA','meio'],ATA:['Atacante','ATA','ata'],TEC:['Técnico','TEC','tec']};
 // Técnico (pedido do Marcos, 26/12/2026): a 12ª vaga da Escalação, com o nome e a fonte de cada um no zz_claude_tecnicos.js. Vale no treino, no dia e no duelo de 27/12/2026 em diante; o que já foi publicado continua com 11.
-const TEC_DESDE='2026-12-27',TEM_TEC=typeof TECNICOS!=='undefined';
+const TEC_DESDE='2026-12-27',TEC_MAIS='2026-12-30',TEM_TEC=typeof TECNICOS!=='undefined';   // TEC_MAIS: de quando valem os técnicos achados em 29/12/2026
 function comTecnico(e){
- if(e.tc)return {...e,x:[...e.x,['TEC',e.tc[0],idTecnico(e.tc[0])]],ft:e.tc[1]};   // partida do zz_claude_escalacoes_extra.js: o técnico vem com ela
- const t=TEM_TEC&&TECNICOS.de[[e.c,e.d,e.f,e.t].join('|')];if(!t)return e;
+ if(e.tc)return e.tc[2]&&!tecDesde(TEC_MAIS)?e:{...e,x:[...e.x,['TEC',e.tc[0],idTecnico(e.tc[0])]],ft:e.tc[1]};   // partida do zz_claude_escalacoes_extra.js: o técnico vem com ela
+ const t=TEM_TEC&&TECNICOS.de[[e.c,e.d,e.f,e.t].join('|')];if(!t||t[2]&&!tecDesde(TEC_MAIS))return e;
  const n=TECNICOS.nomes[t[0]];return {...e,x:[...e.x,['TEC',n[0],n[3]||-9001-t[0]]],ft:TECNICOS.fontes[t[1]]}
 }
 // Técnicos das duas listas, sem repetir nome. O número de quem não foi jogador é negativo e só serve para a busca.

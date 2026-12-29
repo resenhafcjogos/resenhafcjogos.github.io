@@ -185,7 +185,7 @@ function start(fresh=false){
 const nfilled=()=>Object.keys(s.picks).length;
 // Escalação: quem diz se a partida tem técnico é a própria partida. A que já tinha começado, ou é de dia anterior a 27/12/2026, continua com 11 vagas.
 // No 1x1 vale o dia em que o duelo nasceu (número de dias desde 1970), para os dois receberem o mesmo desafio.
-const tecnicoValendo=()=>TEM_TEC&&(duelo?duelo.dia>=Date.parse(TEC_DESDE)/864e5:(mode==='dia'?(s?.d&&k===1?key.slice(0,10):dateKey()):'9')>=TEC_DESDE);
+const tecDesde=d=>TEM_TEC&&(duelo?duelo.dia>=Date.parse(d)/864e5:(mode==='dia'?(s?.d&&k===1?key.slice(0,10):dateKey()):'9')>=d),tecnicoValendo=()=>tecDesde(TEC_DESDE);
 function porTecnico(){
  const mexida=s.done||nfilled()||s.gastas||s.tries.length||s.vistos,com=comTecnico(g);
  s.vagas??=!mexida&&tecnicoValendo()?com.x.length:11;if(s.vagas===12)g=com;units[1]=g.x.length

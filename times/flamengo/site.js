@@ -188,7 +188,7 @@ function comecar(fresh=false){
 }
 const nfilled=()=>Object.keys(s.picks).length;
 // Escalação: quem diz se a partida tem técnico é a própria partida. A que já tinha começado, ou é de dia anterior ao TEC_DESDE, continua com 11 vagas.
-const tecnicoValendo=()=>TEM_TEC&&(mode==='dia'?(s?.d&&k===1?key.slice(0,10):dateKey()):'9')>=TEC_DESDE;
+const tecDesde=d=>TEM_TEC&&(mode==='dia'?(s?.d&&k===1?key.slice(0,10):dateKey()):'9')>=d,tecnicoValendo=()=>tecDesde(TEC_DESDE);
 function porTecnico(){
  const mexida=s.done||nfilled()||s.gastas||s.tries.length||s.vistos,com=comTecnico(g);
  s.vagas??=!mexida&&tecnicoValendo()?com.x.length:11;if(s.vagas===12)g=com;units[1]=g.x.length

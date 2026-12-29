@@ -5,9 +5,9 @@ const faseBaixa=f=>/^(Taça|Quadrangular|Octogonal)/.test(f)?f:f[0].toLowerCase(
 const CHANCES=6,JOGOS_ESC=ESCALACOES.filter(e=>!e.r);
 const VAGAS={GOL:['Goleiro','GOL','gol'],LD:['Lateral-direito','LD','ld'],ZAG:['Zagueiro','ZAG','def'],LAT:['Lateral','LAT','def'],DEF:['Defensor','DEF','def'],LE:['Lateral-esquerdo','LE','le'],VOL:['Volante','VOL','meio'],MC:['Meio-campo','MEIO','meio'],MEI:['Meia','MEIA','meio'],ATA:['Atacante','ATA','ata'],TEC:['Técnico','TEC','tec']};
 // Técnico (pedido do Marcos, 27/12/2026): a 12ª vaga da Escalação, igual à do modo Brasil. Nome e fonte no zz_claude_tecnicos.js. Vale no treino e, no desafio do dia, de 28/12/2026 em diante. Partida sem técnico confirmado fica com 11.
-const TEC_DESDE='2026-12-28',TEM_TEC=typeof TECNICOS!=='undefined';
+const TEC_DESDE='2026-12-28',TEC_MAIS='2026-12-30',TEM_TEC=typeof TECNICOS!=='undefined';   // TEC_MAIS: de quando valem os técnicos achados em 29/12/2026
 function comTecnico(e){
- const t=TEM_TEC&&(TECNICOS.de[e.d+'|'+(e.t===e.m?e.v:e.m)]||TECNICOS.de[e.d]);if(!t)return e;
+ const t=TEM_TEC&&(TECNICOS.de[e.d+'|'+(e.t===e.m?e.v:e.m)]||TECNICOS.de[e.d]);if(!t||t[2]&&!tecDesde(TEC_MAIS))return e;
  const n=TECNICOS.nomes[t[0]];return {...e,x:[...e.x,['TEC',n[0],n[3]||-9001-t[0]]],ft:TECNICOS.fontes[t[1]]}
 }
 // O número de quem não foi jogador é negativo e só serve para a busca.

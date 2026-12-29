@@ -1,5 +1,5 @@
 self.PACOTE={
- "versao": "a5d4dbcaf5a5bcca2e",
+ "versao": "d4e59e4f60b0168324",
  "arquivos": [
   "app-180.png",
   "app-192.png",
@@ -159,6 +159,7 @@ self.PACOTE={
   "zz_claude_novos/sobe-sem-cair.js",
   "zz_claude_novos/stop-da-resenha.js",
   "zz_claude_novos/tabelinha.js",
+  "zz_claude_novos/termometro-historia.js",
   "zz_claude_novos/troca-de-figurinha.js",
   "zz_claude_novos/truco-do-boleiro.js",
   "zz_claude_novos/vestiario.js",
@@ -187,5 +188,5 @@ self.PACOTE={
   "zz_claude_temas.js",
   "zz_claude_visitas.js"
  ],
- "bytes": 22728565
+ "bytes": 23784797
 };

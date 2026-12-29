@@ -1,0 +1,1 @@
+CREDITOS_FOTOS[1800]={"900029": ["enviada ao site", "", "Autor e origem não informados.", "", ""]};

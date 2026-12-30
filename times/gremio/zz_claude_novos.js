@@ -1322,6 +1322,6 @@ return {
  regra:()=>'<span class="longa">'+(typeof atual().regra==='function'?atual().regra():atual().regra)+'</span><span class="curta">'+atual().chamada+'</span>',
  // partilha: o resultado em texto. Sem uso desde 23/12/2026, quando o botão de mandar no grupo saiu de todos os jogos.
  pontos:()=>atual().pontos(),quase:()=>atual().quase(),letreiro:()=>atual().letreiro(),resultado:()=>atual().resultado(),partilha:()=>atual().partilha(),
- fontes:()=>'<h3>Campo Minado, Gangorra, Dominó, Duvido!, Bastão e Truco</h3><p>Todos os jogadores entraram em campo pelo Grêmio entre '+TIME.ini+' e '+TIME.fim+'. Jogos, gols, anos e títulos vêm das fichas de jogo. Companheiros e técnicos são provados por ficha de jogo: Futebol80, Súmulas Tchê, Grêmio Dados e súmulas da CBF. Os outros clubes vêm da base histórica do site. Quando há dúvida, o jogador não aparece naquela pergunta. O Seu Zé é um personagem inventado.</p>'+outrasFontes.join('')
+ fontes:()=>'<h3>Campo Minado, Gangorra, Dominó, Duvido!, Bastão e Truco</h3><p>Todos os jogadores entraram em campo pelo Grêmio entre '+TIME.ini+' e '+TIME.fim+'. Jogos, gols, anos e títulos vêm das fichas de jogo. Companheiros e técnicos são provados por ficha de jogo: Futebol80, Súmulas Tchê, Grêmio Dados e súmulas da CBF e da Federação Gaúcha. Os outros clubes vêm da base histórica do site. Quando há dúvida, o jogador não aparece naquela pergunta. O Seu Zé é um personagem inventado.</p>'+outrasFontes.join('')
 }
 })();

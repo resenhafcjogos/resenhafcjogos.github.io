@@ -218,7 +218,7 @@ function grito(t,papel){
  const cor=['#ffc31f','#c92a17','#1f4e9e','#347c40','#fbfaf3'];for(let i=0;i<papel;i++){const p=document.createElement('i');p.style.background=cor[i%5];o.append(p);const x=(Math.random()-.5)*r.width*.9,y=-60-Math.random()*r.height*.35;p.animate([{transform:'none',opacity:1},{transform:'translate('+x+'px,'+y+'px) rotate('+Math.random()*500+'deg)',opacity:1,offset:.4},{transform:'translate('+x*1.15+'px,'+(y+r.height*.7)+'px) rotate('+Math.random()*1100+'deg)',opacity:0}],{duration:900+Math.random()*700,easing:'ease-out',fill:'forwards'})}
 }
 // ---------- o que os três têm em comum
-const NOTA='Só jogadores do Grêmio, de '+TIME.ini+' a '+TIME.fim+'. “Com Geromel” quer dizer que os dois estiveram em campo no mesmo jogo do Grêmio. “Internacional”, “Botafogo” e os outros clubes valem para quem também jogou lá. Se a base não tem o dado, o palpite não conta como erro. Só sai quem tem foto. Fontes: Futebol80, Súmulas Tchê, Grêmio Dados, súmulas da CBF e a base histórica.';
+const NOTA='Só jogadores do Grêmio, de '+TIME.ini+' a '+TIME.fim+'. “Com Geromel” quer dizer que os dois estiveram em campo no mesmo jogo do Grêmio. “Internacional”, “Botafogo” e os outros clubes valem para quem também jogou lá. Se a base não tem o dado, o palpite não conta como erro. Só sai quem tem foto. Fontes: Futebol80, Súmulas Tchê, Grêmio Dados, súmulas da CBF e da Federação Gaúcha e a base histórica.';
 const comum={
  versao:1,fonte:NOTA,ficha,
  casa(i){if(modal.open)return;if(s.o[i]!=null)return ficha(s.o[i]);if(!s.done)this.tentar(i)},

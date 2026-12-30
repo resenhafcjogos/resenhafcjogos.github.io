@@ -68,3 +68,7 @@ header nav #duelo{position:relative}header .nav nav #duelo .aviso-duelo{position
 .ver-respostas{display:block;width:100%;min-height:44px;margin:2px 0 0;padding:4px 2px;background:none;color:var(--azul);font:700 15px/1.15 var(--miuda);text-align:center;text-decoration:underline}.jogos-do-duelo a.ver-respostas{display:grid;place-items:center}
 .acoes-desafio{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-top:8px;padding-top:4px;min-height:52px}.acoes-desafio .text{min-height:44px;margin-left:auto}.acoes-desafio .primary,.acoes-desafio .light{min-height:44px}.acoes-desafio .light{background:var(--gema-clara)}
 .pe-duelo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 18px}.pe-duelo a{display:inline-flex;align-items:center;min-height:44px}.pe-duelo button{min-height:44px}
+/* 1x1 contra o rival (zz_claude_contra_o_rival.py, 30/12/2026): de quem é a vez e o rosto dele no lugar do Seu Zé. */
+#vez-contra{flex-basis:100%;margin:6px 0 0;padding:7px 12px 5px;background:var(--gema);color:var(--preto);font:500 16px/1.2 var(--miuda)}#vez-contra b{font:400 20px/1 var(--pintada)}#vez-contra.espera{background:var(--cal)}
+.summary .controls:has([href$="-rival"]){flex-wrap:wrap}.summary .controls a[href$="-rival"]{min-width:0;overflow-wrap:anywhere}
+@media(max-width:760px){#vez-contra{margin-top:4px;padding:5px 9px 3px;font-size:14px}#vez-contra b{font-size:18px}}

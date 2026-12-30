@@ -34,14 +34,16 @@ G['cerca-lourenco']={H,W,rota,melhorJ,serve,cols,no,grandes:D.grandes,DE,
 const LP=[2e6,5e6,1e7,2e7],LI=[45,40,35,30];
 // gols: a linha é o número de gols na carreira (doze-gols.js, que a tela põe em GOLS). Quem está a um ou dois gols de mudar de linha fica fora, e quem nunca fez gol também.
 const LG=[20,50,100,150],LIG=LI,gol=i=>G.coruja.GOLS[i];let comGol=null;
-const casa=(i,h,gols)=>gols?LG.filter(x=>gol(i)>=x).length*5+LIG.filter(x=>idade(i,h)<=x).length:LP.filter(x=>preco(i)>=x).length*5+LI.filter(x=>idade(i,h)<=x).length;
-const quem=gols=>gols?comGol??=vivos(Object.keys(G.coruja.GOLS).map(Number)).filter(i=>J[i]?.[12]&&J[i][11]<600&&gol(i)>0&&!LG.some(x=>gol(i)>=x-2&&gol(i)<=x+1)):POCO;
+// gols 2 (31/12/2026): só atacantes e meias, e outras faixas de idade. A lista sai do zz_claude_coruja_ataque.py.
+const ATAQUE=new Set([7,17,57,66,71,117,132,184,187,192,206,218,223,237,254,266,273,284,288,382,434,498,503,510,516,522,524,536,541,543,544,550,551,563,567,579,582,610,619,625,631,641,643,647,668,671,675,679,681,693,700,702,704,716,723,740,748,760,763,793,802,803,808,809,821,825,841,890,891,1478,1573,1589,1721,1757,1799,1853,1856,1943,1950,1971,1979,1986,2067,2177,2351,2353,2357,2359,2363,2366,2371,2379,2394,2395,2396,2399,2404,2409,2412,2434,2440,2451,2456,2458,2459,2469,2488,2490,2499,2501,2506,2510,2511,2512,2513,2515,2533,2535,2537,2554,2558,2562,2577,2594,2614,2622,2627,2643,2651,2656,2657,2663,2667,2680,2683,2693,2706,2711,2716,2751,2784,2794,2797,2803,2818,2855,2866,2906,2927,2942,2962,3019,3022,3068,3096,3103,3122,3133,3153,3191,3195,3237,3268,3298,3312,3449,3467,3493,3529,3546,3603,3662,3666,3723,3801,3810,3859,3873,4025,4036,4045,4214,4245,4261,4597,5178,5202,5283,5335,5352,5382,5398,5420,5428,5593,5594,5636,5641,5670,5679,5719,5754,5758,5773,5927,5928,5940,6094,6133,6153,6159,6182,6290,6298,6302,7104,7517,7521,7528,7768,7792,7795,7802,7845,7891,7936,8128,8143,8245,8407,8412,8431,8507,8547,8756,8844,8874,8938,8949,9215,9222,9393,9546,9765,9803,9815,10050,10792,10807,10818,11106,11613,11620,11829,12155,12252,12952,24049,24204,24419,24429]),LI2=[40,35,30,24];let soAtaque=null;
+const casa=(i,h,gols)=>gols?LG.filter(x=>gol(i)>=x).length*5+(gols>1?LI2:LIG).filter(x=>idade(i,h)<=x).length:LP.filter(x=>preco(i)>=x).length*5+LI.filter(x=>idade(i,h)<=x).length;
+const quem=gols=>gols>1?soAtaque??=vivos([...ATAQUE]).filter(i=>J[i]?.[12]&&gol(i)>0&&!LG.some(x=>gol(i)>=x-2&&gol(i)<=x+1)):gols?comGol??=vivos(Object.keys(G.coruja.GOLS).map(Number)).filter(i=>J[i]?.[12]&&J[i][11]<600&&gol(i)>0&&!LG.some(x=>gol(i)>=x-2&&gol(i)<=x+1)):POCO;
 const POCO=vivos(M.BASE.coruja);
-G.coruja={casa,idade,colunasGols:['46 ou +','41 a 45','36 a 40','31 a 35','até 30'],linhasGols:['até 19','20 a 49','50 a 99','100 a 149','150 ou +'],LUGARES:7,ERROS:5,colunas:['46 ou +','41 a 45','36 a 40','31 a 35','até 30'],linhas:A.coruja.linhas,
+G.coruja={casa,idade,colunasGols2:['41 ou +','36 a 40','31 a 35','25 a 30','até 24'],colunasGols:['46 ou +','41 a 45','36 a 40','31 a 35','até 30'],linhasGols:['até 19','20 a 49','50 a 99','100 a 149','150 ou +'],LUGARES:7,ERROS:5,colunas:['46 ou +','41 a 45','36 a 40','31 a 35','até 30'],linhas:A.coruja.linhas,
  gera(r,h,gols){for(;;){const by={};for(const i of quem(gols))(by[casa(i,h,gols)]??=[]).push(i);
   const N=r.tira(Object.keys(by).map(Number),7).sort((a,b)=>b-a);if(new Set(N.map(c=>c%5)).size<4||new Set(N.map(c=>Math.floor(c/5))).size<4)continue;
   const m=N.map(c=>r.um(by[c])),resto=r.mistura(Object.keys(by).map(Number).filter(c=>!N.includes(c)));let v=0;while(m.length<14&&v<40){const i=r.um(by[resto[v++%resto.length]]);if(!m.includes(i))m.push(i)}
-  if(m.length===14)return{h,N,m:r.mistura(m),...(gols?{g:1}:{})}}},
+  if(m.length===14)return{h,N,m:r.mistura(m),...(gols?{g:+gols}:{})}}},
  ini:d=>({ok:{},er:0,vis:[],alvo:d.N[0],n:0,hist:'',fim:''}),
  livres:(d,s)=>d.N.filter(c=>!s.ok[c]),
  joga(d,s,[i,c]){if(!d.N.includes(c)||s.ok[c]||!d.m.includes(i)||Object.values(s.ok).includes(i))return null;const ok=casa(i,d.h,d.g)===c;s.n++;s.hist+=ok?'🦉':'⬜';

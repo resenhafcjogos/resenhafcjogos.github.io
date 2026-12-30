@@ -49,7 +49,7 @@ const jogo=(id,o)=>Object.assign({quase:()=>false,medida:' pontos',unidade:0,toq
   // No 1x1, a idade é a do dia em que o duelo foi criado: os dois recebem o mesmo desafio.
   if(id==='camarote'&&(s.cg??=s.comecou?0:+desde(CORUJA_POR_GOLS)))return x.gera(M.sorte('camarote|gols|'+n),0,1);
   // A Coruja e o Camarote por gols não têm fila pronta: o desafio sai da data, igual para todo mundo.
-  if(id==='coruja'&&desde(CORUJA_POR_GOLS))return x.gera(M.sorte('coruja|gols|'+n),typeof duelo!=='undefined'&&duelo?duelo.dia:dayNum(),1);
+  if(id==='coruja'&&desde(CORUJA_POR_GOLS))return x.gera(M.sorte((corujaNova()?'coruja|ataque|':'coruja|gols|')+n),typeof duelo!=='undefined'&&duelo?duelo.dia:dayNum(),corujaNova()?2:1);
   if(mode!=='dia')return x.gera(M.sorte(id+'|'+n),typeof duelo!=='undefined'&&duelo?duelo.dia:dayNum());
   // Nas novas, a idade é a do dia do desafio: a fila não pode recomeçar, e depois do último dia o sorteio sai da data.
   return nova?l[i]||x.gera(M.sorte(id+'|2|'+n),n):l[(i%l.length+l.length)%l.length]
@@ -120,15 +120,17 @@ const resta=jogo('resta-um',{nome:'Resta Um do Rodado',chamada:'Quem rodou mais 
 
 // ---------- 34. Onde a Coruja Dorme
 // De 30/12/2026 em diante no dia, e já no treino, a linha é o número de gols na carreira. No 1x1, vale o dia em que o duelo nasceu. O desafio traz a marca g; sem ela, vale a maior venda.
+// De 2026-12-31 em diante no dia e no 1x1, e já no treino: só atacantes e meias, e as idades 41 ou +, 36 a 40, 31 a 35, 25 a 30 e até 24. O desafio traz g: 2.
+const CORUJA_ATAQUE='2026-12-31',corujaNova=()=>typeof duelo!=='undefined'&&duelo?duelo.dia>=Date.parse(CORUJA_ATAQUE)/864e5:typeof mode==='undefined'||mode!=='dia'||dateKey()>=CORUJA_ATAQUE;
 const CORUJA_POR_GOLS='2026-12-30';const desde=d=>typeof duelo!=='undefined'&&duelo?duelo.dia>=Date.parse(d)/864e5:typeof mode==='undefined'||mode!=='dia'||dateKey()>=d;
 const gols=i=>plural(G().GOLS[i],'gol','gols'),valorDe=i=>g.g?gols(i):venda(i);
 function corujaGols(){
  if(typeof k!=='undefined'&&k>=0&&Novos.IDS[k-Novos.PRIMEIRO]==='coruja'&&g?.N&&s&&!s.espera)return !!(s.d||g).g;
  return desde(CORUJA_POR_GOLS)
 }
-const FAIXA_ID=['46 anos ou mais','de 41 a 45 anos','de 36 a 40 anos','de 31 a 35 anos','até 30 anos'],FAIXA_EU=['até 2 milhões','de 2 a 5 milhões','de 5 a 10 milhões','de 10 a 20 milhões','20 milhões ou mais'],FAIXA_IG=FAIXA_ID,FAIXA_GO=['até 19 gols','de 20 a 49 gols','de 50 a 99 gols','de 100 a 149 gols','150 gols ou mais'],lugar=c=>g.g?FAIXA_IG[c%5]+', '+FAIXA_GO[Math.floor(c/5)]:FAIXA_ID[c%5]+', '+FAIXA_EU[Math.floor(c/5)];
+const FAIXA_ID=['46 anos ou mais','de 41 a 45 anos','de 36 a 40 anos','de 31 a 35 anos','até 30 anos'],FAIXA_EU=['até 2 milhões','de 2 a 5 milhões','de 5 a 10 milhões','de 10 a 20 milhões','20 milhões ou mais'],FAIXA_IG=FAIXA_ID,FAIXA_GO=['até 19 gols','de 20 a 49 gols','de 50 a 99 gols','de 100 a 149 gols','150 gols ou mais'],FAIXA_I2=['41 anos ou mais','de 36 a 40 anos','de 31 a 35 anos','de 25 a 30 anos','até 24 anos'],lugar=c=>g.g?(g.g>1?FAIXA_I2:FAIXA_IG)[c%5]+', '+FAIXA_GO[Math.floor(c/5)]:FAIXA_ID[c%5]+', '+FAIXA_EU[Math.floor(c/5)];
 const gol=(e,fim)=>{
- const q=G(),linhas=g.g?q.linhasGols:q.linhas;let h=(g.g?'<div class="dz-cab">gols</div>':'<div></div>')+(g.g?q.colunasGols:q.colunas).map(c=>'<div class="dz-cab">'+c+'<i> anos</i></div>').join('');
+ const q=G(),linhas=g.g?q.linhasGols:q.linhas;let h=(g.g?'<div class="dz-cab">gols</div>':'<div></div>')+(g.g>1?q.colunasGols2:g.g?q.colunasGols:q.colunas).map(c=>'<div class="dz-cab">'+c+'<i> anos</i></div>').join('');
  for(let y=4;y>=0;y--){h+='<div class="dz-cab">'+linhas[y]+'</div>';for(let z=0;z<5;z++){
   const c=y*5+z,marca=g.N.includes(c),j=e.ok[c]||fim&&g.m.find(i=>q.casa(i,g.h,g.g)===c&&marca),certo=!!e.ok[c],cl='dz-cel'+(marca?' dz-lugar':'')+(certo?' dz-ni':fim&&marca?' dz-rev':'')+(!fim&&marca&&!certo&&e.alvo===c?' dz-mira':'')+(ui.ult===c?' dz-cresce':'');
   const dentro=j?(fim?busto:rosto)(j)+'<em>'+esc(nome(j))+'</em>':marca?CORUJA:'';
@@ -154,7 +156,7 @@ const coruja=jogo('coruja',{nome:'Onde a Coruja Dorme',chamada:'Sete lugares mar
 {const {regra,passos,fonte}=coruja;Object.defineProperties(coruja,{
  regra:{get:()=>corujaGols()?'A coluna é a <b>idade</b> do jogador; a linha, os <b>gols na carreira</b>.':regra},
  passos:{get:()=>corujaGols()?['No gol há sete lugares marcados. A coluna é a <b>idade</b> do jogador e a linha é o número de <b>gols na carreira</b>. Contam os gols por clubes, sem a seleção.',passos[1],passos[2].replace('a idade e a venda','a idade e os gols')]:passos},
- fonte:{get:()=>corujaGols()?'Idade no dia do desafio. Gols: a soma das passagens profissionais por clubes na base histórica de 21/12/2026, sem seleção. Só entra quem tem essa soma confirmada pela Wikipédia em português ou pelo Transfermarkt. Quem está a um ou dois gols de mudar de linha fica fora.':fonte}
+ fonte:{get:()=>corujaGols()?(corujaNova()?'Só atacantes e meias. ':'')+'Idade no dia do desafio. Gols: a soma das passagens profissionais por clubes na base histórica de 21/12/2026, sem seleção. Só entra quem tem essa soma confirmada pela Wikipédia em português ou pelo Transfermarkt. Quem está a um ou dois gols de mudar de linha fica fora.':fonte}
 })}
 
 // ---------- 35. Bola da Vez

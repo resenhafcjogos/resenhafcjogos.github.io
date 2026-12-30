@@ -47,7 +47,7 @@ const jogo=(id,o)=>Object.assign({quase:()=>false,medida:' pontos',unidade:0,toq
   const x=motor(id);
   // O número da partida vira a semente. A idade é a de hoje. Na Cera, o segundo número escolheria sempre o mesmo jogo no dia: fica de fora.
   if(id==='camarote'&&(s.cg??=s.comecou?0:+desde(CORUJA_POR_GOLS)))return x.gera(M.sorte('camarote|gols|'+n),0,1);
-  if(id==='coruja'&&desde(CORUJA_POR_GOLS))return x.gera(M.sorte('coruja|gols|'+n),typeof duelo!=='undefined'&&duelo?duelo.dia:dayNum(),1);
+  if(id==='coruja'&&desde(CORUJA_POR_GOLS))return x.gera(M.sorte((corujaNova()?'coruja|ataque|':'coruja|gols|')+n),typeof duelo!=='undefined'&&duelo?duelo.dia:dayNum(),corujaNova()?2:1);
   return x.gera(M.sorte(id+'|'+n),id==='cera'?undefined:typeof duelo!=='undefined'&&duelo?duelo.dia:dayNum())
  },
  // Treino com idade: guarda o desafio, porque o mesmo sorteio daria outro resultado em outro dia.
@@ -117,6 +117,8 @@ const resta=jogo('resta-um',{nome:'Resta Um do Rodado',chamada:'Quem rodou mais 
 
 // ---------- 34. Onde a Coruja Dorme
 // De 30/12/2026 em diante no dia, e já no treino, a linha é o número de gols na carreira. No 1x1, vale o dia em que o duelo nasceu. O desafio traz a marca g; sem ela, vale a maior venda.
+// De 2026-12-31 em diante no dia e no 1x1, e já no treino: só atacantes e meias. O desafio traz g: 2.
+const CORUJA_ATAQUE='2026-12-31',corujaNova=()=>typeof duelo!=='undefined'&&duelo?duelo.dia>=Date.parse(CORUJA_ATAQUE)/864e5:typeof mode==='undefined'||mode!=='dia'||dateKey()>=CORUJA_ATAQUE;
 const CORUJA_POR_GOLS='2026-12-30';const desde=()=>true;   // Europeu: o Diário e o 1x1 já nasceram com estas regras
 const gols=i=>plural(G().GOLS[i],'gol','gols'),valorDe=i=>g.g?gols(i):venda(i);
 function corujaGols(){
@@ -151,7 +153,7 @@ const coruja=jogo('coruja',{nome:'Onde a Coruja Dorme',chamada:'Sete lugares mar
 {const {regra,passos,fonte}=coruja;Object.defineProperties(coruja,{
  regra:{get:()=>corujaGols()?'A coluna é a <b>idade</b> do jogador; a linha, os <b>gols na carreira</b>.':regra},
  passos:{get:()=>corujaGols()?['No gol há sete lugares marcados. A coluna é a <b>idade</b> do jogador e a linha é o número de <b>gols na carreira</b>. Contam os gols em campeonatos nacionais, por todos os clubes da carreira.',passos[1],passos[2].replace('a idade e a venda','a idade e os gols')]:passos},
- fonte:{get:()=>corujaGols()?'Idade no dia do desafio. Gols em campeonatos nacionais, somando todos os clubes da carreira: copas, Champions e seleção não contam. Só entra quem já parou e tem jogos e gols iguais na Wikipédia e no Wikidata em todas as passagens. Quem está a um ou dois gols de mudar de linha fica fora.':fonte}
+ fonte:{get:()=>corujaGols()?(corujaNova()?'Só atacantes e meias. ':'')+'Idade no dia do desafio. Gols em campeonatos nacionais, somando todos os clubes da carreira: copas, Champions e seleção não contam. Só entra quem já parou e tem jogos e gols iguais na Wikipédia e no Wikidata em todas as passagens. Quem está a um ou dois gols de mudar de linha fica fora.':fonte}
 })}
 
 // ---------- 35. Bola da Vez

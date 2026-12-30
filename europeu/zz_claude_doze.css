@@ -127,3 +127,27 @@
 
 /* Deixa que Eu Deixo em celular baixo: a corrente fica só com nome e gols, e as fotos encolhem, para nada ficar cortado. */
 @media(max-width:760px) and (max-height:620px){.novos.doze .dz-corrente.dz-gols .retrato{display:none}.novos.doze .dz-deixa.dz-gols .dz-cara{--f:min(32px,8.4cqh);padding-top:8px;gap:2px}.novos.doze .dz-deixa.dz-gols .dz-cara b{font-size:14px}.novos.doze .dz-deixa.dz-gols .dz-cara b.dz-lg{font-size:13px}.novos.doze .dz-deixa.dz-gols .dz-cara b.dz-xl{font-size:11.5px}}
+/* casas maiores na Coruja 30/12/2026 */
+.novos.doze.dz-coruja .dz-marcado em{position:static;background:none;color:inherit;white-space:normal;overflow:visible;text-overflow:clip}.novos.doze.dz-coruja .dz-marcado :is(.dz-ni,.dz-rev){color:var(--preto);background:#93d06f}.novos.doze.dz-coruja .dz-marcado .dz-rev{background:#f3c1b8}.novos.doze.dz-coruja .dz-marcado .dz-lugar svg{height:min(70%,52px)}
+/* Tela larga: o gol de um lado e os jogadores do outro, os dois com a altura toda. */
+@media(min-width:1000px){
+ .novos.doze.dz-coruja .dz-miolo:not(.dz-fim):has(>.dz-m14){max-width:1540px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:center;align-content:center;padding-block:10px}
+ .novos.doze.dz-coruja{--casa:clamp(50px,calc((100cqh - 78px)/5),104px)}
+ .novos.doze.dz-coruja .dz-miolo:has(>.dz-m14) .dz-gol{grid-template-columns:74px repeat(5,minmax(0,1fr));gap:4px}
+ .novos.doze.dz-coruja .dz-miolo:has(>.dz-m14) .dz-gol .dz-cel{height:clamp(46px,calc((100cqh - 82px)/5),104px)}
+ .novos.doze.dz-coruja .dz-miolo:has(>.dz-m14) .dz-gol .dz-cel:has(.retrato){display:grid;grid-template-columns:auto minmax(0,1fr);place-items:center;gap:0}
+ .novos.doze.dz-coruja .dz-miolo:has(>.dz-m14) .dz-gol .retrato{--lado:min(clamp(40px,calc((100cqh - 82px)/5 - 6px),92px),4.5vw)}
+ .novos.doze.dz-coruja .dz-miolo:has(>.dz-m14) .dz-marcado em{font-size:clamp(12px,1.02vw,16px);line-height:1;padding:0 1px;overflow-wrap:normal;letter-spacing:-.02em}
+ .novos.doze.dz-coruja .dz-miolo:has(>.dz-m14) .dz-m14{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;align-content:center}
+ .novos.doze.dz-coruja .dz-miolo:has(>.dz-m14) .dz-m14 .dz-cara{--f:min(clamp(38px,calc((100cqh - 60px)/5 - 16px),74px),4.9vw);display:grid;grid-template-columns:auto minmax(0,1fr);grid-auto-rows:min-content;align-content:center;align-items:center;column-gap:6px;row-gap:1px;text-align:left;min-height:clamp(52px,calc((100cqh - 60px)/5),92px);padding:9px 5px 3px}
+ .novos.doze.dz-coruja .dz-miolo:has(>.dz-m14) .dz-m14 .dz-cara .retrato{--lado:var(--f);grid-row:1/3}.novos.doze.dz-coruja .dz-miolo:has(>.dz-m14) .dz-m14 .dz-cara:not(:has(small)) .retrato{grid-row:1}
+ .novos.doze.dz-coruja .dz-miolo:has(>.dz-m14) .dz-m14 .dz-cara b{font-size:clamp(13px,1.1vw,18px);line-height:1}.novos.doze.dz-coruja .dz-miolo:has(>.dz-m14) .dz-m14 .dz-cara b.dz-xl{font-size:clamp(11px,.9vw,15px);letter-spacing:-.02em}.novos.doze.dz-coruja .dz-m14 .dz-ruim small{font-size:12px;line-height:1.05}
+}
+/* No fim, as casas crescem e o nome sai de cima do rosto. */
+.novos.doze.dz-coruja .dz-fim .dz-gol .dz-cel{height:74px}.novos.doze.dz-coruja .dz-fim .dz-gol .retrato{--lado:46px}.novos.doze.dz-coruja .dz-fim .dz-marcado em{font-size:13px;line-height:1;padding:0 2px}
+/* Celular e janela estreita: rosto em cima, nome embaixo. */
+@media(max-width:999px){
+ .novos.doze.dz-coruja .dz-gol .dz-cel{height:clamp(50px,9cqh,84px)}.novos.doze.dz-coruja .dz-gol .dz-cel:has(.retrato){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+ .novos.doze.dz-coruja .dz-gol .retrato{--lado:clamp(32px,calc(9cqh - 19px),62px)}.novos.doze.dz-coruja .dz-marcado em{width:100%;font-size:11.5px;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 1px;text-align:center}
+}
+@media(max-width:760px){.novos.doze.dz-coruja .dz-fim .dz-gol .dz-cel{height:66px}.novos.doze.dz-coruja .dz-fim .dz-gol .retrato{--lado:44px}.novos.doze.dz-coruja .dz-fim .dz-marcado em{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}

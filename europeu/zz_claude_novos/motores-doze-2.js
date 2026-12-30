@@ -35,14 +35,16 @@ G['cerca-lourenco']={H,W,rota,melhorJ,serve,cols,no,grandes:D.grandes,DE,
 const LP=[8e6,15e6,25e6,40e6],LI=[45,40,35,30];
 // gols: a linha é o número de gols na carreira (doze-gols.js, que a tela põe em GOLS). Quem está a um ou dois gols de mudar de linha fica fora, e quem nunca fez gol também.
 const LG=[20,50,100,150],LIG=[57,50,45,40],gol=i=>G.coruja.GOLS[i];let comGol=null;
-const casa=(i,h,gols)=>gols?LG.filter(x=>gol(i)>=x).length*5+LIG.filter(x=>idade(i,h)<=x).length:LP.filter(x=>preco(i)>=x).length*5+LI.filter(x=>idade(i,h)<=x).length;
-const quem=gols=>gols?comGol??=vivos(Object.keys(G.coruja.GOLS).map(Number)).filter(i=>J[i]?.[12]&&J[i][11]<600&&gol(i)>0&&!LG.some(x=>gol(i)>=x-2&&gol(i)<=x+1)):POCO;
+// gols 2 (31/12/2026): só atacantes e meias. A lista sai do zz_claude_coruja_ataque.py.
+const ATAQUE=new Set([3,10,12,19,23,27,33,38,40,67,68,74,82,112,119,129,131,134,140,154,169,196,211,218,221,222,229,236,247,263,271,283,293,299,309,315,316,331,340,354,375,379,385,389,401,408,419,422,427,436,439,450,465,478,485,491,518,522,523,525,530,556,558,561,581,605,624,628,629,631,634,643,655,666,683,686,695,727,733,742,779,806,813,826,827,851,894,897,898,942,949,990,992,1015,1018,1021,1062,1075]),LI2=LIG;let soAtaque=null;
+const casa=(i,h,gols)=>gols?LG.filter(x=>gol(i)>=x).length*5+(gols>1?LI2:LIG).filter(x=>idade(i,h)<=x).length:LP.filter(x=>preco(i)>=x).length*5+LI.filter(x=>idade(i,h)<=x).length;
+const quem=gols=>gols>1?soAtaque??=vivos([...ATAQUE]).filter(i=>J[i]?.[12]&&gol(i)>0&&!LG.some(x=>gol(i)>=x-2&&gol(i)<=x+1)):gols?comGol??=vivos(Object.keys(G.coruja.GOLS).map(Number)).filter(i=>J[i]?.[12]&&J[i][11]<600&&gol(i)>0&&!LG.some(x=>gol(i)>=x-2&&gol(i)<=x+1)):POCO;
 const POCO=vivos(M.BASE.coruja);
 G.coruja={casa,idade,colunasGols:['58 ou +','51 a 57','46 a 50','41 a 45','até 40'],linhasGols:['até 19','20 a 49','50 a 99','100 a 149','150 ou +'],LUGARES:7,ERROS:5,colunas:['46 ou +','41 a 45','36 a 40','31 a 35','até 30'],linhas:['até 8 mi','8 a 15 mi','15 a 25 mi','25 a 40 mi','40 mi ou +'],
  gera(r,h,gols){for(;;){const by={};for(const i of quem(gols))(by[casa(i,h,gols)]??=[]).push(i);
   const N=r.tira(Object.keys(by).map(Number),7).sort((a,b)=>b-a);if(new Set(N.map(c=>c%5)).size<4||new Set(N.map(c=>Math.floor(c/5))).size<4)continue;
   const m=N.map(c=>r.um(by[c])),resto=r.mistura(Object.keys(by).map(Number).filter(c=>!N.includes(c)));let v=0;while(m.length<14&&v<40){const i=r.um(by[resto[v++%resto.length]]);if(!m.includes(i))m.push(i)}
-  if(m.length===14)return{h,N,m:r.mistura(m),...(gols?{g:1}:{})}}},
+  if(m.length===14)return{h,N,m:r.mistura(m),...(gols?{g:+gols}:{})}}},
  ini:d=>({ok:{},er:0,vis:[],alvo:d.N[0],n:0,hist:'',fim:''}),
  livres:(d,s)=>d.N.filter(c=>!s.ok[c]),
  joga(d,s,[i,c]){if(!d.N.includes(c)||s.ok[c]||!d.m.includes(i)||Object.values(s.ok).includes(i))return null;const ok=casa(i,d.h,d.g)===c;s.n++;s.hist+=ok?'🦉':'⬜';

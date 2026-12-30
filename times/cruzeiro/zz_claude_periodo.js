@@ -2,7 +2,7 @@
    O período inteiro usa os arquivos prontos. Qualquer outro é montado aqui mesmo, no navegador, pelos mesmos geradores (zz_claude_gerador.js):
    primeiro o que a página toda usa, guardado no localStorage; depois os dados de cada jogo, na primeira vez que ele abre, guardados no IndexedDB. */
 const PERIODO=(()=>{
-const DESDE=1990,HOJE=2026,MINIMO=5,VERSAO='16b2c34d7e',CH='resenha.time.cru.periodo',LENTO=60000;
+const DESDE=1990,HOJE=2026,MINIMO=5,VERSAO='7a0b468b6b',CH='resenha.time.cru.periodo',LENTO=60000;
 // O 1x1 também usa todos os anos: com o endereço de um duelo, o período já começa em pausa.
 if(window.MEU_TIME_SITE&&/^#(duelo(\/|$)|[a-z0-9-]+\/duelo\/)/.test(location.hash))try{if(localStorage.getItem(CH))localStorage.setItem(CH+'.pausa','1')}catch{}
 // Diário com um período escolhido: ele fica em pausa, guardado, e a página abre com todos os anos. Volta a valer no Treino.

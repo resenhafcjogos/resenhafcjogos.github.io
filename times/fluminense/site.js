@@ -390,5 +390,5 @@ function mark(i){
 }
 // Sem a base pedida, nada de trocar por outra em silêncio: fica a mensagem com o botão de tentar de novo.
 if(window.faltaArquivo||!/base=(cartola|elencando)/.test(location.search)&&!isHB||/base=elencando/.test(location.search)&&!isEl)falhou();else{window.addEventListener('hashchange',route);route()}
-setInterval(()=>{if(k===-1&&!['#acervo','#estatisticas'].includes(location.hash)&&mode==='dia'&&$('.topo-placar h1')?.dataset.dia!==dateKey())home();if(viradaDoDia()&&!$('.novo-dia'))$('.crumb')?.insertAdjacentHTML('afterend',avisoNovoDia())},30000);
+setInterval(()=>{if(k===-1&&!['#acervo','#estatisticas'].includes(location.hash)&&mode==='dia'&&$('.topo-placar h1')&&$('.topo-placar h1').dataset.dia!==dateKey())home();if(viradaDoDia()&&!$('.novo-dia'))$('.crumb')?.insertAdjacentHTML('afterend',avisoNovoDia())},30000);
 window.sitePronto=true;

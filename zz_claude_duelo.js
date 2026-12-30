@@ -2,7 +2,8 @@
 // As regras do placar estão no banco (zz_claude_2_duelos.sql): cada jogo vale um gol, de quem acertou ou, se os dois acertaram, do mais rápido.
 const Duelo=(()=>{
 // Modo resenha é jogo de roda e fica de fora. Nos times, que têm só alguns jogos no Diário, valem todos os do Treino.
-const MAXIMO=9,podem=()=>MODO>1?games.map((_,i)=>i).filter(i=>!JOGOS_FORA.has(i)&&!(i>=8&&Novos.grupo(i))):DO_DIA;
+// O mesmo limite do banco (zz_claude_10_mais_jogos.sql). Na prática, cabem todos.
+const MAXIMO=60,podem=()=>MODO>1?games.map((_,i)=>i).filter(i=>!JOGOS_FORA.has(i)&&!(i>=8&&Novos.grupo(i))):DO_DIA;
 // O banco guarda o modo na centena do número do jogo: 3 é o jogo 3 do Brasil, 103 é o do Europeu, 303 é o do Flamengo (zz_claude_6_times.sql; a lista está no zz_claude_conta.js). Aqui dentro, d.jogos tem o número simples, e d.modo diz de qual modo é.
 const {modo:MODO,modos:MODOS,raiz:RAIZ}=Conta,TITULO=document.title;
 // Nos times, os anos do desafio vão na frente do número (zz_claude_7_periodo.sql): 5090303 é o jogo 3 do Flamengo de 2005 a 2009. Aqui dentro, d.periodo é [2005,2009], ou null para todos os anos.
@@ -88,9 +89,9 @@ let montando='',naoDeu='';
 function prepara(id,porTras){
  id=semRival(id);
  const d=vistos[id];if(!temPeriodo()||!d?.lado||d.modo!==MODO||porTras&&(d.fim||venceu(d)||naoDeu===id)||PERIODO.vale(d.periodo))return false;
- if(!porTras){naoDeu='';document.body.dataset.tela='duelo';app.innerHTML='<section class="pagina-duelo"><h1>1 contra 1</h1><p role="status">'+(d.periodo?'Montando os jogos com '+PERIODO.nome(...d.periodo)+'. Leva alguns segundos.':'Abrindo.')+'</p></section>'}
+ if(!porTras){naoDeu='';document.body.dataset.tela='duelo';app.innerHTML='<section class="pagina-duelo"><h1>1 contra 1</h1><p role="status">'+(d.periodo?'Montando os jogos com '+PERIODO.nome(...d.periodo)+'.<span id="montando-1x1"> Leva alguns segundos.</span>':'Abrindo.')+'</p></section>'}
  if(montando===id)return true;montando=id;
- PERIODO.arma(d.periodo,d.periodo?arquivosDe(d.jogos):[]).then(()=>{if(montando===id)location.reload()},e=>{
+ PERIODO.arma(d.periodo,d.periodo?arquivosDe(d.jogos):[],0,(n,t)=>{const e=document.getElementById('montando-1x1');if(e)e.textContent=' '+n+' de '+t+'.'}).then(()=>{if(montando===id)location.reload()},e=>{
   console.warn('período do duelo',e);if(montando!==id)return;montando='';naoDeu=id;
   if(aqui()&&vistos[id].limite)return verDuelo(vistos[id]);
   app.innerHTML='<section class="pagina-duelo"><h1>1 contra 1</h1><p role="alert">Não deu para montar os jogos deste período. Confira a internet e tente de novo.</p><p><button class="primary" onclick="route()">Tentar de novo</button> <a href="#duelo/'+id+'">Ver o duelo</a></p></section>'
@@ -197,6 +198,7 @@ const topoDoHub=()=>{const n=vezMinha();return abas(false)+(erro?linha(erro):'')
 // O que a pessoa pode fazer com o desafio: excluir (ninguém aceitou), sair (já aceito) ou tirar da lista (acabou).
 const acaoDe=d=>!d.lado||Conta.passo<8||d.saiu===d.lado&&!d.fim?'':d.fim||venceu(d)?'tirar':d.aceito?'sair':d.lado===1?'excluir':'';
 const botaoDe=d=>{const a=acaoDe(d);return a?'<button class="text" id="'+a+'-'+d.id+'" onclick="Duelo.perguntar(\''+d.id+'\',\''+a+'\')">'+{excluir:'Excluir',sair:'Sair do desafio',tirar:'Tirar da lista'}[a]+'</button>':''};
+const abertos=new Set,recolhe=(d,t)=>d.jogos.length<=9?t:'<details class="jogos-do-desafio"'+(abertos.has(d.id)?' open':'')+' ontoggle="Duelo.abrirLista(\''+d.id+'\',this.open)"><summary>Ver os '+d.jogos.length+' jogos</summary>'+t+'</details>';
 const verMesa=(d,n,t)=>'<button class="ver-respostas" onclick="Duelo.ir(\''+d.id+'\','+d.jogos[n]+')">'+t+'</button>';
 const verDele=(d,n)=>d.lances?.[n]?.contra?d.lances[n].eu?.ganhou!=null&&games[d.jogos[n]]?verMesa(d,n,'Ver a partida'):'':d.lances?.[n]?.outro?.tem&&!(d.limite&&!d.fim&&aqui()&&naTela===d.id)?'<button class="ver-respostas" onclick="Duelo.ir(\''+d.id+'\','+d.jogos[n]+',1)">Ver respostas</button>':'';
 function cartao(d){
@@ -210,7 +212,7 @@ function cartao(d){
  return '<li class="desafio '+g+'"><a class="cara-rival" href="'+link+'">'+(tem?svg(tem,'rosto'):'<span class="sem-rival" aria-hidden="true">?</span>')+'<span><b>'+(tem?nomeDe(tem):d.aceito?'O rival saiu do site':'Sem rival ainda')+'</b><small>'+modo+'</small></span>'+(d.aceito?'<strong>'+a+' x '+b+'</strong>':'')+'</a>'+
   '<p class="estado"><b>'+estado+'</b>'+(g==='fim'?'':' <span class="prazo'+(Date.parse(d.prazo)-Date.now()<108e5?' pouco':'')+'">'+(d.aceito?'Acaba em ':'O link vale por mais ')+resta(d)+'</span>')+'</p>'+
   (d.aceito?d.saiu&&d.saiu!==d.lado&&g!=='fim'?'<p>'+nomeDe(tem)+' saiu. O que faltava para '+nomeDe(tem)+' conta como erro.</p>':g==='fim'||d.limite?'':'<p>'+(tem?nomeDe(tem):'O rival')+' já fez '+feitos+' de '+d.jogos.length+'.</p>':'')+
-  '<table><thead><tr><th scope="col">Jogo</th><th scope="col">Você</th><th scope="col">'+(tem?nomeDe(tem):'Rival')+'</th></tr></thead><tbody>'+d.jogos.map((i,x)=>{const l=d.lances?.[x];return '<tr class="'+(l?.gol===d.lado?'gol-meu':l?.gol?'gol-dele':'')+'"><th scope="row"><span class="nome-jogo">'+(games[i]?logo(i):'')+'<span>'+nomeJogo(d,i)+'</span></span></th><td>'+(g!=='fim'&&!d.limite&&abre&&l?.eu?.ganhou==null?l?.contra&&l.vez!=='eu'?verMesa(d,x,'Ver a mesa'):jogar(i):l?.contra&&g!=='fim'&&l.eu?.ganhou==null?'<span class="nada">Falta</span>':celula(l,'eu',d.lado)||(g==='fim'?'<span class="nada">Não fez</span>':'<span class="nada">Falta</span>'))+'</td><td>'+(d.aceito?g==='fim'&&!l?.outro&&!(l?.contra&&l.gol!=null)?'<span class="nada">Não fez</span>':celula(l,'outro',d.lado):'<span class="nada">Ninguém</span>')+verDele(d,x)+'</td></tr>'}).join('')+'</tbody></table>'+
+  recolhe(d,'<table><thead><tr><th scope="col">Jogo</th><th scope="col">Você</th><th scope="col">'+(tem?nomeDe(tem):'Rival')+'</th></tr></thead><tbody>'+d.jogos.map((i,x)=>{const l=d.lances?.[x];return '<tr class="'+(l?.gol===d.lado?'gol-meu':l?.gol?'gol-dele':'')+'"><th scope="row"><span class="nome-jogo">'+(games[i]?logo(i):'')+'<span>'+nomeJogo(d,i)+'</span></span></th><td>'+(g!=='fim'&&!d.limite&&abre&&l?.eu?.ganhou==null?l?.contra&&l.vez!=='eu'?verMesa(d,x,'Ver a mesa'):jogar(i):l?.contra&&g!=='fim'&&l.eu?.ganhou==null?'<span class="nada">Falta</span>':celula(l,'eu',d.lado)||(g==='fim'?'<span class="nada">Não fez</span>':'<span class="nada">Falta</span>'))+'</td><td>'+(d.aceito?g==='fim'&&!l?.outro&&!(l?.contra&&l.gol!=null)?'<span class="nada">Não fez</span>':celula(l,'outro',d.lado):'<span class="nada">Ninguém</span>')+verDele(d,x)+'</td></tr>'}).join('')+'</tbody></table>')+
   '<div class="acoes-desafio">'+(g==='fim'?'':!d.aceito?'<button class="primary" onclick="Duelo.mandarLink(\''+d.id+'\')">Mandar o link</button>':d.limite?'<a class="primary" href="'+link+'">Entrar na sala</a>':'')+(g==='fim'&&d.modo===MODO&&abre?'<button class="light" onclick="Duelo.criar(['+d.jogos+'],'+(d.limite||null)+','+JSON.stringify(d.periodo||null)+')">Desafiar de novo</button>':'')+botaoDe(d)+'</div></li>'
 }
 function meus(){
@@ -290,9 +292,9 @@ async function criar(jogos=escolha,t=juntos?limite:null,per=anosEscolhidos()){
   if(per){
    if(Conta.passo<7&&!(await Conta.passoAgora()>=7))throw {periodo:1};
    const c=document.getElementById('conta-escolha');if(c)c.textContent='Montando os jogos de '+entre(per)+'…';
-   let ruins=[];
+   const andamento=(n,t)=>{const c=document.getElementById('conta-escolha');if(c)c.textContent='Montando os jogos de '+entre(per)+': '+n+' de '+t+'…'};let ruins=[];
    if(!PERIODO.vale(per)){
-    ruins=await PERIODO.arma(per,arquivosDe(jogos),12000).catch(e=>{console.warn('período do duelo',e);return null});
+    ruins=await PERIODO.arma(per,arquivosDe(jogos),12000,andamento).catch(e=>{console.warn('período do duelo',e);return null});
     if(!ruins)return toast('Não deu para montar os jogos desses anos. Tente de novo.','erro');
     // Os dados estão prontos: recarrega com eles e continua em pagina().
     if(!jogos.some(i=>arquivosDe([i]).some(x=>ruins.includes(x)))){sessionStorage.setItem(PENDENTE,JSON.stringify([jogos,t,per]));if(location.hash!=='#duelo')history.replaceState(null,'','#duelo');saindo=true;return location.reload()}
@@ -304,7 +306,7 @@ async function criar(jogos=escolha,t=juntos?limite:null,per=anosEscolhidos()){
   // Nos jogos do Seu Zé, contra o rival. Se o banco ainda não tem o passo 9, fica como era: cada um contra o Seu Zé.
   const contra=typeof Contra!=='undefined'&&jogos.some(Contra.vale)&&(Conta.passo>=9||await Conta.passoAgora().catch(()=>0)>=9);
   const id=await Conta.chamar('criar_duelo',{p_jogos:jogos.map(j=>codigo(per)+MODO*100+j),...(t?{p_limite:t}:{}),...(contra?{p_contra:true}:{})});lembrar(await Conta.chamar('ver_duelo',{p_id:id}));escolha=[];location.hash='duelo/'+id}
- catch(e){toast(frase(e),'erro')}finally{if(!saindo){ocupado=false;if(location.hash==='#duelo')marcar()}}
+ catch(e){toast(jogos.length>9&&/jogos inv/.test(e.message)?'O banco ainda aceita só 9 jogos por desafio. Escolha até 9.':frase(e),'erro')}finally{if(!saindo){ocupado=false;if(location.hash==='#duelo')marcar()}}
 }
 const endereco=id=>location.origin+location.pathname.replace(/index\.html$/,'')+'#duelo/'+id+(chaveDoDuelo(id)?'/'+chaveDoDuelo(id):'');
 const convite=d=>{const n=d.jogos.map(i=>games[i][0]),t=n.length>3?n.length+' jogos':n.length>1?n.slice(0,-1).join(', ')+' e '+n.at(-1):n[0];return 'Te desafio no Resenha FC'+(MODO>1?' do '+MODOS[MODO][1]:MODO?' Europeu':'')+(d.periodo?', de '+entre(d.periodo):'')+(d.limite?', ao vivo':'')+': '+t+'. '+(d.limite?'Bora agora?':'Aceita?')};
@@ -444,5 +446,5 @@ function iniciar(){
  addEventListener('hashchange',()=>{if(!aqui()&&!/\/duelo\//.test(location.hash))montando='';if(!aqui()){naTela='';ultimo='';if(document.title.startsWith('1 contra'))document.title=TITULO}})
 }
 pintarAba();
-return {ir,perguntar,larga,meus,modo:MODO,prepara,naoMonta,ano,denovo(id){naoDeu='';ultimo='';verDuelo(vistos[id])},selo,pronto,encerrar,partida,abriu,fim,botoesDoFim,pagina,sortear,criar,aceitar,mandarLink,copiar,entrando,chegou,iniciar,aviso,_:{digital,mandar,fila,get vistos(){return vistos}}}
+return {abrirLista:(id,a)=>{a?abertos.add(id):abertos.delete(id)},ir,perguntar,larga,meus,modo:MODO,prepara,naoMonta,ano,denovo(id){naoDeu='';ultimo='';verDuelo(vistos[id])},selo,pronto,encerrar,partida,abriu,fim,botoesDoFim,pagina,sortear,criar,aceitar,mandarLink,copiar,entrando,chegou,iniciar,aviso,_:{digital,mandar,fila,get vistos(){return vistos}}}
 })();

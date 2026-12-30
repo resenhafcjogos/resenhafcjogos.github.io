@@ -37,12 +37,14 @@ async function busca(arq,padrao){
 // ---------- o período de um duelo. Devolve os arquivos que não montam com esses anos. Quem chama recarrega a página depois.
 // Quem cria o desafio manda um limite: jogo que demora mais do que isso no aparelho dele também não entra, porque no do rival poderia demorar muito mais.
 const vale=p=>p?doDuelo&&ini===p[0]&&fim===p[1]:tudo;
-async function arma(p,arqs=[],limite=0){
+async function arma(p,arqs=[],limite=0,conta){
  if(!p){sessionStorage.removeItem(CHD);return []}
  const [a,b]=p,ruins=[];let x=null;try{x=JSON.parse(sessionStorage.getItem(CHD))}catch{}
  fecha();
  if(x?.v!==VERSAO||x.ini!==a||x.fim!==b){const arq=await monta(a,b,'eager',true,180000);sessionStorage.setItem(CHD,JSON.stringify({v:VERSAO,ini:a,fim:b,duelo:1,arq}));await poda(a,b)}
- for(const q of new Set(arqs)){
+ const falta=[...new Set(arqs)];let n=0;
+ for(const q of falta){
+  conta?.(++n,falta.length);
   if(q.startsWith('motor')||await le(notaDe(a,b,1,q)))continue;
   try{const n=await monta(a,b,q,true,limite||180000);if(!n[q])throw Error('sem '+q);await grava(Object.entries(n).map(([k,t])=>[notaDe(a,b,1,k),t]))}catch(e){if(/gerador/.test(e.message)||!limite&&/demorou/.test(e.message))throw e;console.warn('período do duelo',q,e.message);ruins.push(q)}
  }

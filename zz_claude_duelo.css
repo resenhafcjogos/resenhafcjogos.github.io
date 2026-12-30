@@ -72,3 +72,5 @@ header nav #duelo{position:relative}header .nav nav #duelo .aviso-duelo{position
 #vez-contra{flex-basis:100%;margin:6px 0 0;padding:7px 12px 5px;background:var(--gema);color:var(--preto);font:500 16px/1.2 var(--miuda)}#vez-contra b{font:400 20px/1 var(--pintada)}#vez-contra.espera{background:var(--cal)}
 .summary .controls:has([href$="-rival"]){flex-wrap:wrap}.summary .controls a[href$="-rival"]{min-width:0;overflow-wrap:anywhere}
 @media(max-width:760px){#vez-contra{margin-top:4px;padding:5px 9px 3px;font-size:14px}#vez-contra b{font-size:18px}}
+/* Desafio com mais de 9 jogos, recolhido na lista (30/12/2026). */
+.jogos-do-desafio summary{min-height:44px;display:inline-flex;align-items:center;cursor:pointer;color:var(--azul);font-weight:700;text-decoration:underline}

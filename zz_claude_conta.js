@@ -206,9 +206,11 @@ async function chamar(f,p){
  if(!sessao)throw new Error('sem login');
  return pedir(f,p)
 }
+// O app só lê a conta quando abre. Se o banco mudou depois, pergunta de novo.
+async function passoAgora(){const c=await chamar('minha_conta');pt.passo=Number(c?.passo)||0;guardarPontos();return pt.passo}
 // A entrada em dia, para o zz_claude_progresso.js.
 async function renovar(){if(!dono)return '';if(!cliente)await baixar();return (await cliente.auth.getSession()).data.session?.access_token||''}
-return {modo:MODO,modos:MODOS,raiz:RAIZ,renovar,fimDeJogo,pagina,privacidade,entrar,sair,apagar,perguntarApagar,sortear,escrever,salvar,desfazer,iniciar,total,topo,chamar,ler,gravar,largar,get passo(){return pt.passo},get dono(){return dono},get logado(){return !!dono},get estado(){return estado},
+return {modo:MODO,modos:MODOS,raiz:RAIZ,renovar,passoAgora,fimDeJogo,pagina,privacidade,entrar,sair,apagar,perguntarApagar,sortear,escrever,salvar,desfazer,iniciar,total,topo,chamar,ler,gravar,largar,get passo(){return pt.passo},get dono(){return dono},get logado(){return !!dono},get estado(){return estado},
  // Para os testes.
  _:{marcar,valor,seguidos,enviar,get pt(){return pt},get eu(){return eu},get dono(){return dono}}}
 })();

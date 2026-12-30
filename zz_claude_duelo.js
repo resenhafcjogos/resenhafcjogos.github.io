@@ -180,7 +180,7 @@ async function criar(jogos=escolha,t=juntos?limite:null,per=anosEscolhidos()){
  try{
   // Monta antes de criar: se algum jogo não fecha com esses anos, avisa quem está escolhendo.
   if(per){
-   if(Conta.passo<7)throw {periodo:1};
+   if(Conta.passo<7&&!(await Conta.passoAgora()>=7))throw {periodo:1};
    const c=document.getElementById('conta-escolha');if(c)c.textContent='Montando os jogos de '+entre(per)+'…';
    let ruins=[];
    if(!PERIODO.vale(per)){

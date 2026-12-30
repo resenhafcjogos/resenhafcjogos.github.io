@@ -1,6 +1,6 @@
 # Resenha FC
 
-Jogos diários de futebol brasileiro, com desafio do dia e treino. Funciona no computador e no celular, e pode ser instalado como aplicativo.
+Jogos diários de futebol brasileiro, com desafio do dia, jogo livre e 1x1. Funciona no computador e no celular, e pode ser instalado como aplicativo.
 
 **Jogar:** https://resenhafcjogos.github.io/
 

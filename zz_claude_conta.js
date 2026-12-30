@@ -9,7 +9,7 @@ const MODOS=[['','Brasil'],['europeu/','Europeu'],...[['fluminense','Fluminense'
 // RAIZ é o caminho até a pasta do site.
 const CLUBE=window.MEU_TIME_SITE||'',MODO=CLUBE?MODOS.findIndex(x=>x[0]==='times/'+CLUBE+'/'):window.MODO_EUROPEU?1:0,RAIZ=CLUBE?'../../':MODO?'../':'';
 const FORMA='inteiro',PEQUENO=FORMA==='inteiro'?'rosto':FORMA;
-const PONTOS=[['Ganhar um desafio do dia',100],['Jogar um desafio do dia até o fim e perder',20],['Completar um grupo de jogos no dia',50],['Ganhar um treino, até 10 por dia',10],['Cada dia seguido jogando, até 7 dias','10 a 70']];
+const PONTOS=[['Ganhar um desafio do dia',100],['Jogar um desafio do dia até o fim e perder',20],['Completar um grupo de jogos no dia',50],['Ganhar uma partida do Jogo livre, até 10 por dia',10],['Cada dia seguido jogando, até 7 dias','10 a 70']];
 const PREMIO=['Todo mundo começa aqui.','A bola no pé.','A munhequeira.','A estrela no peito.','A braçadeira de capitão.','A chuteira dourada.','A bola dourada.','A coroa. Poucos chegam.'];
 const CORES=['Branco','Preto','Vermelho','Amarelo','Azul','Verde','Grená','Laranja','Roxo','Azul-claro','Rosa','Cinza'],CABELOS=['Preto','Castanho-escuro','Castanho','Loiro-escuro','Loiro','Grisalho','Ruivo'],PELES=['mais clara','clara','morena clara','morena','escura','mais escura'];
 const CAMPOS=[['corte','Cabelo',Boneco.CORTES],['cabelo','Cor do cabelo',Boneco.CABELOS,CABELOS],['pele','Pele',Boneco.PELES,PELES],['cara','Cara',Boneco.CARAS],['barba','Barba',Boneco.BARBAS],['extra','Acessório',Boneco.EXTRAS],['camisa','Camisa',Boneco.CAMISAS],['cor1','Cor da camisa',Boneco.CORES,CORES],['cor2','Segunda cor',Boneco.CORES,CORES],['calcao','Calção',Boneco.CORES,CORES],['chuteira','Chuteira',Boneco.CORES,CORES]];

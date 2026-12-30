@@ -23,3 +23,22 @@
 .modos #lista-times[hidden]{display:none}.modos #lista-times>*{display:grid;min-height:52px;color:var(--preto,#10243a);font:inherit;background:var(--cal,#fff);text-decoration:none}.modos #lista-times>.breve{background:#e9e4d6}.modos #lista-times img{margin:0}
 .modos #lista-times a:hover b{text-decoration:underline}
 @media(max-width:560px){.modos #lista-times{padding:8px;gap:6px}.modos #lista-times>*{padding:5px 8px}.modos #lista-times img{width:30px;height:30px}}
+
+/* Diário, Jogo livre e 1x1 (30/12/2026): três placas na largura da página, antes de tudo, com o que há em cada uma. */
+.topo-placar .switch.tipos{flex:1 0 100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:14px;order:-1;margin-bottom:14px;box-shadow:none}
+.topo-placar .switch.tipos[hidden]{display:none}
+.topo-placar .switch.tipos button{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;min-width:0;min-height:84px;padding:12px 20px 11px;border-radius:0;background:var(--gema);color:var(--grena);box-shadow:var(--sombra);text-align:left}
+.topo-placar .switch.tipos b{font:900 34px/1 var(--pintada)}.topo-placar .switch.tipos small{font:500 17px/1.15 var(--miuda);color:var(--preto)}
+.topo-placar .switch.tipos button[aria-pressed=true]{background:var(--grena);color:#fff}.topo-placar .switch.tipos button[aria-pressed=true] small{color:var(--gema-clara)}
+/* A ponta embaixo da placa escolhida mostra que a lista é dela. */
+.topo-placar .switch.tipos button[aria-pressed=true]:before{display:none}
+.topo-placar .switch.tipos button[aria-pressed=true]:after{content:"";position:absolute;left:26px;top:100%;border:11px solid transparent;border-top-color:var(--grena);border-bottom:0}
+@media(hover:hover){.topo-placar .switch.tipos button:not([aria-pressed=true]):hover b{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}}
+@media(max-width:700px){.topo-placar .switch.tipos{gap:8px;margin-bottom:12px}.topo-placar .switch.tipos button{min-height:66px;padding:9px 10px 8px;gap:3px}.topo-placar .switch.tipos b{font-size:23px;white-space:nowrap}.topo-placar .switch.tipos small{font-size:13px}.topo-placar .switch.tipos button[aria-pressed=true]:after{left:16px;border-width:9px 9px 0}}
+@media(max-width:350px){.topo-placar .switch.tipos{gap:6px}.topo-placar .switch.tipos button{padding-inline:7px}.topo-placar .switch.tipos b{font-size:20px}.topo-placar .switch.tipos small{font-size:12px}}
+/* No fim do Diário de um time: os outros jogos. */
+.mais-jogos{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px 26px;margin:26px 0 8px;padding:20px 22px;background:var(--gema);box-shadow:var(--sombra)}
+.mais-jogos h2{margin:0;font:900 34px/1.05 var(--pintada);color:var(--grena)}.mais-jogos p{margin:6px 0 0;font:500 17px/1.3 var(--miuda);color:var(--preto)}
+.mais-jogos .mostra-jogos{grid-row:2;grid-column:1;display:flex;flex-wrap:wrap;gap:10px;overflow:hidden;height:52px}.mais-jogos .mostra-jogos svg{width:52px;height:52px;flex:none}
+.mais-jogos .primary{grid-column:2;grid-row:1/3;background:var(--grena);color:#fff}
+@media(max-width:700px){.mais-jogos{grid-template-columns:minmax(0,1fr);padding:16px 14px}.mais-jogos h2{font-size:27px}.mais-jogos p{font-size:15px}.mais-jogos .mostra-jogos{height:42px;gap:8px}.mais-jogos .mostra-jogos svg{width:42px;height:42px}.mais-jogos .primary{grid-column:1;grid-row:3;width:100%}}

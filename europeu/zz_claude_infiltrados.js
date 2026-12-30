@@ -4,7 +4,7 @@
 (()=>{
 const {calmo,plural,botao,espera,redesenhar,salva,terminar,virar,tremer,anima,cadaUm,arrastavel}=Novos.pecas;
 const ARQUIVOS=['infiltrados','motores-infiltrado'];
-const NIVEIS='No Normal, o infiltrado tem posição ou época parecida com a dos outros. No Difícil, que fica no treino, ele tem as duas e passou por clube do mesmo país ou chegou perto do tema.';
+const NIVEIS='No Normal, o infiltrado tem posição ou época parecida com a dos outros. No Difícil, que fica no Jogo livre, ele tem as duas e passou por clube do mesmo país ou chegou perto do tema.';
 const FONTE='As carreiras cruzam Wikipédia, Wikidata e Transfermarkt. Se há dúvida sobre um jogador, ele não entra na rodada daquele tema. O número de jogos de liga só aparece quando as fontes concordam.';
 let M=null;
 const motor=()=>{M=window.DADOS_NOVOS['motores-infiltrado'];M.preparar(window.DADOS_NOVOS.infiltrados);return M};
@@ -457,7 +457,7 @@ const portaria=jogo({id:'portaria',nome:'Portaria',
 // ---------- 19. Coletiva de imprensa: cinco na mesa, um mente
 // Com o dedo na tela, a cena não se redesenha: o toque sumiria no meio.
 let apertado=false;addEventListener('pointerdown',()=>{apertado=true},true);for(const v of['pointerup','pointercancel','blur'])addEventListener(v,()=>setTimeout(()=>{apertado=false}),true);
-const coletiva=jogo({id:'coletiva',nome:'Coletiva de imprensa',unidade:450,niveis:'No Normal, os cinco têm posição ou época parecida, e as passagens são mais longas. No Difícil, que fica no treino, a posição e a época batem e as frases usam passagens curtas.',
+const coletiva=jogo({id:'coletiva',nome:'Coletiva de imprensa',unidade:450,niveis:'No Normal, os cinco têm posição ou época parecida, e as passagens são mais longas. No Difícil, que fica no Jogo livre, a posição e a época batem e as frases usam passagens curtas.',
  chamada:'Quatro dizem a verdade. Um mente.',
  regra:'Cada jogador conta algo da própria carreira. Quatro dizem a verdade e um mente. Ache o mentiroso. São três rodadas.',
  passos:['Ouça os cinco. As frases ficam anotadas no bloco.','Toque em quem você acha que mentiu e confirme. Só vale uma acusação por rodada.','Acertar vale 100 pontos. Se você acusar antes de todos falarem, vale 150.'],

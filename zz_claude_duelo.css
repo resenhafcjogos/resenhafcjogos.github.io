@@ -42,3 +42,9 @@
 #rival-vivo{display:inline-flex;align-items:center;gap:6px;min-width:0;padding-right:8px;background:#0003;color:#fff;border-left:5px solid #d8d1c0;font:500 15px/1.1 var(--miuda)}#rival-vivo svg{width:30px;height:34px;flex:none}#rival-vivo em{font-style:normal;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rival-vivo.certo{border-color:#4ed07a}#rival-vivo.errado{border-color:#ff6a55}#rival-vivo.sumiu{border-color:#ffc31f;opacity:.75}
 #fim-vivo{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}#fim-vivo p{margin:0;color:inherit;font-size:17px;line-height:1.2}#fim-vivo p b{font:400 24px/1 var(--pintada);color:var(--gema)}.placar-vivo{font:900 26px/1 var(--pintada)}
 @media(max-width:760px){#rival-vivo em{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#rival-vivo{padding-right:3px}.match .crumb:has(.selo-vivo) h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#relogio-vivo{font-size:22px;min-width:50px}.selo-vivo{gap:6px}.quando button{font-size:19px;padding-inline:12px}}
+
+/* Os anos do desafio, só nos times (30/12/2026). */
+#anos-duelo label{display:inline-flex;align-items:center;gap:6px;font:400 21px/1 var(--pintada)}
+.quando select{min-height:46px;padding:5px 10px 3px;border:0;border-radius:0;background:var(--cal);box-shadow:2px 2px 0 #0000003d;font:400 21px/1 var(--pintada);color:var(--preto)}
+#recado-duelo[hidden]{display:none}#recado-duelo{margin:16px 0 0}
+.anos-do-duelo{display:inline-block;margin:0 0 12px;padding:8px 12px 5px;background:var(--gema);color:var(--grena);font:400 21px/1.1 var(--pintada)}

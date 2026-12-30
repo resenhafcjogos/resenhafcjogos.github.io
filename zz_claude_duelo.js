@@ -5,7 +5,10 @@ const Duelo=(()=>{
 const MAXIMO=9,podem=()=>MODO>1?games.map((_,i)=>i).filter(i=>!JOGOS_FORA.has(i)&&!(i>=8&&Novos.grupo(i))):DO_DIA;
 // O banco guarda o modo na centena do número do jogo: 3 é o jogo 3 do Brasil, 103 é o do Europeu, 303 é o do Flamengo (zz_claude_6_times.sql; a lista está no zz_claude_conta.js). Aqui dentro, d.jogos tem o número simples, e d.modo diz de qual modo é.
 const {modo:MODO,modos:MODOS,raiz:RAIZ}=Conta,TITULO=document.title;
-const ler1=d=>d?.jogos&&d.modo==null?{...d,modo:Math.floor(d.jogos[0]/100),jogos:d.jogos.map(j=>j%100)}:d;
+// Nos times, os anos do desafio vão na frente do número (zz_claude_7_periodo.sql): 5090303 é o jogo 3 do Flamengo de 2005 a 2009. Aqui dentro, d.periodo é [2005,2009], ou null para todos os anos.
+const ANO=a=>a+(a>=90?1900:2000),anosDe=n=>n>=1e4?[ANO(Math.floor(n/1e6)),ANO(Math.floor(n/1e4)%100)]:null,codigo=p=>p?((p[0]%100)*100+p[1]%100)*1e4:0;
+const ler1=d=>d?.jogos&&d.modo==null?{...d,modo:Math.floor(d.jogos[0]/100)%100,periodo:anosDe(d.jogos[0]),jogos:d.jogos.map(j=>j%100)}:d;
+const temPeriodo=()=>MODO>1&&typeof PERIODO!=='undefined'&&!!PERIODO.arma,entre=p=>p[0]+' a '+p[1],arquivosDe=l=>l.flatMap(i=>i>=8||novoEm(i)?Novos.arquivos(i):[]);
 const rumo=d=>d.modo===MODO||!MODOS[d.modo]?'':RAIZ+MODOS[d.modo][0]+'index.html';
 const {ler,gravar,largar}=Conta,caixa=()=>'duelos.'+(Conta.dono||'solto');
 // O que o banco disse por último, para abrir a partida sem esperar e para mostrar alguma coisa sem internet.
@@ -24,7 +27,7 @@ const meusRestantes=d=>d.limite?d.lado&&d.aceito&&!d.fim&&!venceu(d)?[0]:[]:d.la
 const vezMinha=()=>Object.values(vistos).filter(d=>d.lado&&d.aceito&&meusRestantes(d).length).length;
 const aviso=()=>{const n=Conta.logado?vezMinha():0;return n?'<i class="aviso-duelo" title="Duelos esperando você">'+n+'</i>':''};
 // Quem fala com o banco: um pedido que falhou vira frase, nunca silêncio.
-const frase=e=>MODO&&/jogos inv/.test(e.message)?'O 1x1 '+(MODO>1?'dos times':'do Europeu')+' ainda não foi ligado no banco.':/muitos duelos/.test(e.message)?'Você já criou 30 duelos hoje. Tente amanhã.':/PGRST202|find the function|schema cache/i.test((e.code||'')+(e.message||''))||e.resposta===404?'O modo 1x1 ainda não foi ligado no banco.':/sem login/.test(e.message)?'Sua entrada venceu. Entre de novo na página do boneco.':'Não deu para falar com o servidor. Confira a internet e tente de novo.';
+const frase=e=>e.periodo?'O período no 1x1 ainda não foi ligado no banco.':MODO&&/jogos inv/.test(e.message)?'O 1x1 '+(MODO>1?'dos times':'do Europeu')+' ainda não foi ligado no banco.':/muitos duelos/.test(e.message)?'Você já criou 30 duelos hoje. Tente amanhã.':/PGRST202|find the function|schema cache/i.test((e.code||'')+(e.message||''))||e.resposta===404?'O modo 1x1 ainda não foi ligado no banco.':/sem login/.test(e.message)?'Sua entrada venceu. Entre de novo na página do boneco.':'Não deu para falar com o servidor. Confira a internet e tente de novo.';
 
 // ---------- a partida
 // O número que diz se os dois receberam o mesmo desafio.
@@ -35,6 +38,7 @@ function digital(x){
 }
 function partida(id,i){
  const d=vistos[id],n=d?.jogos?.indexOf(i)??-1;if(!isHB||!Conta.logado||!d?.lado||d.modo!==MODO||n<0||!d.semente)return null;
+ if(temPeriodo()?!PERIODO.vale(d.periodo):d.periodo)return null;
  const feito=d.lances?.[n]?.eu?.ganhou!=null,guardada=get('duelo.'+id+'.'+i);
  // Ao vivo, só abre o jogo da vez, dentro do tempo dele.
  if(d.limite&&!guardada?.done&&(d.rodada!==n+1||!d.largada||agora(d)>=fimDaRodada(d)))return null;
@@ -50,6 +54,25 @@ function abriu(){
   d=lembrar(d);const feito=d?.lances?.[ordem-1]?.eu?.ganhou!=null;if(duelo?.id!==id||duelo.ordem!==ordem||s.done||!(feito||d.fim||venceu(d)))return;
   location.hash='duelo/'+id;setTimeout(()=>toast(feito?'Você já fez este jogo em outro aparelho.':'O prazo deste duelo acabou.','erro'),300)
  }).catch(()=>{})
+}
+// O jogo do duelo só abre com os dados dos anos dele. Se a página está com outros, monta, guarda nesta aba e recarrega no mesmo endereço. Devolve true enquanto monta.
+let montando='',naoDeu='';
+function prepara(id,porTras){
+ const d=vistos[id];if(!temPeriodo()||!d?.lado||d.modo!==MODO||porTras&&(d.fim||venceu(d)||naoDeu===id)||PERIODO.vale(d.periodo))return false;
+ if(!porTras){naoDeu='';document.body.dataset.tela='duelo';app.innerHTML='<section class="pagina-duelo"><h1>1 contra 1</h1><p role="status">'+(d.periodo?'Montando os jogos com '+PERIODO.nome(...d.periodo)+'. Leva alguns segundos.':'Abrindo.')+'</p></section>'}
+ if(montando===id)return true;montando=id;
+ PERIODO.arma(d.periodo,d.periodo?arquivosDe(d.jogos):[]).then(()=>{if(montando===id)location.reload()},e=>{
+  console.warn('período do duelo',e);if(montando!==id)return;montando='';naoDeu=id;
+  if(aqui()&&vistos[id].limite)return verDuelo(vistos[id]);
+  app.innerHTML='<section class="pagina-duelo"><h1>1 contra 1</h1><p role="alert">Não deu para montar os jogos deste período. Confira a internet e tente de novo.</p><p><button class="primary" onclick="route()">Tentar de novo</button> <a href="#duelo/'+id+'">Ver o duelo</a></p></section>'
+ });
+ return true
+}
+// Com os anos do duelo, este jogo não tem montagem possível. É assim nos dois aparelhos: ninguém marca nele, e o duelo segue.
+function naoMonta(nome){
+ const d=vistos[duelo.id],l=d?.lances?.[duelo.ordem-1];s={seed:0,picks:{},tries:[],done:true,win:false};g=null;
+ if(l?.eu?.ganhou==null){gravar('lances.'+Conta.dono,[...fila(),{p_id:duelo.id,p_ordem:duelo.ordem,p_ganhou:false,p_ms:1000,p_digital:'sem jogo'}]);if(l){l.eu={ganhou:false,ms:1000};lembrar(d)}mandar().then(()=>duelo?.vivo&&pulso())}
+ app.innerHTML='<section class="panel falha" role="alert"><h1>'+esc(nome)+'</h1><p>Com '+PERIODO.nome()+', não dá para montar este jogo. Ninguém marca nele: nem você, nem o rival.</p><div class="controls">'+botoesDoFim()+'</div></section>'
 }
 const fila=()=>ler('lances.'+Conta.dono)||[];
 function fim(){
@@ -86,7 +109,7 @@ function pagina(id,chave){
  naTela=id||'';copiado='';erro='';document.title='1 contra 1 • Resenha FC';
  if(!isHB){app.innerHTML='<section class="panel"><h1>1 contra 1</h1><p>O 1x1 usa a base histórica.</p><p><a class="primary" href="?base=historica#duelo'+(id?'/'+encodeURIComponent(id):'')+'">Abrir com a base histórica</a></p></section>';return}
  if(id){if(!/^[0-9a-f]{12}$/.test(id))return naoAchei();vistos[id]?verDuelo(vistos[id]):carregando();return buscar()}
- entrada();if(Conta.logado)listar()
+ entrada();if(Conta.logado){listar();continuarCriando()}
 }
 const carregando=()=>{app.innerHTML='<section class="pagina-duelo"><h1>1 contra 1</h1><p role="status">Procurando o duelo.</p></section>'};
 const naoAchei=()=>{app.innerHTML='<section class="pagina-duelo"><h1>1 contra 1</h1><p role="alert">Este duelo não existe. Confira se o link chegou inteiro.</p><p><a class="primary" href="#duelo">Criar um duelo</a></p></section>'};
@@ -114,32 +137,67 @@ const situacao=d=>{
 };
 const lista=()=>{
  const l=Object.values(vistos).filter(d=>d.lado).reverse().sort((a,b)=>(situacao(b)[0]==='vez')-(situacao(a)[0]==='vez'));
- return (erro?linha(erro):'')+(l.length?'<h2>Seus duelos</h2><ul class="lista-duelos">'+l.map(d=>{const r=d.lado===1?d.rival:d.criador,[cl,t]=situacao(d),[a,b]=d.gols||[0,0];return '<li><a href="'+rumo(d)+'#duelo/'+d.id+'" class="'+cl+'">'+(r?svg(r,'rosto'):'<span class="sem-rival" aria-hidden="true">?</span>')+'<span><b>'+(r?nomeDe(r):d.aceito?'O rival saiu':'Sem rival ainda')+'</b><small>'+(d.modo===MODO?'':(MODOS[d.modo]?.[1]||'Outro modo')+'. ')+esc(t)+(d.fim||venceu(d)?'':'. Acaba em '+falta(d)+'.')+'</small></span>'+(d.aceito?'<strong>'+(d.lado===1?a+' x '+b:b+' x '+a)+'</strong>':'')+'</a></li>'}).join('')+'</ul>':'')
+ return (erro?linha(erro):'')+(l.length?'<h2>Seus duelos</h2><ul class="lista-duelos">'+l.map(d=>{const r=d.lado===1?d.rival:d.criador,[cl,t]=situacao(d),[a,b]=d.gols||[0,0];return '<li><a href="'+rumo(d)+'#duelo/'+d.id+'" class="'+cl+'">'+(r?svg(r,'rosto'):'<span class="sem-rival" aria-hidden="true">?</span>')+'<span><b>'+(r?nomeDe(r):d.aceito?'O rival saiu':'Sem rival ainda')+'</b><small>'+(d.modo===MODO?'':(MODOS[d.modo]?.[1]||'Outro modo')+'. ')+(d.periodo?'De '+entre(d.periodo)+'. ':'')+esc(t)+(d.fim||venceu(d)?'':'. Acaba em '+falta(d)+'.')+'</small></span>'+(d.aceito?'<strong>'+(d.lado===1?a+' x '+b:b+' x '+a)+'</strong>':'')+'</a></li>'}).join('')+'</ul>':'')
 };
 function entrada(){
  if(!Conta.logado){app.innerHTML='<div class="pagina-duelo"><h1>1 contra 1</h1><section class="cartao-duelo">'+COMO+'<p>Para o rival saber que é você, precisa entrar.</p><p><button class="primary" onclick="Conta.entrar();Duelo.entrando()">Entrar com o Google</button></p><p id="entrando" role="status"></p></section></div>';return}
- app.innerHTML='<div class="pagina-duelo hub"><h1>1 contra 1</h1><section id="meus-duelos">'+lista()+'</section><section class="novo-duelo"><h2>Novo desafio</h2>'+(Object.values(vistos).some(d=>d.lado)?'<details><summary>Como funciona</summary>'+COMO+'</details>':COMO)+'<div class="quando"><div role="group" aria-label="Quando jogar"><button data-q="0">Cada um na sua hora</button><button data-q="1">Ao vivo, juntos</button></div><div id="tempo-vivo" role="group" aria-label="Tempo de cada jogo"><span>Tempo de cada jogo</span>'+[60,120,180,300].map(t=>'<button data-t="'+t+'">'+t/60+' min</button>').join('')+'</div><p id="explica-quando"></p></div>'+
+ app.innerHTML='<div class="pagina-duelo hub"><h1>1 contra 1</h1><section id="meus-duelos">'+lista()+'</section><section class="novo-duelo"><h2>Novo desafio</h2>'+(Object.values(vistos).some(d=>d.lado)?'<details><summary>Como funciona</summary>'+COMO+'</details>':COMO)+'<div class="quando"><div role="group" aria-label="Quando jogar"><button data-q="0">Cada um na sua hora</button><button data-q="1">Ao vivo, juntos</button></div><div id="tempo-vivo" role="group" aria-label="Tempo de cada jogo"><span>Tempo de cada jogo</span>'+[60,120,180,300].map(t=>'<button data-t="'+t+'">'+t/60+' min</button>').join('')+'</div><p id="explica-quando"></p>'+camposDosAnos()+'</div>'+
  '<div class="escolher-jogos">'+SETORES.map(x=>'<fieldset><legend>'+x.nome+'</legend><div>'+x.l.filter(i=>podem().includes(i)).map(i=>'<button data-j="'+i+'" aria-pressed="'+escolha.includes(i)+'">'+logo(i)+'<span>'+games[i][0]+'</span></button>').join('')+'</div></fieldset>').join('')+'</div>'+
- '<div class="barra-duelo"><span id="conta-escolha" role="status"></span><button class="light" onclick="Duelo.sortear()">Sortear 3</button><button class="primary" id="criar-duelo" onclick="Duelo.criar()">Criar desafio</button></div></section></div>';
+ '<p id="recado-duelo" class="erro-duelo" role="alert" hidden></p><div class="barra-duelo"><span id="conta-escolha" role="status"></span><button class="light" onclick="Duelo.sortear()">Sortear 3</button><button class="primary" id="criar-duelo" onclick="Duelo.criar()">Criar desafio</button></div></section></div>';
  app.querySelector('.escolher-jogos').addEventListener('click',e=>{const b=e.target.closest('[data-j]');if(!b)return;const i=+b.dataset.j;if(escolha.includes(i))escolha=escolha.filter(x=>x!==i);else if(escolha.length>=MAXIMO)return toast('No máximo '+MAXIMO+' jogos por duelo.','erro');else escolha.push(i);marcar()});
  app.querySelector('.quando').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.q)juntos=b.dataset.q==='1';else limite=+b.dataset.t;marcar()});
  marcar()
 }
+// Os anos do desafio, só nos times. Começa com o período do Jogo livre, se houver um valendo.
+let anos=null;
+const todosOsAnos=()=>anos[0]===PERIODO.DESDE&&anos[1]===PERIODO.HOJE,anosEscolhidos=()=>temPeriodo()&&anos&&!todosOsAnos()?[...anos]:null,anosTortos=()=>!anosEscolhidos()?'':anos[0]>anos[1]?'O início vem depois do fim. Troque os anos.':anos[1]-anos[0]+1<PERIODO.MINIMO?'Escolha pelo menos '+PERIODO.MINIMO+' anos. Com menos, falta gente para montar os jogos.':'';
+function camposDosAnos(){
+ if(!temPeriodo())return '';anos??=PERIODO.meu?[PERIODO.meu.ini,PERIODO.meu.fim]:[PERIODO.DESDE,PERIODO.HOJE];
+ return '<div id="anos-duelo" role="group" aria-label="Período dos jogos"><span>Período</span>'+['De','a'].map((t,n)=>'<label>'+t+' <select onchange="Duelo.ano('+n+',+this.value)">'+PERIODO.anos().map(y=>'<option'+(y===anos[n]?' selected':'')+'>'+y+'</option>').join('')+'</select></label>').join('')+'</div><p id="explica-anos" role="status"></p>'
+}
+function ano(n,v){anos[n]=v;recadoDuelo('');marcar()}
+function recadoDuelo(t){const r=document.getElementById('recado-duelo');if(r){r.textContent=t;r.hidden=!t}}
 function marcar(){
  if(!app.querySelector('.quando'))return;
+ {const e=document.getElementById('explica-anos');if(e){const x=anosTortos();e.className=x?'erro-duelo':'';e.textContent=x||(anosEscolhidos()?'Os dois jogam só com '+PERIODO.nome(...anos)+'. Montar os jogos leva alguns segundos.':'Os jogos usam todos os anos, de '+entre(anos)+'.')}}
  app.querySelectorAll('[data-q]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.q==='1')===juntos));app.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.t===limite));
  document.getElementById('tempo-vivo').hidden=!juntos;document.getElementById('explica-quando').textContent=juntos?'Os dois ficam com a tela aberta. O mesmo jogo começa na mesma hora nos dois celulares, com relógio.':'Cada um joga quando puder, em até 24 horas depois do aceite.';
  app.querySelectorAll('[data-j]').forEach(b=>b.setAttribute('aria-pressed',escolha.includes(+b.dataset.j)));
- const n=escolha.length,c=document.getElementById('conta-escolha');if(!c)return;c.textContent=n===1?'1 jogo':n+' jogos';document.getElementById('criar-duelo').disabled=!n||ocupado
+ const n=escolha.length,c=document.getElementById('conta-escolha');if(!c)return;c.textContent=n===1?'1 jogo':n+' jogos';document.getElementById('criar-duelo').disabled=!n||ocupado||!!anosTortos()
 }
 function sortear(){const l=[...podem()];escolha=Array.from({length:3},()=>l.splice(Math.floor(Math.random()*l.length),1)[0]);marcar();app.querySelector('[data-j="'+escolha[0]+'"]')?.scrollIntoView({block:'center',behavior:'smooth'})}
-async function criar(jogos=escolha,t=juntos?limite:null){
- if(ocupado||!jogos.length)return;ocupado=true;if(aqui())marcar();
- try{const id=await Conta.chamar('criar_duelo',{p_jogos:jogos.map(j=>MODO*100+j),...(t?{p_limite:t}:{})});lembrar(await Conta.chamar('ver_duelo',{p_id:id}));escolha=[];location.hash='duelo/'+id}
- catch(e){toast(frase(e),'erro')}finally{ocupado=false;if(location.hash==='#duelo')marcar()}
+// Alguns jogos só mostram que não fecham na hora do sorteio ou de desenhar. Confere com os anos já carregados, sem abrir a partida.
+const PENDENTE='resenha.1x1.criar';let saindo=false;
+async function fechaJogo(i){
+ if(i>=8||novoEm(i))await Novos.preparar(i);const fora=[k,mode,key,nv,s,g];
+ try{return PERIODO.tenta(()=>{k=i;mode='treino';key='prova.'+i;nv=novoEm(k);if(nv&&!Novos.abrir(true))return false;const t=Date.now();for(let n=0;n<4&&(n<1||Date.now()-t<600);n++){s={v:versao(k),seed:1+Math.floor(Math.random()*1900000),picks:{},tries:[],off:0,errors:0};g=nv?Novos.sortear(s.seed):puzzle(k,s.seed);if(!g||g.falta)return false;if(nv){Novos.iniciar();Novos.tela()}}return true})}
+ finally{[k,mode,key,nv,s,g]=fora;Novos.parar()}
+}
+// O desafio que estava sendo criado quando a página recarregou com os anos dele.
+function continuarCriando(){let x=null;try{x=JSON.parse(sessionStorage.getItem(PENDENTE));sessionStorage.removeItem(PENDENTE)}catch{}if(!x||!temPeriodo()||!Conta.logado)return;const [j,t,p]=x;escolha=[...j];juntos=!!t;limite=t||limite;anos=[...p];entrada();criar(j,t,p)}
+async function criar(jogos=escolha,t=juntos?limite:null,per=anosEscolhidos()){
+ if(ocupado||!jogos.length)return;ocupado=true;if(aqui())marcar();recadoDuelo('');
+ try{
+  // Monta antes de criar: se algum jogo não fecha com esses anos, avisa quem está escolhendo.
+  if(per){
+   if(Conta.passo<7)throw {periodo:1};
+   const c=document.getElementById('conta-escolha');if(c)c.textContent='Montando os jogos de '+entre(per)+'…';
+   let ruins=[];
+   if(!PERIODO.vale(per)){
+    ruins=await PERIODO.arma(per,arquivosDe(jogos),12000).catch(e=>{console.warn('período do duelo',e);return null});
+    if(!ruins)return toast('Não deu para montar os jogos desses anos. Tente de novo.','erro');
+    // Os dados estão prontos: recarrega com eles e continua em pagina().
+    if(!jogos.some(i=>arquivosDe([i]).some(x=>ruins.includes(x)))){sessionStorage.setItem(PENDENTE,JSON.stringify([jogos,t,per]));if(location.hash!=='#duelo')history.replaceState(null,'','#duelo');saindo=true;return location.reload()}
+   }
+   const fora=[];for(const i of jogos){if(arquivosDe([i]).some(x=>ruins.includes(x))){fora.push(i);continue}if(!PERIODO.vale(per))continue;if(c)c.textContent='Conferindo os jogos: '+(jogos.indexOf(i)+1)+' de '+jogos.length+'…';await new Promise(r=>setTimeout(r,20));if(!await fechaJogo(i))fora.push(i)}
+   if(fora.length){const n=fora.map(i=>games[i][0]),m='De '+entre(per)+' não dá para montar '+(n.length>1?n.slice(0,-1).join(', ')+' e '+n.at(-1):n[0])+'. ';escolha=jogos.filter(i=>!fora.includes(i));
+    if(location.hash==='#duelo'){entrada();recadoDuelo(m+(escolha.length?'Tirei da lista: confira e crie de novo, ou aumente o período.':'Escolha outro jogo ou aumente o período.'))}return toast(m,'erro')}
+  }
+  const id=await Conta.chamar('criar_duelo',{p_jogos:jogos.map(j=>codigo(per)+MODO*100+j),...(t?{p_limite:t}:{})});lembrar(await Conta.chamar('ver_duelo',{p_id:id}));escolha=[];location.hash='duelo/'+id}
+ catch(e){toast(frase(e),'erro')}finally{if(!saindo){ocupado=false;if(location.hash==='#duelo')marcar()}}
 }
 const endereco=id=>location.origin+location.pathname.replace(/index\.html$/,'')+'#duelo/'+id+(chaveDoDuelo(id)?'/'+chaveDoDuelo(id):'');
-const convite=d=>{const n=d.jogos.map(i=>games[i][0]),t=n.length>3?n.length+' jogos':n.length>1?n.slice(0,-1).join(', ')+' e '+n.at(-1):n[0];return 'Te desafio no Resenha FC'+(MODO>1?' do '+MODOS[MODO][1]:MODO?' Europeu':'')+(d.limite?', ao vivo':'')+': '+t+'. '+(d.limite?'Bora agora?':'Aceita?')};
+const convite=d=>{const n=d.jogos.map(i=>games[i][0]),t=n.length>3?n.length+' jogos':n.length>1?n.slice(0,-1).join(', ')+' e '+n.at(-1):n[0];return 'Te desafio no Resenha FC'+(MODO>1?' do '+MODOS[MODO][1]:MODO?' Europeu':'')+(d.periodo?', de '+entre(d.periodo):'')+(d.limite?', ao vivo':'')+': '+t+'. '+(d.limite?'Bora agora?':'Aceita?')};
 async function mandarLink(id){
  const d=vistos[id],url=endereco(id);
  if(navigator.share&&matchMedia('(pointer:coarse)').matches)try{return await navigator.share({title:'Resenha FC',text:convite(d),url})}catch(e){if(e.name==='AbortError')return}
@@ -150,32 +208,36 @@ async function aceitar(id){
  if(ocupado)return;ocupado=true;try{const d=lembrar(await Conta.chamar('aceitar_duelo',{p_id:id}));if(naTela===id)verDuelo(d)}catch(e){erro=frase(e);if(naTela===id)verDuelo(vistos[id])}ocupado=false
 }
 const celula=(l,q)=>{const x=l?.[q];return !x?'<span class="nada">'+(q==='eu'?'':'Ainda não')+'</span>':x.ganhou==null?'<span class="nada">'+(q==='eu'?'Começou':x.feito?'Já jogou':'Jogando')+'</span>':'<span class="'+(x.ganhou?'certo':'errado')+'"><b>'+(x.ganhou?'Acertou':'Errou')+'</b>'+(x.ganhou&&x.ms?'<small>'+tempo(x.ms)+'</small>':'')+'</span>'};
+const placaDosAnos=d=>d.periodo?'<p class="anos-do-duelo">Só com '+(temPeriodo()?PERIODO.nome(...d.periodo):'os anos de '+entre(d.periodo))+'</p>':'';
 let ultimo='';
 function verDuelo(d){
  // O link é de outro modo: abre lá, com os jogos e os jogadores certos.
  if(rumo(d))return location.replace(rumo(d)+'#duelo/'+d.id);
  // O link traz um jogo que este app ainda não tem: ele está desatualizado.
  if(d.modo!==MODO||d.jogos.some(i=>!games[i])){app.innerHTML='<section class="pagina-duelo"><h1>1 contra 1</h1><p role="alert">Este duelo tem um jogo novo, e o seu app está desatualizado.</p><p><button class="primary" onclick="location.reload()">Atualizar</button></p></section>';return}
+ // Ao vivo, os jogos ficam prontos antes da largada.
+ if(d.limite&&d.lado&&!prepara(d.id,true)&&d.periodo&&!d.fim&&naoDeu!==d.id&&!adiantado.has(d.id)&&temPeriodo()){adiantado.add(d.id);for(const i of d.jogos)if(i>=8||novoEm(i))Novos.preparar(i)}
  const x=JSON.stringify([d,erro,Conta.dono,Math.floor(Date.now()/6e4)]);if(x===ultimo&&document.querySelector('.pagina-duelo.um'))return;ultimo=x;
  const parado=venceu(d),eu=d.lado===2?d.rival:d.criador,outro=d.lado===2?d.criador:d.rival,[ga,gb]=d.gols||[0,0],meus=d.lado===2?gb:ga,dele=d.lado===2?ga:gb,foco=document.activeElement?.id;
  let topo,corpo='';
  if(!d.lado){
   topo='<div class="campo-duelo"><div>'+svg(d.criador)+'<b>'+nomeDe(d.criador)+'</b><small>'+Boneco.NIVEIS[Boneco.nivelDe(Number(d.criador?.total)||0)][0]+'</small></div><div class="placar-duelo">x</div><div><span class="sem-rival">?</span><b>'+(d.aceito?'Outra pessoa':'Você')+'</b></div></div>';
-  corpo=d.aceito?'<p>Este duelo já tem os dois jogadores.</p><p><a class="primary" href="#duelo">Criar o meu</a></p>':parado?'<p>Este desafio venceu. Peça outro link.</p>':'<h2>'+nomeDe(d.criador)+' te desafiou'+(d.jogos.length>1?' em '+d.jogos.length+' jogos':'')+'</h2>'+(Conta.logado?'<p><button class="primary" onclick="Duelo.aceitar(\''+d.id+'\')">Aceitar o desafio</button></p>':'<p><button class="primary" onclick="Conta.entrar();Duelo.entrando()">Entrar com o Google para aceitar</button></p><p id="entrando" role="status"></p>')+'<p>'+(d.limite?'É ao vivo: os dois jogam ao mesmo tempo, com '+d.limite/60+' min para cada jogo. Aceite só quando puder jogar agora. ':'Os dois recebem o mesmo desafio, e você tem 24 horas depois de aceitar. ')+PLACAR+'</p><ul class="jogos-do-duelo so-nomes">'+d.jogos.map(i=>'<li>'+jogoCurto(i)+'</li>').join('')+'</ul>'
+  corpo=d.aceito?'<p>Este duelo já tem os dois jogadores.</p><p><a class="primary" href="#duelo">Criar o meu</a></p>':parado?'<p>Este desafio venceu. Peça outro link.</p>':'<h2>'+nomeDe(d.criador)+' te desafiou'+(d.jogos.length>1?' em '+d.jogos.length+' jogos':'')+'</h2>'+placaDosAnos(d)+(Conta.logado?'<p><button class="primary" onclick="Duelo.aceitar(\''+d.id+'\')">Aceitar o desafio</button></p>':'<p><button class="primary" onclick="Conta.entrar();Duelo.entrando()">Entrar com o Google para aceitar</button></p><p id="entrando" role="status"></p>')+'<p>'+(d.limite?'É ao vivo: os dois jogam ao mesmo tempo, com '+d.limite/60+' min para cada jogo. Aceite só quando puder jogar agora. ':'Os dois recebem o mesmo desafio, e você tem 24 horas depois de aceitar. ')+PLACAR+'</p><ul class="jogos-do-duelo so-nomes">'+d.jogos.map(i=>'<li>'+jogoCurto(i)+'</li>').join('')+'</ul>'
  }else{
   topo='<div class="campo-duelo"><div>'+svg(eu)+'<b>'+nomeDe(eu)+'</b></div><div class="placar-duelo">'+(d.aceito?meus+' x '+dele:'x')+'</div><div>'+(outro?svg(outro)+'<b>'+nomeDe(outro)+'</b>':'<span class="sem-rival">?</span><b>'+(d.aceito?'Saiu':'Rival')+'</b>')+'</div></div>';
    if(d.limite&&!d.fim&&!parado&&d.aceito)return sala(d,topo);
   const n=meusRestantes(d).length,rv=outro?nomeDe(outro):'o rival';
-  corpo='<h2 class="situacao">'+(d.fim?meus>dele?'Você venceu o duelo!':dele>meus?rv+' venceu o duelo.':'Empate.':!d.aceito?parado?'Ninguém aceitou a tempo.':'Falta alguém aceitar.':n?n===1?'Falta 1 jogo seu.':'Faltam '+n+' jogos seus.':'Você já jogou tudo. Agora é com '+rv+'.')+'</h2><p>'+(d.fim?meus>dele?'Você ganha 50 pontos, em até 5 duelos por dia.':'':parado?'':d.aceito?'Acaba em '+falta(d)+'. Jogo que alguém não jogar conta como erro.':d.limite?'É ao vivo, com '+d.limite/60+' min para cada jogo. Deixe esta tela aberta: quando o rival aceitar, ela avisa.':'O link vale por '+falta(d)+'. Você já pode ir jogando.')+'</p>'+
+  corpo='<h2 class="situacao">'+(d.fim?meus>dele?'Você venceu o duelo!':dele>meus?rv+' venceu o duelo.':'Empate.':!d.aceito?parado?'Ninguém aceitou a tempo.':'Falta alguém aceitar.':n?n===1?'Falta 1 jogo seu.':'Faltam '+n+' jogos seus.':'Você já jogou tudo. Agora é com '+rv+'.')+'</h2>'+placaDosAnos(d)+'<p>'+(d.fim?meus>dele?'Você ganha 50 pontos, em até 5 duelos por dia.':'':parado?'':d.aceito?'Acaba em '+falta(d)+'. Jogo que alguém não jogar conta como erro.':d.limite?'É ao vivo, com '+d.limite/60+' min para cada jogo. Deixe esta tela aberta: quando o rival aceitar, ela avisa.':'O link vale por '+falta(d)+'. Você já pode ir jogando.')+'</p>'+
   (!d.aceito&&!parado?'<div class="mandar-link"><label for="link-duelo">Mande este link para o rival</label><input id="link-duelo" readonly value="'+esc(endereco(d.id))+'" onfocus="this.select()"><div><button class="primary" onclick="Duelo.mandarLink(\''+d.id+'\')">Mandar no WhatsApp</button><button class="light" onclick="Duelo.copiar(\''+d.id+'\')">Copiar</button></div><p id="recado-link" role="status">'+copiado+'</p></div>':'')+
   '<ul class="jogos-do-duelo">'+d.jogos.map((i,n)=>{const l=d.lances?.[n],pode=!d.limite&&!d.fim&&!parado&&l?.eu?.ganhou==null,cl=l?.gol===d.lado?'gol-meu':l?.gol?'gol-dele':'';return '<li class="'+cl+'"><div class="meu">'+(pode?'<a class="primary" href="#'+slugs[i]+'/duelo/'+d.id+'">'+(l?.eu?'Continuar':'Jogar')+'</a>':celula(l,'eu')||'')+'</div>'+jogoCurto(i)+'<div class="dele">'+celula(l,'outro')+'</div>'+(l?.diferente?'<p>O site mudou entre um e outro, e os desafios saíram diferentes. Este jogo não vale gol.</p>':'')+'</li>'}).join('')+'</ul>'+
   (n&&!d.limite&&!d.fim&&!parado?'<p class="relogio-corre">O relógio começa quando você abre o jogo e não para.</p>':'')+
-  (d.fim||parado?'<p><button class="primary" onclick="Duelo.criar(['+d.jogos+'],'+(d.limite||null)+')">Desafiar de novo nos mesmos jogos</button></p>':'')
+  (d.fim||parado?'<p><button class="primary" onclick="Duelo.criar(['+d.jogos+'],'+(d.limite||null)+','+JSON.stringify(d.periodo||null)+')">Desafiar de novo nos mesmos jogos</button></p>':'')
  }
  app.innerHTML='<div class="pagina-duelo um"><h1>1 contra 1</h1>'+topo+(erro?linha(erro):'')+'<section class="cartao-duelo">'+corpo+'</section><p><a href="#duelo">Todos os duelos</a></p></div>';
  if(foco)document.getElementById(foco)?.focus({preventScroll:true})
 }
 // ---------- ao vivo (pedido do Marcos, 24/12/2026). O banco dá a largada e guarda a hora dela; os dois celulares perguntam a cada segundo e meio.
+const adiantado=new Set();
 const agora=d=>Date.now()+(d.desvio||0),fimDaRodada=d=>Date.parse(d.largada)+d.limite*1000,relogio=ms=>{const t=Math.max(0,Math.ceil(ms/1000));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 const rivalDe=d=>(d.lado===2?d.criador:d.rival)||{nome:'Rival'},golsDe=d=>{const [a,b]=d.gols||[0,0];return d.lado===2?[b,a]:[a,b]};
 // O duelo ao vivo que está na tela: a sala ou uma partida dele.
@@ -246,8 +308,8 @@ async function encerrar(id){try{lembrar(await Conta.chamar('encerrar_duelo',{p_i
 // A sala: quem está, quem já disse que pode ir, e o placar até aqui.
 function sala(d,topo){
  const rv=nomeDe(rivalDe(d)),r=d.rodada||0,eu=(prontos[d.id]||0)>r,fora=d.sumiu==null||d.sumiu>10,jogados=d.lances?.filter(l=>l.eu?.ganhou!=null).length||0;
- const x='<h2 class="situacao">'+(eu?fora?rv+' não está na sala.':'Esperando '+rv+' ficar pronto.':fora?rv+' ainda não está na sala.':d.pronto_outro?rv+' está pronto. Só falta você.':rv+' está na sala.')+'</h2><p>'+(r?'Já '+(jogados===1?'foi 1 jogo':'foram '+jogados+' jogos')+' de '+d.jogos.length+'. ':'')+'São '+d.limite/60+' min para cada jogo. Quando os dois estiverem prontos, a contagem começa.</p>'+
-  '<p>'+(eu?'<button class="primary" disabled>Você está pronto</button>':'<button class="primary" id="estou-pronto" onclick="Duelo.pronto(\''+d.id+'\','+(r+1)+')">Estou pronto</button>')+(d.sumiu>60?' <button class="light" onclick="Duelo.encerrar(\''+d.id+'\')">Encerrar o duelo</button>':'')+'</p>'+
+ const x=placaDosAnos(d)+'<h2 class="situacao">'+(eu?fora?rv+' não está na sala.':'Esperando '+rv+' ficar pronto.':fora?rv+' ainda não está na sala.':d.pronto_outro?rv+' está pronto. Só falta você.':rv+' está na sala.')+'</h2><p>'+(r?'Já '+(jogados===1?'foi 1 jogo':'foram '+jogados+' jogos')+' de '+d.jogos.length+'. ':'')+'São '+d.limite/60+' min para cada jogo. Quando os dois estiverem prontos, a contagem começa.</p>'+
+  (naoDeu===d.id?'<p role="alert">Não deu para montar os jogos deste período neste aparelho.</p>':'')+'<p>'+(montando===d.id?'<button class="primary" disabled>Montando os jogos</button>':naoDeu===d.id?'<button class="primary" onclick="Duelo.denovo(\''+d.id+'\')">Montar de novo</button>':eu?'<button class="primary" disabled>Você está pronto</button>':'<button class="primary" id="estou-pronto" onclick="Duelo.pronto(\''+d.id+'\','+(r+1)+')">Estou pronto</button>')+(d.sumiu>60?' <button class="light" onclick="Duelo.encerrar(\''+d.id+'\')">Encerrar o duelo</button>':'')+'</p>'+
   '<ul class="jogos-do-duelo">'+d.jogos.map((i,n)=>{const l=d.lances?.[n],cl=l?.gol===d.lado?'gol-meu':l?.gol?'gol-dele':'';return '<li class="'+cl+'"><div class="meu">'+(l?.eu?.ganhou!=null?celula(l,'eu'):'')+'</div>'+jogoCurto(i)+'<div class="dele">'+(l?.outro?.ganhou!=null?celula(l,'outro'):'')+'</div></li>'}).join('')+'</ul>';
  const foco=document.activeElement?.id;app.innerHTML='<div class="pagina-duelo um"><h1>1 contra 1 ao vivo</h1>'+topo+'<section class="cartao-duelo">'+x+'</section><p><a href="#duelo">Todos os duelos</a></p></div>';if(foco)document.getElementById(foco)?.focus({preventScroll:true});acordada()
 }
@@ -258,7 +320,7 @@ function iniciar(){
  addEventListener('online',()=>{if(Conta.logado&&fila().length)mandar()});
  const olhar=()=>{if(!document.hidden&&/^#duelo\/./.test(location.hash)&&vistos[naTela]&&!vistos[naTela].fim&&!emCena()&&!modal.open)buscar()};
  setInterval(olhar,12000);setInterval(pulso,1500);setInterval(tique,200);document.addEventListener('visibilitychange',olhar);
- addEventListener('hashchange',()=>{if(!aqui()){naTela='';ultimo='';if(document.title.startsWith('1 contra'))document.title=TITULO}})
+ addEventListener('hashchange',()=>{if(!aqui()&&!/\/duelo\//.test(location.hash))montando='';if(!aqui()){naTela='';ultimo='';if(document.title.startsWith('1 contra'))document.title=TITULO}})
 }
-return {modo:MODO,selo,pronto,encerrar,partida,abriu,fim,botoesDoFim,pagina,sortear,criar,aceitar,mandarLink,copiar,entrando,chegou,iniciar,aviso,_:{digital,mandar,fila,get vistos(){return vistos}}}
+return {modo:MODO,prepara,naoMonta,ano,denovo(id){naoDeu='';ultimo='';verDuelo(vistos[id])},selo,pronto,encerrar,partida,abriu,fim,botoesDoFim,pagina,sortear,criar,aceitar,mandarLink,copiar,entrando,chegou,iniciar,aviso,_:{digital,mandar,fila,get vistos(){return vistos}}}
 })();

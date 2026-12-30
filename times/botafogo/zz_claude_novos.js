@@ -1314,6 +1314,8 @@ return {
  // modos: no lugar de Normal e Difícil, os nomes que o jogo der (Seu Zé e Dois no celular). Como os níveis, só no treino.
  // No 1x1 ao vivo, os dados chegam durante a contagem.
  preparar:i=>Promise.all(ARQUIVOS(jogo(i).id).map(baixar)).catch(()=>{}),
+ // Os da Taça já vêm na página.
+ arquivos:i=>ARQUIVOS(jogo(i).id).filter(x=>x!=='taca'),
  niveis:i=>!!(jogo(i)?.niveis||jogo(i)?.modos),modos:i=>jogo(i)?.modos,grupo:i=>!!jogo(i)?.grupo,
  regras:i=>{const j=daVez(i);return '<ol class="passos">'+j.passos.map(p=>'<li>'+p+'</li>').join('')+'</ol>'+(j.niveis?'<p>'+j.niveis+'</p>':'')+(j.teclado?'<p>'+j.teclado+'</p>':'')+'<p>'+(typeof j.fonte==='function'?j.fonte():j.fonte)+'</p>'},
  sortear:n=>atual().sortear(n),iniciar(){atual().inicio();s.comecou=1},tela:()=>atual().tela(),depois:()=>atual().depois?.(),

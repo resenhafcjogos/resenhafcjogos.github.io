@@ -173,10 +173,11 @@ function profile(id){
 function route(){
  clearNotice();Novos.parar();
  modal.close();let [path,m,n]=location.hash.slice(1).split('/');
- // O 1x1 usa todos os anos: com um período valendo, a página recarrega e ele fica em pausa (zz_claude_periodo.js).
- if(NO_SITE&&!PERIODO.tudo&&(path==='duelo'||m==='duelo'))return location.reload();
+ // A página está com os anos de um duelo: fora do 1x1, recarrega com os do Jogo livre (zz_claude_periodo.js).
+ if(PERIODO.emprestado&&path!=='duelo'&&m!=='duelo'&&path!=='boneco'&&path!=='privacidade')return location.reload();
  const veio=k;k=slugs.indexOf(path);if(JOGOS_FORA.has(k)&&m!=='duelo'){k=-1;path='';history.replaceState(null,'','#inicio');setTimeout(()=>toast('Este jogo saiu do site.'),0)}duelo=null;escolherNivel(m==='duelo'?undefined:n);document.body.dataset.tela=k>=0?'jogo':path||'inicio';
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.id===path));
+ if(k>=0&&m==='duelo'&&Duelo.prepara?.(n)){k=-1;return}
  if(k>=0&&m==='duelo'){duelo=Duelo.partida(n,k);if(!duelo){k=-1;return location.replace('#duelo/'+n)}mode='treino';start()}else if(k>=0){const roda=foraDoDia(k);mode=!TEM_DIA||roda||m==='treino'?'treino':'dia';if(k>=8&&(mode==='dia'||!Novos.niveis(k)))escolherNivel();start()}else if(path==='estatisticas')stats();else if(path==='acervo')acervo();else if(path==='boneco')Conta.pagina();else if(path==='duelo')Duelo.pagina(m,n);else if(path==='privacidade')Conta.privacidade();else home();
  window.scrollTo(0,0);
  // Quem volta de um jogo cai no cartão dele, e não no alto da página.
@@ -190,7 +191,7 @@ function comecar(fresh=false){
  if(nv&&!Novos.abrir(fresh))return;
  s=fresh?null:partida(key,k);
  if(!s||mode==='treino'&&!duelo&&s.done)s={v:versao(k),seed:duelo?duelo.semente:mode==='dia'?dayNum():Math.floor(Math.random()*1900000)+1,picks:{},tries:[],off:0,errors:0};
- if(nv){g=Novos.sortear(s.seed);if(!s.comecou)Novos.iniciar()}
+ if(nv){g=Novos.sortear(s.seed);if(duelo&&g?.falta)return Duelo.naoMonta(games[k][0]);if(!s.comecou)Novos.iniciar()}
  else if(mode==='dia'){s.d??=(k===7?fixoColegas(diaFixo(key.slice(0,10))):diaFixo(key.slice(0,10))?.[k])||congelar(k,puzzle(k,s.seed));g=s.g||hidratar(k,s.d)}else g=s.g||null;
  g||=puzzle(k,s.seed);if(k===1)porTecnico();if(k===2)units[2]=g.teams.length;if(k===7){units[7]=pontosColegas();if(g.nova)s.g=g}selected=null;if(duelo)Duelo.abriu();save();render()
 }

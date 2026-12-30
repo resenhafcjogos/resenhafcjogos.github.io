@@ -1,5 +1,5 @@
 self.PACOTE={
- "versao": "e75eca4ac54923f8fd",
+ "versao": "aafdcf4c2618f6d744",
  "arquivos": [
   "app-180.png",
   "app-192.png",
@@ -105,6 +105,7 @@ self.PACOTE={
   "zz_claude_novos/doze-dados-2.js",
   "zz_claude_novos/doze-gols.js",
   "zz_claude_novos/doze-jogadores.js",
+  "zz_claude_novos/duelo-mais.js",
   "zz_claude_novos/duvido-cartas.js",
   "zz_claude_novos/duvido.js",
   "zz_claude_novos/efeito-domino.js",
@@ -188,5 +189,5 @@ self.PACOTE={
   "zz_claude_temas.js",
   "zz_claude_visitas.js"
  ],
- "bytes": 23787091
+ "bytes": 23816598
 };

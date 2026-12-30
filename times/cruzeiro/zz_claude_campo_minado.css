@@ -59,3 +59,21 @@
 @media(min-width:761px){.novos .gramado.figu{max-width:1240px;max-height:900px;padding-inline:18px}}
 @media(max-width:760px){.novos .gramado.figu{max-height:720px}}
 @media(max-width:350px){.novos .figu .casa b{font-size:13px}.novos .figu .casa b.longo{font-size:12px}}
+/* numero no cartao do nome 30/12/2026 */
+/* Casa alta: uma tira com o número logo acima do nome, e a foto cede a altura dela. */
+.novos .figu .casa:has(em)>*{--tira:21px;--faixa:57px}
+.novos .figu .casa em,.novos .figu .casa:is(.mina,.boom):has(small) em{left:0;top:auto;bottom:calc(var(--faixa) - var(--tira));width:100%;height:var(--tira);font-size:19px;padding-top:1px}.novos .figu .casa em svg{width:19px;height:19px}
+.novos .figu .casa:has(em) b{height:calc(var(--faixa) - var(--tira))}.novos .figu .casa:has(em) .bandeiras{top:calc(var(--faixa) - var(--tira) - 100cqh + 3px)}
+@container (max-height:94px) and (max-aspect-ratio:13/10){.novos .figu .casa:has(em)>*{--tira:17px;--faixa:44px}.novos .figu .casa em,.novos .figu .casa:is(.mina,.boom):has(small) em{width:100%;height:var(--tira);font-size:16px}.novos .figu .casa em svg{width:15px;height:15px}}
+/* Casa larga: o número é uma coluna à esquerda do nome, encostada na foto. */
+@container (min-aspect-ratio:13/10){
+ .novos .figu .casa:has(em)>*{--num:clamp(26px,15cqw,46px)}
+ .novos .figu .casa em,.novos .figu .casa:is(.mina,.boom):has(small) em{left:min(100cqh,56cqw);top:0;bottom:0;width:var(--num);height:auto;padding:0;font-size:clamp(22px,30cqh,38px)}.novos .figu .casa em svg{width:min(80%,34px);height:auto}
+ .novos .figu .casa:has(em) b,.novos .figu .casa:has(em) b.longo{left:calc(min(100cqh,56cqw) + var(--num));height:auto;padding-inline:5px}.novos .figu .casa:has(em) small{left:calc(min(100cqh,56cqw) + var(--num))}
+ .novos .figu .casa:has(em) .bandeiras{top:6px}
+}
+/* Casa quase quadrada: sobra pouca largura para o nome, e o número vira uma tira no alto do cartão dele. */
+@container (min-aspect-ratio:13/10) and (max-aspect-ratio:12/5){
+ .novos .figu .casa em,.novos .figu .casa:is(.mina,.boom):has(small) em{right:0;bottom:auto;width:auto;height:28cqh;font-size:clamp(18px,22cqh,34px)}.novos .figu .casa em svg{width:auto;height:80%}
+ .novos .figu .casa:has(em) b,.novos .figu .casa:has(em) b.longo{left:min(100cqh,56cqw);top:28cqh}.novos .figu .casa:has(em) small{left:min(100cqh,56cqw)}.novos .figu .casa:has(em) .bandeiras{top:3px}
+}

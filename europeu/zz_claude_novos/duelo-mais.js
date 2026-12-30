@@ -1,0 +1,2 @@
+/* Gerado por zz_claude_duelo_mais_dados.cjs: quem faltava na busca do Duelo Lado B. Não entra no sorteio. */
+(window.DADOS_NOVOS??={})["duelo-mais"]={"gente":[{"i":2390,"n":"Zico","ano":1953,"pos":"mei","fama":700,"outros":"Arthur Antunes Coimbra","fonte":"https://en.wikipedia.org/wiki/Zico_(footballer)","sel":"Brasil","pass":[[52,1971,1983,"Flamengo",""],[268,1983,1985,"Udinese","Itália"],[52,1985,1989,"Flamengo",""],[699,1991,1994,"Kashima Antlers","Japão"]],"sim":["p_bra","p_ita","p_jap","n_br"],"foto":0}]};

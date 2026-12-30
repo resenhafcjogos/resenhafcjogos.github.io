@@ -17,8 +17,8 @@ const semToqueDuplo=o=>{
  for(const a of ['dica','dizer','virar','dobrar','seguir','ficha','ligados'])if(o[a]){const f=o[a];o[a]=function(v){if(window.event?.type==='click'&&event.detail&&performance.now()-dito<400)return;return f.call(this,v)}}
  return o
 };
-const jogo=(id,carreiras,f,o)=>semToqueDuplo(Object.assign({quase:()=>false,unidade:0,medida:' pontos',teclado:'No teclado: digite três letras, setas para escolher, Enter para confirmar.'},o,{id,versao:1,classe:'es-jogo es-'+id,arquivos:['escolhidos-nomes',carreiras?'escolhidos-carreiras':'escolhidos-listas','motores-escolhidos',...(id==='termometro'||id==='quente-contra-o-ze'?['escolhidos-duvidas','escolhidos-fatos']:[]),...(id==='termometro'?['termometro-historia']:[])],
- sortear(n){M=window.DADOS_NOVOS['motores-escolhidos'];D=base(carreiras);const q=mode==='dia'?n:n+1e5;return {...f(q),n:q}},
+const jogo=(id,carreiras,f,o)=>semToqueDuplo(Object.assign({quase:()=>false,unidade:0,medida:' pontos',teclado:'No teclado: digite três letras, setas para escolher, Enter para confirmar.'},o,{id,versao:1,classe:'es-jogo es-'+id,arquivos:['escolhidos-nomes',carreiras?'escolhidos-carreiras':'escolhidos-listas','motores-escolhidos',...(id==='duelo-lado-b'?['duelo-mais']:[]),...(id==='termometro'||id==='quente-contra-o-ze'?['escolhidos-duvidas','escolhidos-fatos']:[]),...(id==='termometro'?['termometro-historia']:[])],
+ sortear(n){M=window.DADOS_NOVOS['motores-escolhidos'];D=base(carreiras);const q=mode==='dia'?n:n+1e5,r={...f(q),n:q};if(id==='duelo-lado-b')D=comMais(D);return r},
  acha,ficha,
  depois(){cadaUm('[data-ze]',c=>seuZe(c,c.dataset.ze));if(!s.done)o.depois?.call(this)}
 }));
@@ -30,11 +30,11 @@ const G=i=>D.gente[i],norm=t=>M.norm(t).replace(/ /g,'');
 const hoje=id=>(typeof UNIDOS==='undefined'?0:UNIDOS[id])||id;
 // Os quatro de antes de 1990 (número negativo) não têm ficha na base: sem idade, porque ela não diz nem se estão vivos.
 const idade=p=>p[0]>0&&p[2]?idadeDe(hoje(p[0]),p[2]):'';
-const iguais=(()=>{const c=new WeakMap();return p=>{let m=c.get(D);if(!m){c.set(D,m=new Map());for(const x of D.gente){const n=M.norm(x[1]);m.set(n,(m.get(n)||0)+1)}}return m.get(M.norm(p[1]))>1}})();
+const iguais=(()=>{const c=new WeakMap();return p=>{let m=c.get(D);if(!m){c.set(D,m=new Map());D.gente.forEach(x=>{const n=M.norm(x[1]);m.set(n,(m.get(n)||0)+1)})}return m.get(M.norm(p[1]))>1}})();
 const nomeP=i=>{const p=G(i),a=iguais(p)&&idade(p);return esc(p[1])+(a?' <small class="es-ano">('+a+')</small>':'')},soNome=i=>{const p=G(i),a=iguais(p)&&idade(p);return p[1]+(a?' ('+a+')':'')};
 const btFicha=i=>'<button class="es-nome" data-a="ficha" data-v="'+i+'">'+nomeP(i)+'</button>';
 // Durante a partida, só o rosto: a camisa entrega o clube. Depois da resposta, a foto aberta.
-const rosto=i=>foto(G(i)[0],'jogo','h'),busto=i=>foto(G(i)[0],'aberta','h');
+const rosto=i=>fotoMais(i,'jogo')||foto(G(i)[0],'jogo','h'),busto=i=>fotoMais(i,'aberta')||foto(G(i)[0],'aberta','h');
 const NO_SITE={'Nacional do Uruguai':'Nacional (Uruguai)'},brasao=n=>'<span class="so-escudo" aria-hidden="true">'+clubeComEscudo(NO_SITE[n]||n,'')+'</span>';
 const marcas=(...l)=>'<div class="es-marcas">'+l.map(([r,v,c])=>'<span>'+r+' '+placa(v,c||'')+'</span>').join('')+'</div>';
 const chao=(h,c='')=>'<div class="es-chao'+(c?' '+c:'')+'">'+h+'</div>';
@@ -51,11 +51,48 @@ const campo=(titulo,dica,extra='',trava)=>{const h=campoPalpite(titulo,dica,extr
 function acha(t){
  const q=norm(t),l=q.length===2?D.gente.map((p,i)=>i).filter(i=>norm(G(i)[1])===q).sort((a,b)=>G(b)[5]-G(a)[5]):M.buscar(D,t,999).filter((i,k)=>k<20||norm(G(i)[1])===q),nomes=l.map(i=>M.norm(G(i)[1]));
  // Sem posição no Duelo Lado B: há pedido de goleiro.
- mostrarLista(l.map((i,k)=>{const p=G(i),xara=nomes.indexOf(nomes[k])!==nomes.lastIndexOf(nomes[k]);return '<button class="row" data-a="palpite" data-v="'+i+'">'+pessoa(p[0]>0?p[0]:0,'<b>'+esc(p[1])+'</b><small>'+esc([xara&&p[8]&&p[8].split(' | ')[0],this.id!=='duelo-lado-b'&&POSICAO[p[3]],idade(p)].filter(Boolean).join(', '))+'</small>','jogo','h')+'</button>'}).join('')||(q.length>2?'<p>Ninguém com esse nome na base.</p>':''))
+ mostrarLista(l.map((i,k)=>{const p=G(i),xara=nomes.indexOf(nomes[k])!==nomes.lastIndexOf(nomes[k]);return '<button class="row" data-a="palpite" data-v="'+i+'">'+'<div class="pessoa">'+rosto(i)+'<div>'+'<b>'+esc(p[1])+'</b><small>'+esc([xara&&p[8]&&p[8].split(' | ')[0],this.id!=='duelo-lado-b'&&POSICAO[p[3]],idade(p)].filter(Boolean).join(', '))+'</small></div></div></button>'}).join('')||(q.length>2?'<p>Ninguém com esse nome na base.</p>':''))
+}
+// Quem não entra no sorteio, mas pode ser resposta (30/12/2026): o resto da base e os nomes do duelo-mais.js. O sorteio, o desafio do dia e o 1x1 não usam esta lista.
+// O resto da base fica no índice 100000 + número; os nomes à mão, no 200000 + ordem, ou no próprio índice, quando já estavam na lista sem carreira.
+const maior=new WeakMap();
+function comMais(B){
+ const X=window.DADOS_NOVOS?.['duelo-mais'];if(!X)return B;let r=maior.get(B);if(r)return r;
+ const gente=B.gente.slice(),sim=new Map();
+ X.gente.forEach((x,k)=>{const i=x.i??200000+k;gente[i]=[-900000-k,x.n,x.ano,x.pos,'A',x.fama,x.pass.filter(p=>p[0]>=0),[],x.outros,x.fonte,x.sel];sim.set(i,{x,s:new Set(x.sim)})});
+ if(X.pais&&typeof HB!=='undefined'&&HB.jogadores){
+  const tem=new Set(B.gente.map(p=>hoje(p[0]))),pais={},copa=new Set(X.copa),semPais=new Set(X.semPais.split(' '));for(const c in X.pais)for(const k of X.pais[c].split(' '))pais[k]=c;
+  for(const p of HB.jogadores){
+   if(p[0]<=0||tem.has(p[0]))continue;let g12=0,vago=0;const s=new Set(),pass=[];
+   for(const [h,a,b,j] of p[9]){const k=HB.clubes[h][0],d=X.grande[k];if(d!==undefined){pass.push([d,a,b]);if(d<12)g12+=j||0}if(pais[k])s.add(pais[k]);if(semPais.has(k))vago=1}
+   if(copa.has(p[0]))s.add('copa');if(p[5]==='gol')s.add('goleiro');if(new Set(p[9].map(x=>x[0])).size>11)s.add('rodado');
+   gente[100000+p[0]]=[p[0],p[1],p[4],p[5],p[6],X.fama[p[0]]??Math.round(1.6*g12)+10,pass,(p[8]||[]).map(h=>X.grande[HB.clubes[h]?.[0]]).filter(d=>d!==undefined),[p[2],...(p[3]||[])].filter(Boolean).join(' | '),p[11]||0];
+   sim.set(100000+p[0],{s,vago})
+  }
+ }
+ maior.set(B,r={...B,gente,mais:sim,puro:B});return r
+}
+// Uma resposta de fora do sorteio é julgada pelos mesmos pedidos: o motor os monta para uma lista só dele (doze cópias, o mínimo de um pedido), uma vez com o que a base prova e outra com o que ela não nega.
+const sozinhos=new Map();
+function comEle(i){
+ let r=sozinhos.get(i);if(r)return r;const {x,s,vago}=D.mais.get(i),B=D.puro,p=G(i),todos=[...Array(12).keys()],clubes=[...Array(22).keys()];
+ // País e posição a base sabe dizer que não. Prêmio, título, seleção, venda e número de clubes, só confirma: sem prova, não vale ponto nem conta como erro.
+ const nega=id=>/^p_/.test(id)?!vago&&p[4]<='B':/^n_/.test(id)?!!x?.sel:id==='goleiro'&&!!p[3];
+ const monta=pode=>{const q=p.slice();q[5]=999;q[4]='A';q[7]=[];if(pode)q[6]=p[4]>'B'?clubes.map(c=>[c,0,0]):[...p[6],...p[7].map(c=>[c,0,0])];
+  return new Set(M.pedidos({...B,gente:todos.map(()=>q),crit:B.crit.map(c=>{const k=c.slice();k[4]=s.has(c[0])||pode&&!nega(c[0])?todos:[];k[5]=[];return k})}).map(y=>y.t))};
+ r={sim:monta(0),pode:monta(1)};sozinhos.set(i,r);return r
+}
+const deFora=i=>!!D.mais?.has(i);
+const julgaB=(q,i)=>{if(!deFora(i))return G(i)[0]<0?'talvez':M.julga(q,i);const r=comEle(i);return r.sim.has(q.t)?'sim':r.pode.has(q.t)?'talvez':'nao'};
+const nivelB=(q,i)=>{if(!deFora(i))return M.nivel(q,i);if(!comEle(i).sim.has(q.t))return null;const f=G(i)[5],a=q.v.filter(j=>D.puro.gente[j][5]>=f).length;return M.NIVEIS.findIndex(x=>(a+.5)/(q.v.length+1)<x[0])};
+const fotoMais=(i,modo)=>{const f=D?.mais?.get(i)?.x?.foto;if(!f)return '';const [h,...c]=f.q,[x,y,l]=modo==='jogo'?c.slice(3):rostoPerto([0,h,...c],c.slice(3)),p=n=>+(n/l*100).toFixed(1)+'%';return '<i class="retrato tem '+(modo==='jogo'?'so-rosto':'')+'"><img alt="" loading="lazy" decoding="async" draggable="false" src="fotos/'+f.a+'" style="width:'+p(1000)+';height:'+p(h)+';left:'+p(-x)+';top:'+p(-y)+'" onerror="semFoto(this)"></i>'};
+function fichaMais(i){
+ const {x}=D.mais.get(i),f=x.foto,c=f&&f.c;openBox(esc(x.n),(f?'<div class="ficha-topo">'+fotoMais(i,'aberta').replace('retrato tem','retrato tem grande')+'<div><p>'+(POSICAO[x.pos]||'')+'</p><small class="credito-foto">Foto: '+(c[4]?esc(c[4])+' · ':'')+(c[1]?link(c[1],c[0]):esc(c[0]))+(c[2]?' · '+(c[3]?link(c[3],c[2]):esc(c[2])):'')+'</small></div></div>':typeof fotoFora==='function'&&fotoFora(D.puro.gente[i]?.[0])?fotoFicha(fotoFora(D.puro.gente[i][0]),x.n,POSICAO[x.pos]||'','h'):'<p>'+(POSICAO[x.pos]||'')+'</p>')+'<p>Clubes na carreira:</p>'+x.pass.map(([,a,b,n,p])=>'<div class="row"><b>'+esc(n)+(p?' <small>'+esc(p)+'</small>':'')+'</b><span>'+(a===b?a:a+' a '+(b||'hoje'))+'</span></div>').join('')+(x.fonte?'<p>Conferir: '+FONTE(x.fonte)+'.</p>':''))
 }
 const TM='https://www.transfermarkt.com/-/transfers/spieler/',FONTE=f=>!f?'':typeof f==='number'?link(TM+f,'Transfermarkt'):link(f,f.includes('wikidata')?'Wikidata':f.includes('wikipedia')?'Wikipédia':'fonte');
 function ficha(i){
  const p=G(i),id=hoje(p[0]),lacuna=p[4]>'B'?'<p>A base marca lacuna nesta carreira: pode faltar clube.</p>':'';
+ if(D.mais?.get(i)?.x)return fichaMais(i);
  if(p[0]<0)return toast('Jogador de antes de 1990: a base não tem a ficha dele.');
  if(isHB&&byId[id]){profile(id);return lacuna&&modal.querySelector('.ficha-topo')?.insertAdjacentHTML('afterend',lacuna)}
  openBox(esc(p[1]),fotoFicha(p[0],p[1],esc([POSICAO[p[3]]||'Posição não registrada',idade(p)].filter(Boolean).join(', ')),'h')+(p[6].length?'<p>Clubes com jogo comprovado na base:</p>'+p[6].slice().sort((x,y)=>x[1]-y[1]).map(([c,a,b])=>'<div class="row"><b>'+esc(D.clubes[c][0])+(D.clubes[c][1]?' <small>'+esc(D.clubes[c][1])+'</small>':'')+'</b><span>'+(!a?'':a===b?a:a+' a '+(b||'hoje'))+'</span></div>').join(''):'')+lacuna+(p[9]?'<p>Conferir: '+FONTE(p[9])+'.</p>':''))
@@ -75,15 +112,15 @@ const ladoB=jogo('duelo-lado-b',true,n=>M.duelo(D,n),{nome:'Duelo Lado B',chamad
  inicio(){Object.assign(s,{r:0,fase:'pensa',h:[],i:null})},depois(){if(s.fase==='pensa')focar()},
  soma(){return s.h.reduce((a,h)=>(a[h.g>0?0:1]+=Math.abs(h.g),a),[0,0])},
  palpite(i){
-  if(s.done||s.fase!=='pensa')return;const j=M.julga(g.q[s.r],i);
+  if(s.done||s.fase!=='pensa')return;const j=julgaB(g.q[s.r],i);
   if(j==='talvez'){const f=SEM_JOGO[G(i)[0]],c=f&&g.q[s.r].cs.map(c=>D.clubes[c][0]).find(c=>f[c]);toast((c?G(i)[1]+' foi do '+c+' em '+f[c]+', mas não entrou em campo':'A base não confirma '+G(i)[1])+'. Não vale ponto e não conta como erro.');return limpa()}
   if(j==='nao')return this.acaba({i,g:-1,erro:1});s.i=i;s.fase='decide';jogada('.es-mesa')
  },
  passo(){if(!s.done&&s.fase==='pensa')this.acaba({i:null,g:-1,erro:1})},virar(){this.confere(1)},dobrar(){this.confere(2)},
- confere(v){if(s.done||s.fase!=='decide')return;const q=g.q[s.r],a=M.nivel(q,s.i),b=M.nivel(q,q.ze);this.acaba({i:s.i,g:a>b?v:a<b?-v:0,v})},
+ confere(v){if(s.done||s.fase!=='decide')return;const q=g.q[s.r],a=nivelB(q,s.i),b=nivelB(q,q.ze);this.acaba({i:s.i,g:a>b?v:a<b?-v:0,v})},
  acaba(h){s.h.push(h);s.fase='mostra';jogada('[data-a="seguir"]')},
  seguir(){if(s.done||s.fase!=='mostra')return;if(s.r===4){const [a,b]=this.soma();return terminar(a>b)}s.r++;s.fase='pensa';s.i=null;jogada()},
- carta(q,i,rot,aberta){const n=i==null?null:M.nivel(q,i);return '<div class="es-carta"><small>'+rot+'</small>'+(i==null?'<i class="es-verso">'+(aberta?'–':'?')+'</i>':(aberta?busto:rosto)(i)+'<b>'+btFicha(i)+'</b>'+(n==null?'<span class="es-selo fora">Fora do pedido</span>':selo(n)))+'</div>'},
+ carta(q,i,rot,aberta){const n=i==null?null:nivelB(q,i);return '<div class="es-carta"><small>'+rot+'</small>'+(i==null?'<i class="es-verso">'+(aberta?'–':'?')+'</i>':(aberta?busto:rosto)(i)+'<b>'+btFicha(i)+'</b>'+(n==null?'<span class="es-selo fora">Fora do pedido</span>':selo(n)))+'</div>'},
  rodada(h,k){const q=g.q[k];return '<section class="es-bloco">'+(s.done?'<h3>'+pedido(q)+'</h3>':'')+'<div class="es-mesa">'+this.carta(q,h.i,'Você',1)+this.carta(q,q.ze,'Seu Zé',1)+'</div><p class="es-veredito'+(h.g>0?' sim':h.g<0?' nao':'')+'" role="status">'+(h.erro?(h.i==null?'Você passou':'A base não mostra esse nome no pedido')+': 1 ponto para o Seu Zé.':h.g>0?'A sua é menos óbvia: +'+h.g+' para você.':h.g<0?'A dele é menos óbvia: +'+-h.g+' para o Seu Zé.':'Mesmo nível: ninguém pontua.')+'</p>'+(s.done?'<p class="es-nota">'+esc(q.regra)+'</p>':'')+'</section>'},
  tela(){
   if(s.done)return ['',chao(s.h.map((h,k)=>this.rodada(h,k)).join('')||'<p class="es-nota">Você desistiu antes da primeira rodada.</p>')];

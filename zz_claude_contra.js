@@ -23,15 +23,15 @@ const eu=()=>'Você',conta=(n,a,b)=>n+' '+(n===1?a:b);
 // ---------- 10. Dominó
 {const id='domino-de-boteco',j=obj(id);
  const diz=q=>{const c=s.log.at(-1),f=s.fala||'',n=Nome();let m;
-  if(!q)return c==='e'?'Você encaixou.':c==='p'?'Você passou.':(m=/^(.*) não jogou (.*)! Leva (.*) de presente\.$/.exec(f))?'Você errou: '+m[1]+' não jogou '+m[2]+'. Recebeu '+m[3]+'.':(m=/^Tinha sim! (.*) jogou (.*)\. Leva (.*)\.$/.exec(f))?'Você tinha: '+m[1]+' jogou '+m[2]+'. Recebeu '+m[3]+'.':'Você recebeu uma pedra.';
-  return c==='-'?n+' passou.':(m=/^Jurava que (.*) tinha jogado (.*)\. Fico com (.*)\.$/.exec(f))?n+' errou: '+m[1]+' não jogou '+m[2]+'. Recebeu '+m[3]+'.':(m=/Opa, (.*) jogou (.*)! Fico com (.*)\.$/.exec(f))?n+' tinha: '+m[1]+' jogou '+m[2]+'. Recebeu '+m[3]+'.':(m=/^(.*) jogou (.*?)\. (?:Só falta uma!|Agora é .*)$/.exec(f))?n+' encaixou '+m[1]+', que jogou '+m[2]+'.'+(s.e.dele.length===1?' Só falta uma!':''):n+' jogou.'};
+  if(!q)return c==='e'?'Você encaixou.':c==='p'?'Você passou.':(m=/^(.*)! Leva (.*) de presente\.$/.exec(f))?'Você errou: '+m[1]+'. Recebeu '+m[2]+'.':(m=/^Tinha sim! (.*)\. Leva (.*)\.$/.exec(f))?'Você tinha: '+m[1]+'. Recebeu '+m[2]+'.':'Você recebeu uma pedra.';
+  return c==='-'?n+' passou.':(m=/^Jurava que (.*) tinha jogado (.*)\. Fico com (.*)\.$/.exec(f))?n+' errou: '+m[1]+' não jogou '+m[2]+'. Recebeu '+m[3]+'.':(m=/^Errei: (.*)\. Fico com (.*)\.$/.exec(f))?n+' errou: '+m[1]+'. Recebeu '+m[2]+'.':(m=/Opa, (.*)! Fico com (.*)\.$/.exec(f))?n+' tinha: '+m[1]+'. Recebeu '+m[2]+'.':(m=/^(.*)\. (?:Só falta uma!|Agora é .*|Agora, quem .*)$/.exec(f))?n+' encaixou: '+m[1]+'.'+(s.e.dele.length===1?' Só falta uma!':''):n+' jogou.'};
  troca(j,'inicio',function(o){o();if(!comeco()){const e=s.e;[e.mao,e.dele]=[e.dele,e.mao];e.vez=1}});
  troca(j,'zeVez',()=>roda());
  troca(j,'faz',function(o,q,a,p){if(q===0&&!R){if(s.done||s.e.vez!==0)return;manda([a,p])}try{o(q,a,p)}finally{s.c.f=diz(q)}});
  JOGOS[id]={vez:()=>s.done||s.e.fim!=null?'fim':s.e.vez?'ele':'eu',depois(){return this.vez()},aplica:m=>j.faz(1,m[0],m[1]),refaz:m=>j.faz(0,m[0],m[1]),placar:()=>s.e.dele.length-s.e.mao.length,tempo:()=>j.naoTenho(),
   fala:()=>s.c.f||(s.e.vez?Nome()+' começa.':'Você começa.'),texto:()=>'Você com '+conta(s.e.mao.length,'pedra','pedras')+', '+nome()+' com '+s.e.dele.length+'.'+(s.fechou==='travou'?' A mesa travou.':''),
-  regra:'Encaixe quem jogou no clube de uma das pontas. Errou, recebe uma pedra do rival.',
-  passos:['Escolha um jogador da sua mão e uma das duas pontas. Se ele jogou no clube da ponta, a pedra encaixa.','A pedra vira e mostra outro clube dele, que passa a ser a ponta nova: entre os oito clubes da mesa, o que ele mais defendeu.','Errou? Você recebe uma pedra do rival e perde a vez. Para ele vale igual.','Não tem ninguém? Toque em Não tenho. Se tinha, recebe uma pedra também.','As duas mãos ficam abertas: ele vê a sua, e você vê a dele.','Ganha quem ficar sem pedra. Se ninguém tiver o que jogar, ganha quem tem menos. Empate não vale gol.']}
+  regra:r=>r.replace('do Seu Zé','do rival'),
+  passos:o=>[o[0],o[1].replace('clubes do dia','clubes da mesa'),'Errou? Você recebe uma pedra do rival e perde a vez. Para ele vale igual.','Não tem ninguém? Toque em Não tenho. Se tinha, recebe uma pedra também.','As duas mãos ficam abertas: ele vê a sua, e você vê a dele.','Ganha quem ficar sem pedra. Se ninguém tiver o que jogar, ganha quem tem menos. Empate não vale gol.']}
 }
 
 // ---------- 13. Truco
@@ -62,8 +62,7 @@ const eu=()=>'Você',conta=(n,a,b)=>n+' '+(n===1?a:b);
   refaz(m){m[0]==='c'?j.jogar(m[1]):m[0]==='t'?j.pedir():j.responder(m[1])},adianta(){s.fase==='queda'?j.recolhe():j.outraMao()},placar:()=>s.placar[0]-s.placar[1],
   tempo(){if(s.fase==='pedido')return j.responder(0);if(s.fase==='fim')return j.outraMao();if(s.fase==='eu')j.jogar([0,1,2].find(i=>!s.usadas[0].includes(i)))},
   fala:()=>s.c.f||(s.fase==='ze'?'Vez de '+nome()+'.':s.fase==='eu'?'Sua vez.':''),texto:()=>s.placar.join(' a ')+' em '+plural(s.mao+1,'mão','mãos')+'.',
-  regra:'A força da carta são os gols do jogador naquele clube. Quem também jogou no clube da vira é manilha. Vence quem fizer 6 pontos.',
-  passos:['Cada um recebe três cartas. Você vê o jogador, o clube e os jogos, mas não os gols.','A vira mostra um escudo. Quem já jogou nesse clube é manilha e ganha de qualquer carta comum. Entre manilhas, valem os gols. Força igual, leva quem jogou primeiro.','Quem ganha duas das três quedas leva a mão, que vale 1 ponto. A cada mão, troca quem começa.','Peça truco para valer 3. O outro aceita, corre ou aumenta para 6.','O garçom conta quais das suas cartas são manilha. Ele ajuda cada um duas vezes por partida.']}
+  passos:o=>[o[0],o[1]+' Força igual, leva quem jogou primeiro.','Quem ganha duas das três quedas leva a mão, que vale 1 ponto. A cada mão, troca quem começa.','Peça truco para valer 3. O outro aceita, corre ou aumenta para 6.','O garçom conta quais das suas cartas são manilha. Ele ajuda cada um duas vezes por partida.']}
 }
 
 // ---------- 11. Duvido!
@@ -103,8 +102,7 @@ const doMotor=(id,mais)=>{const j=obj(id);
  return [j,{vez:()=>s.done||s.e.fim?'fim':s.e.pausa?'passa':s.e.vez?'ele':'eu',depois(){return this.vez()},...mais}]
 };
 {const id='rouba-monte',[j,a]=doMotor(id,{aplica:m=>j.vai(m[0],m[1]),refaz:m=>j.vai(m[0],m[1]),placar:()=>s.e.mt[0].length-s.e.mt[1].length,tempo:()=>j.vai(s.e.h[0][0],null),texto:()=>'Seu monte: '+conta(s.e.mt[0].length,'carta','cartas')+'. O de '+nome()+': '+s.e.mt[1].length+'.',
-  regra:'Junte dois que <b>jogaram juntos no mesmo time</b>. Se bater com a carta de cima do rival, leve o monte dele.',
-  passos:['Escolha uma carta da mão e junte a uma da mesa que <b>jogou com ele no mesmo time, na mesma época</b>. As duas vão para o seu monte, com a sua por cima.','Se a sua carta jogou junto com a carta de cima do monte do rival, <b>roube o monte inteiro</b>. Ele pode fazer o mesmo com você.','As cartas dos dois ficam abertas. Errou, a carta fica na mesa. Ganha o maior monte, e empate não vale gol.']});
+  passos:o=>[o[0],o[1].replace('do Zé','do rival'),'As cartas dos dois ficam abertas. Errou, a carta fica na mesa. Ganha o maior monte, e empate não vale gol.']});
  JOGOS[id]=a;
  troca(j,'inicio',function(o){o();if(!comeco()){s.e.h=[s.e.h[1],s.e.h[0]];s.e.vez=1}});
  // O baralho dá primeiro as cartas de quem começou. No aparelho do outro, as duas mãos novas trocam de lugar.
@@ -112,8 +110,7 @@ const doMotor=(id,mais)=>{const j=obj(id);
 }
 {const id='par-ou-impar',comecaFila=r=>(r%2===0)===comeco()?0:1,[j,a]=doMotor(id,{aplica:m=>j.pegar(m[0]),refaz:m=>j.pegar(m[0]),adianta:()=>j.proxima(),depois(){const v=this.vez();return v==='passa'?comecaFila(s.e.r+1)?'ele':'eu':v},
   placar:()=>s.e.res.reduce((t,z)=>t+Math.sign(z[0]-z[1]),0),tempo:()=>s.e.pausa?j.proxima():j.pegar(0),texto:()=>s.e.res.map(z=>z[0]+' x '+z[1]).join(' · ')+' em jogos.',
-  regra:'Pegue sempre de uma <b>ponta</b>. Vence o time com mais jogos no Brasileirão desde 2003.',
-  passos:['Oito jogadores em fila. Na sua vez, pegue o da ponta de cima ou o da ponta de baixo, os dois em amarelo.','Ao pegar um, você abre o próximo para o rival. Às vezes vale levar o pior.','Vence a fila quem somar mais <b>jogos no Brasileirão desde 2003</b>. Ganha quem levar duas de três filas. A cada fila, troca quem começa.']});
+  passos:o=>[o[0],o[1],o[2]+' A cada fila, troca quem começa.']});
  JOGOS[id]=a;
  troca(j,'inicio',function(o){o();s.e.vez=comecaFila(0)});
  troca(j,'pegar',function(o,x){if(s.done||s.e.pausa)return;if(s.e.vez===0)manda([x]);o(x)});
@@ -121,8 +118,7 @@ const doMotor=(id,mais)=>{const j=obj(id);
 }
 {const id='deixa-que-eu-deixo',erra=()=>{const e=s.e,q=e.vez;e.er[q]++;s.fala=(q?Nome()+' demorou':'O tempo acabou')+': conta um erro.';s.tom='mau';if(e.er[q]>2){e.fim=q?'ganhou':'perdeu';e.mot='erros'}e.fim?(save(),terminar(e.fim==='ganhou')):salva()};
  const [j,a]=doMotor(id,{aplica:m=>m[0]==='e'?erra():j.chamar(m[0]),refaz:m=>m[0]==='e'?erra():j.chamar(m[0]),placar:()=>s.e.fim==='ganhou'?1:-1,tempo(){manda(['e']);erra()},texto:()=>s.e.mot==='erros'?(s.e.er[0]>2?'Você errou três vezes.':Nome()+' errou três vezes.'):(s.win?Nome()+' ficou':'Você ficou')+' sem jogada.',
-  regra:'Toque em quem fez <b>mais gols</b> que o último, no máximo <b>dez a mais</b>. Quem ficar sem jogada perde.',
-  passos:['Cada carta é um jogador em um clube, com os anos da passagem. Na sua vez, toque em alguém com <b>mais gols</b> que o último, mas no máximo dez a mais.','Depois joga o rival, com a mesma regra. Quem ficar sem jogada perde.','Pule pouco ou pule muito, conforme o que sobra para ele. Pode errar duas vezes; o terceiro erro perde. Quem erra joga de novo.']});
+  passos:o=>[o[0],'Depois joga o rival, com a mesma regra. Quem ficar sem jogada perde.','Pule pouco ou pule muito, conforme o que sobra para ele. Pode errar duas vezes; o terceiro erro perde. Quem erra joga de novo.']});
  JOGOS[id]=a;
  troca(j,'inicio',function(o){o();if(!comeco())s.e.vez=1});
  troca(j,'chamar',function(o,i){if(s.done||s.e.fim||s.e.c.includes(i))return;if(s.e.vez===0)manda([i]);o(i)})
@@ -144,8 +140,7 @@ const MOT=()=>window.DADOS_NOVOS['motores-escolhidos'],deLa=i=>window.DADOS_NOVO
   },
   refaz:m=>m[0]==='p'?j.passar():j.palpite(m[1]),placar:()=>j.soma(0)-j.soma(1),tempo:()=>j.passar(),
   fala:()=>esc(s.c.f||(s.vez?Nome()+' começa.':'Você começa.'))+'<small>Erros de '+esc(nome())+': '+Math.min(3,s.errosZe)+' de 3</small>',html:1,texto:()=>'Você '+j.soma(0)+', '+nome()+' '+j.soma(1)+'.',
-  regra:'Um nome de cada vez. <b>O 1º da lista vale 10, o 10º vale 1</b>, e quem errar três vezes para. Vence quem somar mais.',
-  passos:['Um diz um nome, depois o outro, e assim por diante.','Quanto mais alto na lista, mais vale: o 1º dá 10 pontos, o 2º dá 9, até o 10º, que dá 1.','Errar ou passar gasta uma das três chances. Quem gastar as três para, e o outro segue sozinho.','Vence quem somar mais. Empate não vale gol.']}
+  passos:o=>[(/^A lista é [^.]*\. /.exec(o[0])?.[0]||'')+'Um diz um nome, depois o outro, e assim por diante.','Quanto mais alto na lista, mais vale: o 1º dá 10 pontos, o 2º dá 9, até o 10º, que dá 1.','Errar ou passar gasta uma das três chances. Quem gastar as três para, e o outro segue sozinho.','Vence quem somar mais. Empate não vale gol.']}
 }
 
 // ---------- 53. Quente: os dois procuram o mesmo escondido
@@ -162,7 +157,7 @@ const MOT=()=>window.DADOS_NOVOS['motores-escolhidos'],deLa=i=>window.DADOS_NOVO
   placar:()=>{const u=s.p.at(-1);return u[1]===100?u[2]?-1:1:0},tempo(){manda(['p']);pula()},titulo:()=>'Quente contra '+nome(),
   fala:()=>{const u=s.p.at(-1);return u[2]===1?Nome()+' disse '+deLa(u[0])+': '+(u[1]<0?'−'+-u[1]:u[1])+'.':u[2]===0&&s.lance%2?'Vez de '+nome()+'.':s.lance%2?Nome()+' começa.':'Sua vez.'},texto:()=>s.p.at(-1)[1]===100?'Em '+conta(feitas(),'palpite','palpites')+', somando os dois.':'O escondido era '+deLa(g.x)+'.',
   regra:'Um palpite você, um palpite o rival. <b>Os dois veem todas as temperaturas</b>, então cada nome seu também ajuda ele.',
-  passos:['Há um jogador escondido. Cada nome dito marca de −50 a 99 o quanto se parece com ele.','O que mais aproxima é jogar junto hoje; depois, já ter jogado junto e a mesma posição. Também contam títulos juntos, outros clubes em comum, idade, nacionalidade, Copa do Mundo e prêmios.','Um palpite de cada um, com as mesmas temperaturas para os dois.','Vence quem disser o escondido. Depois de oito palpites de cada um, ninguém leva.']}
+  passos:o=>[o[0],o[1],'Um palpite de cada um, com as mesmas temperaturas para os dois.','Vence quem disser o escondido. Depois de oito palpites de cada um, ninguém leva.']}
 }
 
 // ---------- 49. Duelo Lado B: cada um responde às cinco rodadas; a carta do rival vira quando ele responde
@@ -183,7 +178,7 @@ const MOT=()=>window.DADOS_NOVOS['motores-escolhidos'],deLa=i=>window.DADOS_NOVO
   placar:()=>{calcula();const [a,b]=j.soma();return a-b},tempo(){s.fase==='pensa'?j.passo():s.fase==='decide'?j.virar():s.fase==='mostra'&&j.seguir()},
   fala:()=>da(s.r)?Nome()+' já respondeu. A carta está virada na mesa.':Nome()+' ainda não respondeu esta.',texto:()=>'Você '+j.soma()[0]+', '+nome()+' '+j.soma()[1]+'.',
   regra:'Você e o rival respondem ao mesmo pedido. <b>A resposta menos óbvia leva o ponto.</b> Se confiar na sua, dobre.',
-  passos:['São cinco rodadas, e os dois respondem aos mesmos pedidos. Ninguém vê a carta do outro antes de responder.','Depois de ver o nível da sua, escolha: virar valendo 1 ou dobrar. Se um dos dois dobrar, a rodada vale 2 para quem ganhar.','Mesmo nível empata e ninguém pontua. Quem erra o pedido ou passa dá 1 ponto ao outro.','Pode jogar as cinco de uma vez: as cartas do rival viram quando ele responder. Vence quem somar mais.']}
+  passos:o=>['São cinco rodadas'+(/, todas sobre [^.]*/.exec(o[0])?.[0]||'')+', e os dois respondem aos mesmos pedidos. Ninguém vê a carta do outro antes de responder.','Depois de ver o nível da sua, escolha: virar valendo 1 ou dobrar. Se um dos dois dobrar, a rodada vale 2 para quem ganhar.','Mesmo nível empata e ninguém pontua. Quem erra o pedido ou passa dá 1 ponto ao outro.','Pode jogar as cinco de uma vez: as cartas do rival viram quando ele responder. Vence quem somar mais.']}
 }
 
 // ---------- 27. Bingo: a mesma cartela e as mesmas bolas; vence quem fecha duas linhas em menos bolas
@@ -217,7 +212,7 @@ const MOT=()=>window.DADOS_NOVOS['motores-escolhidos'],deLa=i=>window.DADOS_NOVO
   fala(){const b=anda(s.c.a);return !b.n?Nome()+' ainda não começou.':b.n>s.n&&!s.done&&!s.c.w?Nome()+' já passou daqui. As bolas seguintes ficam escondidas.':acabou(b)?Nome()+(b.bingo?' fechou na bola '+b.bingo+'.':' jogou todas as bolas.'):Nome()+' está na bola '+(b.n+1)+'.'},
   texto(){const a=anda(s.c.m),b=anda(s.c.a),t=x=>x.bingo?'fechou na bola '+x.bingo:'não fechou';if(!a.bingo&&!b.bingo)return 'Ninguém fechou duas linhas. Vale quem tem mais linhas e, depois, mais casas: você, '+conta(cheias(a.o),'casa','casas')+'; '+nome()+', '+cheias(b.o)+'.';return 'Você '+t(a)+', '+nome()+' '+t(b)+'.'+(a.bingo&&a.bingo===b.bingo?' Na mesma bola, vale quem gastou menos tempo.':'')},
   regra:'As bolas e a cartela são as mesmas para os dois. Quem fechar duas linhas em menos bolas vence. São 8 segundos por bola, e quem erra perde a bola seguinte.',
-  passos:['A cartela e as bolas são as mesmas para os dois. Toque num clube em que o jogador atuou ou deixe passar: tem bola que não serve em nenhuma casa.','São 8 segundos por bola. Zerou, ela passa sozinha. Com o relógio parado, a bola fica escondida.','Errou? Você perde a bola seguinte.','Vence quem fechar duas linhas, deitadas ou em pé, em menos bolas. Na mesma bola, vale quem gastou menos tempo.']}
+  passos:o=>['A cartela e as bolas são as mesmas para os dois. '+o[0].slice(Math.max(0,o[0].indexOf('Toque '))),'São 8 segundos por bola. Zerou, ela passa sozinha. Com o relógio parado, a bola fica escondida.','Errou? Você perde a bola seguinte.','Vence quem fechar duas linhas, deitadas ou em pé, em menos bolas. Na mesma bola, vale quem gastou menos tempo.']}
 }
 // Depois de cada tela nova, vê se já há jogada do rival para mostrar.
 for(const id of Object.values(DEZ))troca(obj(id),'depois',o=>{o();if(!R)setTimeout(roda,0)});
@@ -359,9 +354,10 @@ function pinta(){
  if(!t){e?.remove();return}if(!e){e=document.createElement('p');e.id='vez-contra';e.setAttribute('role','status')}if(e.parentNode!==tab)tab.append(e);if(e.dataset.t!==t){e.dataset.t=t;e.innerHTML=t}e.className=v==='ele'?'espera':''
 }
 // ---------- textos do site
+const doJogo=c=>{const j=obj(DEZ[k]),x=j[c];return typeof x==='function'?x.call(j):x},regraDe=()=>{const r=ad().regra;return typeof r==='string'?r:r?r(doJogo('regra')):doJogo('regra')},passosDe=()=>{const p=ad().passos;return typeof p==='function'?p(doJogo('passos')):p};
 const regras=Novos.regras,regra=Novos.regra,resultado=Novos.resultado;
-Novos.regras=i=>on()&&i===k?'<p>Este jogo é contra '+esc(nome())+', no lugar do Seu Zé.</p><ol class="passos">'+ad().passos.map(p=>'<li>'+p+'</li>').join('')+'</ol>'+(vivo()?'<p>Ao vivo, são 30 segundos por jogada.</p>':'<p>Um joga, o outro responde. Se o prazo do desafio acabar no meio, o gol é de quem estava esperando.</p>'):regras(i);
-Novos.regra=()=>on()?'<span class="longa">'+ad().regra+'</span><span class="curta">'+(ad().partes?'A mesma partida para os dois.':'Um joga, o outro responde.')+'</span>':regra();
+Novos.regras=i=>on()&&i===k?'<p>Este jogo é contra '+esc(nome())+', no lugar do Seu Zé.</p><ol class="passos">'+passosDe().map(p=>'<li>'+p+'</li>').join('')+'</ol>'+(vivo()?'<p>Ao vivo, são 30 segundos por jogada.</p>':'<p>'+(ad().partes?'Cada um joga a sua parte quando puder.':'Um joga, o outro responde.')+' Se o prazo do desafio acabar no meio, o gol é de quem estava esperando.</p>'):regras(i);
+Novos.regra=()=>on()?'<span class="longa">'+regraDe()+'</span><span class="curta">'+(ad().partes?'A mesma partida para os dois.':'Um joga, o outro responde.')+'</span>':regra();
 Novos.resultado=()=>{
  if(!on())return resultado();const w=s.c.wo;
  return [w==='d'?'Partida anulada.':w==='x'?Nome()+' desistiu.':s.desistiu?'Você desistiu.':w==='t'?s.win?'A partida é sua.':'A partida ficou com '+nome()+'.':s.empate?'Empate.':s.win?'Você venceu '+nome()+'!':Nome()+' venceu.',

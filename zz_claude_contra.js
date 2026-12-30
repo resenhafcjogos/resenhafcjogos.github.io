@@ -155,7 +155,7 @@ const MOT=()=>window.DADOS_NOVOS['motores-escolhidos'],deLa=i=>window.DADOS_NOVO
  const pula=()=>{s.lance++;s.c.f='';feitas()>=TOTAL?(save(),terminar(false)):salva()};
  JOGOS[id]={vez:()=>s.done?'fim':s.lance%2?'ele':'eu',depois(){return this.vez()},aplica:m=>m[0]==='p'?pula():j.joga(m[1],1),refaz:m=>m[0]==='p'?pula():j.joga(m[1],0),
   placar:()=>{const u=s.p.at(-1);return u[1]===100?u[2]?-1:1:0},tempo(){manda(['p']);pula()},titulo:()=>'Quente contra '+nome(),
-  fala:()=>{const u=s.p.at(-1);return u[2]===1?Nome()+' disse '+deLa(u[0])+': '+(u[1]<0?'−'+-u[1]:u[1])+'.':u[2]===0&&s.lance%2?'Vez de '+nome()+'.':s.lance%2?Nome()+' começa.':'Sua vez.'},texto:()=>s.p.at(-1)[1]===100?'Em '+conta(feitas(),'palpite','palpites')+', somando os dois.':'O escondido era '+deLa(g.x)+'.',
+  fala:()=>{const u=s.p.at(-1);return u[2]===1?Nome()+' disse '+deLa(u[0])+': '+(u[1]<0?'−':'')+fmt(Math.abs(u[1]))+'.':u[2]===0&&s.lance%2?'Vez de '+nome()+'.':s.lance%2?Nome()+' começa.':'Sua vez.'},texto:()=>s.p.at(-1)[1]===100?'Em '+conta(feitas(),'palpite','palpites')+', somando os dois.':'O escondido era '+deLa(g.x)+'.',
   regra:'Um palpite você, um palpite o rival. <b>Os dois veem todas as temperaturas</b>, então cada nome seu também ajuda ele.',
   passos:o=>[o[0],o[1],'Um palpite de cada um, com as mesmas temperaturas para os dois.','Vence quem disser o escondido. Depois de oito palpites de cada um, ninguém leva.']}
 }

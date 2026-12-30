@@ -1,12 +1,12 @@
 // 1x1 (pedido do Marcos, 24/12/2026): escolher um ou mais jogos, mandar o link e jogar o mesmo desafio que o rival, cada um no seu celular e na sua hora.
 // As regras do placar estão no banco (zz_claude_2_duelos.sql): cada jogo vale um gol, de quem acertou ou, se os dois acertaram, do mais rápido.
 const Duelo=(()=>{
-// Modo resenha é jogo de roda e fica de fora.
-const MAXIMO=9,podem=()=>DO_DIA;
-// O banco guarda o modo na centena do número do jogo: 3 é o jogo 3 do Brasil, 103 é o do Europeu (zz_claude_5_europeu.sql). Aqui dentro, d.jogos tem o número simples, e d.modo diz de qual modo é.
-const MODO=window.MODO_EUROPEU?1:0,PASTAS=['','europeu/'],MODOS=['Brasil','Europeu'],TITULO=document.title;
+// Modo resenha é jogo de roda e fica de fora. Nos times, que têm só alguns jogos no Diário, valem todos os do Treino.
+const MAXIMO=9,podem=()=>MODO>1?games.map((_,i)=>i).filter(i=>!JOGOS_FORA.has(i)&&!(i>=8&&Novos.grupo(i))):DO_DIA;
+// O banco guarda o modo na centena do número do jogo: 3 é o jogo 3 do Brasil, 103 é o do Europeu, 303 é o do Flamengo (zz_claude_6_times.sql; a lista está no zz_claude_conta.js). Aqui dentro, d.jogos tem o número simples, e d.modo diz de qual modo é.
+const {modo:MODO,modos:MODOS,raiz:RAIZ}=Conta,TITULO=document.title;
 const ler1=d=>d?.jogos&&d.modo==null?{...d,modo:Math.floor(d.jogos[0]/100),jogos:d.jogos.map(j=>j%100)}:d;
-const rumo=d=>d.modo===MODO||PASTAS[d.modo]==null?'':(MODO?'../':'')+PASTAS[d.modo]+'index.html';
+const rumo=d=>d.modo===MODO||!MODOS[d.modo]?'':RAIZ+MODOS[d.modo][0]+'index.html';
 const {ler,gravar,largar}=Conta,caixa=()=>'duelos.'+(Conta.dono||'solto');
 // O que o banco disse por último, para abrir a partida sem esperar e para mostrar alguma coisa sem internet.
 // O que estava guardado antes de haver modo é tudo do Brasil.
@@ -24,7 +24,7 @@ const meusRestantes=d=>d.limite?d.lado&&d.aceito&&!d.fim&&!venceu(d)?[0]:[]:d.la
 const vezMinha=()=>Object.values(vistos).filter(d=>d.lado&&d.aceito&&meusRestantes(d).length).length;
 const aviso=()=>{const n=Conta.logado?vezMinha():0;return n?'<i class="aviso-duelo" title="Duelos esperando você">'+n+'</i>':''};
 // Quem fala com o banco: um pedido que falhou vira frase, nunca silêncio.
-const frase=e=>MODO&&/jogos inv/.test(e.message)?'O 1x1 do Europeu ainda não foi ligado no banco.':/muitos duelos/.test(e.message)?'Você já criou 30 duelos hoje. Tente amanhã.':/PGRST202|find the function|schema cache/i.test((e.code||'')+(e.message||''))||e.resposta===404?'O modo 1x1 ainda não foi ligado no banco.':/sem login/.test(e.message)?'Sua entrada venceu. Entre de novo na página do boneco.':'Não deu para falar com o servidor. Confira a internet e tente de novo.';
+const frase=e=>MODO&&/jogos inv/.test(e.message)?'O 1x1 '+(MODO>1?'dos times':'do Europeu')+' ainda não foi ligado no banco.':/muitos duelos/.test(e.message)?'Você já criou 30 duelos hoje. Tente amanhã.':/PGRST202|find the function|schema cache/i.test((e.code||'')+(e.message||''))||e.resposta===404?'O modo 1x1 ainda não foi ligado no banco.':/sem login/.test(e.message)?'Sua entrada venceu. Entre de novo na página do boneco.':'Não deu para falar com o servidor. Confira a internet e tente de novo.';
 
 // ---------- a partida
 // O número que diz se os dois receberam o mesmo desafio.
@@ -114,7 +114,7 @@ const situacao=d=>{
 };
 const lista=()=>{
  const l=Object.values(vistos).filter(d=>d.lado).reverse().sort((a,b)=>(situacao(b)[0]==='vez')-(situacao(a)[0]==='vez'));
- return (erro?linha(erro):'')+(l.length?'<h2>Seus duelos</h2><ul class="lista-duelos">'+l.map(d=>{const r=d.lado===1?d.rival:d.criador,[cl,t]=situacao(d),[a,b]=d.gols||[0,0];return '<li><a href="'+rumo(d)+'#duelo/'+d.id+'" class="'+cl+'">'+(r?svg(r,'rosto'):'<span class="sem-rival" aria-hidden="true">?</span>')+'<span><b>'+(r?nomeDe(r):d.aceito?'O rival saiu':'Sem rival ainda')+'</b><small>'+(d.modo===MODO?'':(MODOS[d.modo]||'Outro modo')+'. ')+esc(t)+(d.fim||venceu(d)?'':'. Acaba em '+falta(d)+'.')+'</small></span>'+(d.aceito?'<strong>'+(d.lado===1?a+' x '+b:b+' x '+a)+'</strong>':'')+'</a></li>'}).join('')+'</ul>':'')
+ return (erro?linha(erro):'')+(l.length?'<h2>Seus duelos</h2><ul class="lista-duelos">'+l.map(d=>{const r=d.lado===1?d.rival:d.criador,[cl,t]=situacao(d),[a,b]=d.gols||[0,0];return '<li><a href="'+rumo(d)+'#duelo/'+d.id+'" class="'+cl+'">'+(r?svg(r,'rosto'):'<span class="sem-rival" aria-hidden="true">?</span>')+'<span><b>'+(r?nomeDe(r):d.aceito?'O rival saiu':'Sem rival ainda')+'</b><small>'+(d.modo===MODO?'':(MODOS[d.modo]?.[1]||'Outro modo')+'. ')+esc(t)+(d.fim||venceu(d)?'':'. Acaba em '+falta(d)+'.')+'</small></span>'+(d.aceito?'<strong>'+(d.lado===1?a+' x '+b:b+' x '+a)+'</strong>':'')+'</a></li>'}).join('')+'</ul>':'')
 };
 function entrada(){
  if(!Conta.logado){app.innerHTML='<div class="pagina-duelo"><h1>1 contra 1</h1><section class="cartao-duelo">'+COMO+'<p>Para o rival saber que é você, precisa entrar.</p><p><button class="primary" onclick="Conta.entrar();Duelo.entrando()">Entrar com o Google</button></p><p id="entrando" role="status"></p></section></div>';return}
@@ -139,7 +139,7 @@ async function criar(jogos=escolha,t=juntos?limite:null){
  catch(e){toast(frase(e),'erro')}finally{ocupado=false;if(location.hash==='#duelo')marcar()}
 }
 const endereco=id=>location.origin+location.pathname.replace(/index\.html$/,'')+'#duelo/'+id+(chaveDoDuelo(id)?'/'+chaveDoDuelo(id):'');
-const convite=d=>{const n=d.jogos.map(i=>games[i][0]),t=n.length>3?n.length+' jogos':n.length>1?n.slice(0,-1).join(', ')+' e '+n.at(-1):n[0];return 'Te desafio no Resenha FC'+(MODO?' Europeu':'')+(d.limite?', ao vivo':'')+': '+t+'. '+(d.limite?'Bora agora?':'Aceita?')};
+const convite=d=>{const n=d.jogos.map(i=>games[i][0]),t=n.length>3?n.length+' jogos':n.length>1?n.slice(0,-1).join(', ')+' e '+n.at(-1):n[0];return 'Te desafio no Resenha FC'+(MODO>1?' do '+MODOS[MODO][1]:MODO?' Europeu':'')+(d.limite?', ao vivo':'')+': '+t+'. '+(d.limite?'Bora agora?':'Aceita?')};
 async function mandarLink(id){
  const d=vistos[id],url=endereco(id);
  if(navigator.share&&matchMedia('(pointer:coarse)').matches)try{return await navigator.share({title:'Resenha FC',text:convite(d),url})}catch(e){if(e.name==='AbortError')return}

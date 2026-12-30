@@ -3,12 +3,14 @@
    primeiro o que a página toda usa, guardado no localStorage; depois os dados de cada jogo, na primeira vez que ele abre, guardados no IndexedDB. */
 const PERIODO=(()=>{
 const DESDE=1990,HOJE=2026,MINIMO=5,VERSAO='ed51971be5',CH='resenha.time.pal.periodo',LENTO=60000;
+// O 1x1 também usa todos os anos: com o endereço de um duelo, o período já começa em pausa.
+if(window.MEU_TIME_SITE&&/^#(duelo(\/|$)|[a-z0-9-]+\/duelo\/)/.test(location.hash))try{if(localStorage.getItem(CH))localStorage.setItem(CH+'.pausa','1')}catch{}
 // Diário com um período escolhido: ele fica em pausa, guardado, e a página abre com todos os anos. Volta a valer no Treino.
 let P=null,pausado=null;try{P=JSON.parse(localStorage.getItem(CH));if(P&&localStorage.getItem(CH+'.pausa')){pausado={ini:P.ini,fim:P.fim};P=null}}catch{}
 function alternar(dia){try{dia?localStorage.setItem(CH+'.pausa','1'):localStorage.removeItem(CH+'.pausa')}catch{}history.replaceState(null,'','#inicio');location.reload()}
 const velho=P&&P.v!==VERSAO?P:null;if(velho)P=null;
 const tudo=!P,ini=P?P.ini:DESDE,fim=P?P.fim:HOJE,urls={},blob=t=>URL.createObjectURL(new Blob([t],{type:'text/javascript'}));
-const url=f=>P&&P.arq[f]?urls[f]??=blob(P.arq[f]):f,poe=f=>document.write('<script src="'+url(f)+'" onerror="falhou(this.src)"><\/script>');
+const url=f=>P&&P.arq[f]?urls[f]??=blob(window.MEU_TIME_SITE&&f==='zz_claude_time.js'?P.arq[f].replace(/^const Conta=\{iniciar\(\)\{\}.*$/m,''):P.arq[f]):f,poe=f=>document.write('<script src="'+url(f)+'" onerror="falhou(this.src)"><\/script>');
 // ---------- o gerador, num processo à parte para a tela não travar
 let pronto=null,obra=null,fila=Promise.resolve();
 const gerador=()=>pronto??=new Promise((ok,erro)=>{const t=document.createElement('script');t.src='zz_claude_gerador.js';t.onload=()=>ok(window.GERADOR);t.onerror=()=>{pronto=null;erro(Error('gerador'))};document.head.append(t)});

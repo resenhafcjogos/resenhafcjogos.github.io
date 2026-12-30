@@ -17,8 +17,9 @@ const semToqueDuplo=o=>{
  for(const a of ['dica','dizer','virar','dobrar','seguir','ficha','ligados'])if(o[a]){const f=o[a];o[a]=function(v){if(window.event?.type==='click'&&event.detail&&performance.now()-dito<400)return;return f.call(this,v)}}
  return o
 };
-const jogo=(id,carreiras,f,o)=>semToqueDuplo(Object.assign({quase:()=>false,unidade:0,medida:' pontos',teclado:'No teclado: digite três letras, setas para escolher, Enter para confirmar.'},o,{id,versao:1,classe:'es-jogo es-'+id,arquivos:['escolhidos-nomes',carreiras?'escolhidos-carreiras':'escolhidos-listas','motores-escolhidos',...(id==='duelo-lado-b'?['duelo-mais']:[])],
- sortear(n){M=window.DADOS_NOVOS['motores-escolhidos'];D=base(carreiras);const q=mode==='dia'?n:n+1e5,r={...f(q),n:q};if(id==='duelo-lado-b')D=comMais(D);return r},
+const COM_BUSCA=/^(termometro|quente-contra-o-ze)$/;
+const jogo=(id,carreiras,f,o)=>semToqueDuplo(Object.assign({quase:()=>false,unidade:0,medida:' pontos',teclado:'No teclado: digite três letras, setas para escolher, Enter para confirmar.'},o,{id,versao:1,classe:'es-jogo es-'+id,arquivos:['escolhidos-nomes',carreiras?'escolhidos-carreiras':'escolhidos-listas','motores-escolhidos',...(id==='duelo-lado-b'||COM_BUSCA.test(id)?['duelo-mais']:[])],
+ sortear(n){M=window.DADOS_NOVOS['motores-escolhidos'];D=base(carreiras);const q=mode==='dia'?n:n+1e5,r={...f(q),n:q};if(id==='duelo-lado-b'||COM_BUSCA.test(id)&&maisAberto())D=comMais(D);return r},
  acha,ficha,
  depois(){cadaUm('[data-ze]',c=>seuZe(c,c.dataset.ze));if(!s.done)o.depois?.call(this)}
 }));
@@ -55,6 +56,7 @@ function acha(t){
  mostrarLista(l.map((i,k)=>{const p=G(i),xara=nomes.indexOf(nomes[k])!==nomes.lastIndexOf(nomes[k]);return '<button class="row" data-a="palpite" data-v="'+i+'">'+'<div class="pessoa">'+rosto(i)+'<div>'+'<b>'+esc(p[1])+'</b><small>'+esc([xara&&p[8]&&p[8].split(' | ')[0],this.id!=='duelo-lado-b'&&POSICAO[p[3]],idade(p)].filter(Boolean).join(', '))+'</small></div></div></button>'}).join('')||(q.length>2?'<p>Ninguém com esse nome na base.</p>':''))
 }
 // Quem não entra no sorteio, mas pode ser resposta (30/12/2026): o resto da base e os nomes do duelo-mais.js. O sorteio, o desafio do dia e o 1x1 não usam esta lista.
+// Vale no Duelo Lado B, no Termômetro e no Quente contra o Zé.
 // O resto da base fica no índice 100000 + número; os nomes à mão, no 200000 + ordem, ou no próprio índice, quando já estavam na lista sem carreira.
 const maior=new WeakMap();
 function comMais(B){
@@ -68,7 +70,7 @@ function comMais(B){
    for(const [h,a,b,j] of p[9]){const k=HB.clubes[h][0],d=X.grande[k];if(d!==undefined){pass.push([d,a,b]);if(d<12)g12+=j||0}if(pais[k])s.add(pais[k]);if(semPais.has(k))vago=1}
    if(copa.has(p[0]))s.add('copa');if(p[5]==='gol')s.add('goleiro');if(new Set(p[9].map(x=>x[0])).size>11)s.add('rodado');
    gente[100000+p[0]]=[p[0],p[1],p[4],p[5],p[6],X.fama[p[0]]??Math.round(1.6*g12)+10,pass,(p[8]||[]).map(h=>X.grande[HB.clubes[h]?.[0]]).filter(d=>d!==undefined),[p[2],...(p[3]||[])].filter(Boolean).join(' | '),p[11]||0];
-   sim.set(100000+p[0],{s,vago})
+   sim.set(100000+p[0],{s,vago,p})
   }
  }
  maior.set(B,r={...B,gente,mais:sim,puro:B});return r
@@ -90,6 +92,27 @@ const fotoMais=(i,modo)=>{const f=D?.mais?.get(i)?.x?.foto;if(!f)return '';const
 function fichaMais(i){
  const {x}=D.mais.get(i),f=x.foto,c=f&&f.c;openBox(esc(x.n),(f?'<div class="ficha-topo">'+fotoMais(i,'aberta').replace('retrato tem','retrato tem grande')+'<div><p>'+(POSICAO[x.pos]||'')+'</p><small class="credito-foto">Foto: '+(c[4]?esc(c[4])+' · ':'')+(c[1]?link(c[1],c[0]):esc(c[0]))+(c[2]?' · '+(c[3]?link(c[3],c[2]):esc(c[2])):'')+'</small></div></div>':typeof fotoFora==='function'&&fotoFora(D.puro.gente[i]?.[0])?fotoFicha(fotoFora(D.puro.gente[i][0]),x.n,POSICAO[x.pos]||'','h'):'<p>'+(POSICAO[x.pos]||'')+'</p>')+'<p>Clubes na carreira:</p>'+x.pass.map(([,a,b,n,p])=>'<div class="row"><b>'+esc(n)+(p?' <small>'+esc(p)+'</small>':'')+'</b><span>'+(a===b?a:a+' a '+(b||'hoje'))+'</span></div>').join('')+(x.fonte?'<p>Conferir: '+FONTE(x.fonte)+'.</p>':''))
 }
+// ---------- Termômetro e Quente contra o Zé com a busca inteira. Treino desde 30/12/2026; desafio do dia e 1x1, de 31/12/2026 em diante. s.mais marca a partida; a que já tinha começado fica com a busca antiga.
+// O escondido, a fila das notas e a memória do Seu Zé continuam na lista de sempre (D.puro). Quem é de fora entra só como palpite.
+const MAIS_DESDE='2026-12-31',maisAberto=()=>typeof duelo!=='undefined'&&duelo?duelo.dia>=Date.parse(MAIS_DESDE)/864e5:mode!=='dia'||dateKey()>=MAIS_DESDE;
+const puro=()=>D.puro||D,daEpoca=()=>{if(!s.mais&&D.puro)D=D.puro};
+// Uma cópia da lista com os de fora no fim, com a carreira toda. Nota C: conta como carreira conhecida, mas nunca vira escondido.
+const nomesDe=new WeakMap();
+function junta(l){
+ const B=D.puro,clubes=B.clubes.slice(),gente=B.gente.slice(),de=new Map(),X=window.DADOS_NOVOS['duelo-mais'];
+ let nomes=nomesDe.get(B);if(!nomes){nomes=new Map();B.clubes.forEach((c,k)=>{const n=M.norm(c[0]);if(!nomes.has(n))nomes.set(n,k)});nomesDe.set(B,nomes)}
+ const doNome=(n,p)=>{const k=nomes.get(M.norm(n));if(k!==undefined&&(p===undefined||(B.clubes[k][1]||'Brasil')===(p||'Brasil')))return k;if(!p)return -1;clubes.push([n,p]);return clubes.length-1};
+ for(const i of l){const {x,p}=D.mais.get(i),q=G(i).slice();
+  q[6]=(x?x.pass.map(([k,a,b,n,pais])=>[k>=0?k:doNome(n,pais),a,b||2026]):p[9].map(([h,a,b])=>{const c=HB.clubes[h];return [X.liga[c[0]]??doNome(c[1]),a,b||2026]})).filter(y=>y[0]>=0);
+  q[7]=[];if(q[4]<'C')q[4]='C';de.set(i,gente.length);gente.push(q)}
+ return {D:{...B,clubes,gente},de}
+}
+let mesa=null;
+const naMesa=i=>{if(!deFora(i))return null;if(mesa?.B!==D.puro||mesa.i!==i){const k=junta([i]);mesa={B:D.puro,i,D:k.D,a:k.de.get(i),m:new Map()}}return mesa};
+const calorDe=(i,x,regra)=>{const k=naMesa(i);return k?M.calor(k.D,k.a,x,regra):M.calor(puro(),i,x,regra)};
+const palpiteDoZe=regra=>{const l=s.p.map(x=>x[0]).filter(deFora);if(!l.length)return M.palpiteZe(puro(),g.x,s.p,g.n,regra);const k=junta(l);return M.palpiteZe(k.D,g.x,s.p.map(x=>[k.de.get(x[0])??x[0],x[1],x[2]]),g.n,regra)};
+// O lugar em que ele entraria na fila. Ninguém da fila muda de nota por isso.
+const somaDe=i=>motivos(i).reduce((t,x)=>t+x[0],0),notaFora=i=>{const t=somaDe(i),f=G(i)[5];let n=0;for(const [j,v] of fila().l)if(j!==i&&(v>t||v===t&&G(j)[5]>=f))n++;return 99-n};
 const TM='https://www.transfermarkt.com/-/transfers/spieler/',FONTE=f=>!f?'':typeof f==='number'?link(TM+f,'Transfermarkt'):link(f,f.includes('wikidata')?'Wikidata':f.includes('wikipedia')?'Wikipédia':'fonte');
 function ficha(i){
  const p=G(i),id=hoje(p[0]),lacuna=p[4]>'B'?'<p>Há passagem em dúvida nesta carreira: pode faltar clube.</p>':'';
@@ -211,6 +234,7 @@ const dueloDez=jogo('duelo-dos-dez',false,n=>M.lista(D,n,2),{nome:'Duelo dos Dez
  partilha(){return 'Eu '+this.soma(0)+' x '+this.soma(1)+' Seu Zé\n'+s.dono.map(x=>x==null?'⬜':x?'🟥':'🟩').join('')}
 });
 
+const motivos=i=>calorDe(i,g.x).m;
 // ---------- a temperatura
 const COMO='O calor vai de 0 a 99. Pesa mais ter jogado junto (até 40). Depois vêm outros clubes em comum (até 20), a posição (até 18), a idade (até 18), o país de fora em comum (até 10) e a mesma seleção (10).';
 const corAntes=c=>c>=80?'q4':c>=60?'q3':c>=40?'q2':c>=20?'q1':'q0';
@@ -220,23 +244,23 @@ const cor=c=>s.fila?'q'+nivel(c)+(c<-99?' larga':''):corAntes(c),nota=c=>s.fila?
 const filaVale=()=>1;
 let filaFeita=null;
 function fila(){
- const de=g.x+'|'+(s.regra||'');if(filaFeita?.de===de&&filaFeita.D===D)return filaFeita;
- const l=[];D.gente.forEach((p,i)=>{if(i!==g.x)l.push([i,M.calor(D,i,g.x,s.regra).m.reduce((t,x)=>t+x[0],0)])});
- l.sort((a,b)=>b[1]-a[1]||G(b[0])[5]-G(a[0])[5]||a[0]-b[0]);return filaFeita={de,D,l,nota:new Map(l.map((x,n)=>[x[0],99-n]))}
+ const de=g.x+'|'+(s.regra||'');if(filaFeita?.de===de&&filaFeita.D===puro())return filaFeita;
+ const l=[];puro().gente.forEach((p,i)=>{if(i!==g.x)l.push([i,M.calor(puro(),i,g.x).m.reduce((t,x)=>t+x[0],0)])});
+ l.sort((a,b)=>b[1]-a[1]||G(b[0])[5]-G(a[0])[5]||a[0]-b[0]);return filaFeita={de,D:puro(),l,nota:new Map(l.map((x,n)=>[x[0],99-n]))}
 }
-const valor=i=>i===g.x?100:s.fila?fila().nota.get(i):M.calor(D,i,g.x,s.regra).c;
+const valor=i=>i===g.x?100:s.fila?deFora(i)?notaFora(i):fila().nota.get(i):calorDe(i,g.x,s.regra).c;
 // Os 20 primeiros fervem e os 100 primeiros estão quentes; depois, morno e frio seguem o tamanho da base do modo.
-const nivel=c=>{const n=D.gente.length;return c>=80?4:c>=0?3:c>=-.06*n?2:c>=-.3*n?1:0},FAIXA=['Gelado','Frio','Morno','Quente','Fervendo'];
-const numero=c=>(c<0?'−':'')+fmt(Math.abs(c)),largura=c=>!s.fila?Math.max(4,c):c>=0?50+c/2:Math.max(3,50-50*Math.log(-c)/Math.log(D.gente.length));
+const nivel=c=>{const n=puro().gente.length;return c>=80?4:c>=0?3:c>=-.06*n?2:c>=-.3*n?1:0},FAIXA=['Gelado','Frio','Morno','Quente','Fervendo'];
+const numero=c=>(c<0?'−':'')+fmt(Math.abs(c)),largura=c=>!s.fila?Math.max(4,c):c>=0?50+c/2:Math.max(3,50-50*Math.log(-c)/Math.log(puro().gente.length));
 const semTeto=t=>t.replace(/^O calor vai de 0 a 99\. /,''),EM_FILA='A soma desses pontos põe todo mundo em fila. O primeiro vale 99, o segundo 98, e cada nota é de um jogador só. O centésimo vale 0; dali para baixo, a nota fica negativa.';
-const porque=i=>{const m=M.calor(D,i,g.x).m;return m.length?m.map(x=>esc(x[1])+' <b>+'+x[0]+'</b>').join('; '):'Nada em comum'},porqueFila=i=>{const f=fila();return porque(i)+(s.fila?'. Soma '+numero(f.l[99-f.nota.get(i)][1])+': '+fmt(100-f.nota.get(i))+'º da fila.':'')};
+const porque=i=>{const m=motivos(i);return m.length?m.map(x=>esc(x[1])+' <b>+'+x[0]+'</b>').join('; '):'Nada em comum'},porqueFila=i=>{if(s.fila&&deFora(i))return porque(i)+'. Soma '+numero(somaDe(i))+': entraria em '+fmt(100-notaFora(i))+'º. Não está na fila, porque não pode ser o escondido.';const f=fila();return porque(i)+(s.fila?'. Soma '+numero(f.l[99-f.nota.get(i)][1])+': '+fmt(100-f.nota.get(i))+'º da fila.':'')};
 const resposta=quem=>{const p=G(g.x);return '<div class="es-revela"'+(quem?'':' data-a="ligados"')+'>'+busto(g.x)+'<div><small>Era ele</small><b>'+(quem?btFicha(g.x):'<button class="es-nome" data-a="ligados">'+nomeP(g.x)+'</button>')+'</b><p>'+esc([POSICAO[p[3]],idade(p)].filter(Boolean).join(', '))+'. '+[...new Set(p[6].map(x=>x[0]))].slice(0,8).map(c=>esc(D.clubes[c][0])).join(', ')+'.</p>'+(quem?'':botao('ligados','Ver os mais ligados a ele','text es-ver'))+'</div></div>'};
 const linha=(x,extra='',cl='')=>'<li class="'+cl+'">'+(s.done?busto:rosto)(x[0])+'<div class="es-quem"><b>'+(s.done?btFicha(x[0]):nomeP(x[0]))+'</b>'+extra+'</div><span class="es-calor '+cor(x[1])+'"><i style="width:'+largura(x[1])+'%"></i></span>'+placa(nota(x[1]),cor(x[1]))+'</li>';
 const quentes=l=>'<ol class="es-quentes">'+l.join('')+'</ol>',peloCalor=l=>l.slice().sort((a,b)=>b[1]-a[1]);
 const fimQuente=quem=>{const l=peloCalor(s.p.filter(x=>x[0]!==g.x));return resposta(quem)+(l.length?'<h3>De onde veio cada temperatura</h3>'+quentes(l.map(x=>linha(x,'<small>'+(quem?quem(x)+'. ':'')+porqueFila(x[0])+'</small>'))):'')+'<p class="es-nota">'+(s.fila?semTeto(COMO)+' '+EM_FILA:COMO)+' Fonte: a base do site; toque num nome para ver a carreira e o link.</p>'};
 // Fim do Termômetro: todos os jogadores da base em ordem de ligação com o escondido, pela conta da partida.
 let ordem=[];const LEVA=50;
-const razao=i=>M.calor(D,i,g.x,s.regra).m.filter(x=>x[0]>0).slice(0,2).map(x=>esc(x[1])).join('; ')||'Nada em comum';
+const razao=i=>motivos(i).filter(x=>x[0]>0).slice(0,2).map(x=>esc(x[1])).join('; ')||'Nada em comum';
 const ligadas=(de,ate)=>ordem.slice(de,ate).map(([i,c],k)=>'<li value="'+(de+k+1)+'">'+(s.fila?'':'<i class="es-pos">'+(de+k+1)+'</i>')+busto(i)+'<div><b><button class="es-nome" data-i="'+i+'">'+nomeP(i)+'</button></b>'+(s.p.some(x=>x[0]===i)?'<em>Seu palpite</em>':'')+'<small>'+razao(i)+'</small></div>'+placa(nota(c),cor(c))+'</li>').join('');
 function maisLigados(ate=LEVA,alto=0,foco){
  const f=fila();ordem=s.fila?f.l.map(x=>[x[0],f.nota.get(x[0])]):f.l.map(x=>[x[0],valor(x[0])]).filter(x=>x[1]>0);
@@ -247,18 +271,19 @@ function maisLigados(ate=LEVA,alto=0,foco){
  modal.scrollTop=alto;if(foco!==undefined)modal.querySelector('[data-i="'+foco+'"]')?.focus({preventScroll:true})
 }
 const repete=i=>{if(!s.p.some(x=>x[0]===i))return false;toast('Esse já foi medido.');limpa();return true};
+const TODOS='também os nomes das listas de gols';
 const ESCONDIDO='O escondido é sempre alguém muito conhecido, sem passagem em dúvida por clube grande.';
 
 // ---------- 52. Termômetro: sem limite de palpites e sem nome de saída (decisões do Marcos, 24/12/2026)
 const termometro=jogo('termometro',true,n=>M.termometro(D,n),{nome:'Termômetro',medida:st=>st.win?st.points===1?' palpite':' palpites':' sem achar',chamada:'Chute alguém e siga o calor.',
  regra:'Há um jogador escondido. Chute quem quiser. Os outros estão em fila, do mais ligado a ele ao menos ligado: <b>o primeiro vale 99, o segundo 98, e cada nota é de um jogador só.</b> Não há limite de palpites.',
- passos:['Você começa do zero: o primeiro nome é seu, sem nenhuma pista.',semTeto(COMO)+' '+EM_FILA,'Duas vezes na partida, o botão “Por quê?” conta o que mais pesou num palpite.','Palpite até achar. Quanto menos palpites, melhor.'],fonte:ESCONDIDO,
- inicio(){Object.assign(s,{fila:filaVale(),p:[],pq:[]})},depois(){focar();if(s.fila)setTimeout(()=>{if(s?.fila&&!s.done&&g?.x>=0)fila()},400)},
+ passos:['Você começa do zero: o primeiro nome é seu, sem nenhuma pista.',semTeto(COMO)+' '+EM_FILA,'Duas vezes na partida, o botão “Por quê?” conta o que mais pesou num palpite.','Palpite até achar. Quanto menos palpites, melhor.'],fonte:ESCONDIDO+' A busca traz '+TODOS+'; quem não pode ser o escondido leva a nota do lugar em que entraria na fila.',
+ inicio(){Object.assign(s,{fila:filaVale(),mais:D.puro?1:0,p:[],pq:[]})},depois(){daEpoca();focar();if(s.fila)setTimeout(()=>{if(s?.fila&&!s.done&&g?.x>=0)fila()},400)},
  palpite(i){if(s.done||repete(i))return;const c=valor(i);s.p.push([i,c]);if(c===100)return terminar(true);jogada();toast(s.fila?FAIXA[nivel(c)]+': '+numero(c):M.faixa(c)+': '+c)},
  dizer(i){if(!s.done&&s.pq.length<2&&!s.pq.includes(i)&&s.p.some(x=>x[0]===i)){s.pq.push(i);jogada()}},
  ligados(){if(s.done)maisLigados()},
  melhor:()=>s.p.reduce((a,x)=>Math.max(a,x[1]),-1e9),
- linha(x,cl){return linha(x,s.pq.includes(x[0])?'<small>'+esc((M.calor(D,x[0],g.x).m[0]||[0,'Nada em comum'])[1])+'</small>':(s.pq.length<2?botao('dizer','Por quê?','text es-pq','',x[0]):'')+lacuna(x[0]),cl)},
+ linha(x,cl){return linha(x,s.pq.includes(x[0])?'<small>'+esc((motivos(x[0])[0]||[0,'Nada em comum'])[1])+'</small>':(s.pq.length<2?botao('dizer','Por quê?','text es-pq','',x[0]):'')+lacuna(x[0]),cl)},
  // O último palpite fica no alto, para não se perder numa lista comprida; os outros vão do mais quente ao mais frio.
  tela(){
   if(s.done)return ['',chao(fimQuente())];const u=s.p.at(-1),r=peloCalor(s.p.slice(0,-1));
@@ -275,10 +300,10 @@ const LANCES=16,contraZe=jogo('quente-contra-o-ze',true,n=>M.contra(D,n),{nome:'
  regra:'Um palpite você, um palpite o Seu Zé. <b>Os dois veem todas as temperaturas</b>, então cada nome seu também ajuda ele.',
  passos:['Há um jogador escondido. Cada nome dito marca de 0 a 99 o quanto se parece com ele.',COMO,'Você começa. O Seu Zé usa as mesmas temperaturas, mas faz a conta de cabeça e às vezes se engana.','Vence quem disser o escondido. Depois de oito palpites de cada um, ninguém leva.'],fonte:ESCONDIDO,
  // p: [jogador, calor, quem disse: 0 você, 1 o Seu Zé, 2 a saída]. lance par é a sua vez.
- inicio(){Object.assign(s,{p:[[g.ini,M.calor(D,g.ini,g.x).c,2]],lance:0})},depois(){if(s.lance%2)this.ze();else focar()},
- joga(i,q){const c=M.calor(D,i,g.x).c;s.p.push([i,c,q]);s.lance++;if(c===100)return terminar(!q);if(s.lance===LANCES)return terminar(false);jogada();if(!q)toast(M.faixa(c)+': '+c)},
+ inicio(){Object.assign(s,{p:[[g.ini,calorDe(g.ini,g.x).c,2]],lance:0,mais:D.puro?1:0})},depois(){daEpoca();if(s.lance%2)this.ze();else focar()},
+ joga(i,q){const c=calorDe(i,g.x).c;s.p.push([i,c,q]);s.lance++;if(c===100)return terminar(!q);if(s.lance===LANCES)return terminar(false);jogada();if(!q)toast(M.faixa(c)+': '+c)},
  palpite(i){if(s.done||s.lance%2||repete(i))return;this.joga(i,0)},
- ze(){clearTimeout(this.pensa);this.pensa=espera(()=>{if(s.done||!(s.lance%2))return;this.joga(M.palpiteZe(D,g.x,s.p,g.n),1)},1300,true)},
+ ze(){clearTimeout(this.pensa);this.pensa=espera(()=>{if(s.done||!(s.lance%2))return;this.joga(palpiteDoZe(),1)},1300,true)},
  quem:x=>['Você','Seu Zé','Saída'][x[2]],
  tela(){
   if(s.done)return ['',chao(fimQuente(this.quem))];const u=s.p.at(-1),z=s.lance%2;

@@ -60,7 +60,7 @@ async function ir(id,i,rival){
 }
 function pintarRival(){
  const e=app.querySelector('.summary');if(!duelo?.rival||!e)return;const id=semRival(duelo.id),d=vistos[id],x=d?.lances?.[duelo.ordem-1]?.outro,p=(q,v)=>{const y=e.querySelector(q);if(y)y.textContent=v};
- e.classList.add('do-rival');p('.palavra-fim',x?.ganhou?'Acertou':'Errou');p('h2','Respostas de '+(rivalDe(d).nome||'Sem nome'));p('.detalhe',x?.ganhou&&x.ms?'Fez em '+tempo(x.ms)+'.':'Assim ficou a partida.');
+ e.classList.add('do-rival');p('.palavra-fim',x?.ganhou?'Acertou':x?.empate||s?.empate?'Empate':'Errou');p('h2','Respostas de '+(rivalDe(d).nome||'Sem nome'));p('.detalhe',x?.ganhou&&x.ms?'Fez em '+tempo(x.ms)+'.':'Assim ficou a partida.');
  const v=app.querySelector('.crumb a');if(v)v.href='#duelo/'+id
 }
 function partida(id,i){
@@ -118,7 +118,7 @@ function fim(){
  }
  const x={p_id:duelo.id,p_ordem:duelo.ordem,p_ganhou:!!s.win,p_ms:Math.max(1000,Math.round(Date.now()-(s.t0||Date.now()))),p_digital:s.digital||''},d=vistos[duelo.id];
  gravar('lances.'+Conta.dono,[...fila(),{...x,estado:respostas()}]);
- if(d?.lances?.[x.p_ordem-1]){d.lances[x.p_ordem-1].eu={ganhou:x.p_ganhou,ms:x.p_ms};lembrar(d)}
+ if(d?.lances?.[x.p_ordem-1]){d.lances[x.p_ordem-1].eu={ganhou:x.p_ganhou,ms:x.p_ms,empate:!!s.empate};lembrar(d)}
  if(duelo.vivo){pintarFim();return mandar().then(()=>pulso())}
  mandar().then(d=>{
   if(k<0||!s?.done)return;const l=d?.lances?.[x.p_ordem-1],c=(d?.fim||l?.outro?.tem)&&duelo?.id===x.p_id&&duelo.ordem===x.p_ordem&&app.querySelector('.summary .controls');if(c)c.innerHTML=botoesDoFim();const r=d?.lado===1?d.rival:d?.criador;
@@ -135,6 +135,8 @@ const mandar=()=>mandando||=(async()=>{
  try{for(let l;(l=fila()).length;){const {estado,...x}=l[0];d=lembrar(await Conta.chamar('fechar_lance',x));
   // Primeiro o resultado; depois, as respostas. Se só elas forem recusadas, o resultado já valeu.
   if(estado&&Conta.passo>=8)await Conta.chamar('guardar_respostas',{p_id:x.p_id,p_ordem:x.p_ordem,p_estado:estado}).catch(e=>{if(!e?.code)throw e});
+  // O banco só fica sabendo do empate pelas respostas, que sobem depois do resultado.
+  if(estado?.empate&&!x.p_ganhou){const l=d?.lances?.[x.p_ordem-1];if(l?.eu){l.eu.empate=true;lembrar(d)}}
   gravar('lances.'+Conta.dono,fila().slice(1));recusas=0}}
  catch(e){d=null;
   // Sem rede, o resultado espera. Recusado pelo banco cinco vezes, sai da fila para não prender os outros.
@@ -321,7 +323,7 @@ async function aceitar(id){
 }
 const celula=(l,q,lado)=>{
  if(l?.contra){const o=q==='eu'?'outro':'eu',v=l.gol!=null?l.gol?(l.gol===lado?'eu':'outro'):'nada':l[q]?.ganhou?q:l[o]?.ganhou?o:l[q]?.ganhou===false&&l[o]?.ganhou===false?'nada':'';return v==='nada'&&l[q]?.ganhou==null&&l[o]?.ganhou==null?'<span class="nada">Não fez</span>':v?'<span class="'+(v===q?'certo':v===o?'errado':'nada')+'"><b>'+(v===q?'Ganhou':v===o?'Perdeu':'Empate')+'</b></span>':q==='eu'?'':'<span class="nada">'+(l.vez==='eu'?'Esperando você':'Na vez')+'</span>'}
- const x=l?.[q];return !x?'<span class="nada">'+(q==='eu'?'':'Ainda não')+'</span>':x.ganhou==null?'<span class="nada">'+(q==='eu'?'Começou':x.feito?'Já jogou':'Jogando')+'</span>':'<span class="'+(x.ganhou?'certo':'errado')+'"><b>'+(x.ganhou?'Acertou':'Errou')+'</b>'+(x.ganhou&&x.ms?'<small>'+tempo(x.ms)+'</small>':'')+'</span>'};
+ const x=l?.[q];return !x?'<span class="nada">'+(q==='eu'?'':'Ainda não')+'</span>':x.ganhou==null?'<span class="nada">'+(q==='eu'?'Começou':x.feito?'Já jogou':'Jogando')+'</span>':'<span class="'+(x.ganhou?'certo':x.empate?'nada':'errado')+'"><b>'+(x.ganhou?'Acertou':x.empate?'Empate':'Errou')+'</b>'+(x.ganhou&&x.ms?'<small>'+tempo(x.ms)+'</small>':'')+'</span>'};
 const placaDosAnos=d=>d.periodo?'<p class="anos-do-duelo">Só com '+(temPeriodo()?PERIODO.nome(...d.periodo):'os anos de '+entre(d.periodo))+'</p>':'';
 const peDoDuelo=d=>'<p class="pe-duelo"><a href="#duelo/meus">Meus desafios</a>'+botaoDe(d)+'</p>';
 let ultimo='';
@@ -405,7 +407,7 @@ function tique(){
  }else if(s.done&&seguinte&&document.getElementById('conta-vivo'))document.getElementById('conta-vivo').textContent=Math.max(0,Math.ceil((seguinte.hora-Date.now())/1000))
  if(s.done&&seguinte&&Date.now()>=seguinte.hora)pronto(seguinte.id,seguinte.r)
 }
-const comoVaiORival=d=>{const x=d.do_outro;if(duelo?.contra&&!s?.done)return d.sumiu>10?['sumiu','sem sinal']:['joga',Contra.vez()==='ele'?'na vez':'esperando'];return x?x.ganhou?['certo','acertou em '+tempo(x.ms)]:['errado','errou']:d.sumiu>10?['sumiu','sem sinal']:['joga','jogando']};
+const comoVaiORival=d=>{const x=d.do_outro;if(duelo?.contra&&!s?.done)return d.sumiu>10?['sumiu','sem sinal']:['joga',Contra.vez()==='ele'?'na vez':'esperando'];return x?x.ganhou?['certo','acertou em '+tempo(x.ms)]:x.empate?['joga','empatou']:['errado','errou']:d.sumiu>10?['sumiu','sem sinal']:['joga','jogando']};
 function selo(){return duelo.vivo?'<span class="selo-vivo"><b id="relogio-vivo" role="timer" aria-label="Tempo"></b><span id="rival-vivo"></span></span>':'<b class="selo-duelo">1x1</b>'}
 function pintarSelo(){
  const r=document.getElementById('relogio-vivo');if(!r)return;const d=vistos[duelo.id],rj=duelo.contra?Contra.resta():null,f=rj??fimDaRodada(d)-agora(d),t=duelo.contra&&rj==null?'1x1':relogio(f);if(r.textContent!==t)r.textContent=t;r.classList.toggle('acabando',f<15000);

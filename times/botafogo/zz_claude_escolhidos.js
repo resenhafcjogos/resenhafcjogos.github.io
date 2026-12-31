@@ -197,14 +197,16 @@ const nivel=c=>{const n=D.gente.length;return c>=80?4:c>=0?3:c>=-.06*n?2:c>=-.3*
 const numero=c=>(c<0?'−':'')+fmt(Math.abs(c)),largura=c=>!s.fila?Math.max(4,c):c>=0?50+c/2:Math.max(3,50-50*Math.log(-c)/Math.log(D.gente.length));
 const semTeto=t=>t.replace(/^O calor vai de 0 a 99\. /,''),EM_FILA='A soma desses pontos põe todo mundo em fila. O primeiro vale 99, o segundo 98, e cada nota é de um jogador só. O centésimo vale 0; dali para baixo, a nota fica negativa.';
 const porque=i=>{const m=M.calor(D,i,g.x).m;return m.length?m.map(x=>esc(x[1])+' <b>+'+x[0]+'</b>').join('; '):'Nada em comum'},porqueFila=i=>{const f=fila();return porque(i)+(s.fila?'. Soma '+numero(f.l[99-f.nota.get(i)][1])+': '+fmt(100-f.nota.get(i))+'º da fila.':'')};
-const resposta=quem=>{const p=G(g.x);return '<div class="es-revela"'+(quem?'':' data-a="ligados"')+'>'+busto(g.x)+'<div><small>Era ele</small><b>'+(quem?btFicha(g.x):'<button class="es-nome" data-a="ligados">'+nomeP(g.x)+'</button>')+'</b><p>'+esc([POSICAO[p[3]],idade(p)].filter(Boolean).join(', '))+'. '+TIME.jg(p[0],p[10],p[11])+' pelo Bota: '+esc(p[4])+'.</p>'+(quem?'':botao('ligados','Ver os mais ligados a ele','text es-ver'))+'</div></div>'};
+// No Quente também, desde 31/12/2026. quemDisse: de quem foi o palpite, na lista dos mais ligados.
+const quemDisse=i=>{const x=s.p.find(y=>y[0]===i);return x?'<em>'+['Seu palpite','Palpite do Seu Zé','Nome da saída'][x[2]||0]+'</em>':''};
+const resposta=()=>{const p=G(g.x);return '<div class="es-revela" data-a="ligados">'+busto(g.x)+'<div><small>Era ele</small><b>'+'<button class="es-nome" data-a="ligados">'+nomeP(g.x)+'</button>'+'</b><p>'+esc([POSICAO[p[3]],idade(p)].filter(Boolean).join(', '))+'. '+TIME.jg(p[0],p[10],p[11])+' pelo Bota: '+esc(p[4])+'.</p>'+botao('ligados','Ver os mais ligados a ele','text es-ver')+'</div></div>'};
 const linha=(x,extra='',cl='')=>'<li class="'+cl+'">'+(s.done?busto:rosto)(x[0])+'<div class="es-quem"><b>'+(s.done?btFicha(x[0]):nomeP(x[0]))+'</b>'+extra+'</div><span class="es-calor '+cor(x[1])+'"><i style="width:'+largura(x[1])+'%"></i></span>'+placa(nota(x[1]),cor(x[1]))+'</li>';
 const quentes=l=>'<ol class="es-quentes">'+l.join('')+'</ol>',peloCalor=l=>l.slice().sort((a,b)=>b[1]-a[1]);
-const fimQuente=quem=>{const l=peloCalor(s.p.filter(x=>x[0]!==g.x));return resposta(quem)+(l.length?'<h3>De onde veio cada temperatura</h3>'+quentes(l.map(x=>linha(x,'<small>'+(quem?quem(x)+'. ':'')+porqueFila(x[0])+'</small>'))):'')+'<p class="es-nota">'+(s.fila?semTeto(COMO)+' '+EM_FILA:COMO)+' Fonte: Mundo Botafogo. Toque num nome para ver a ficha e o link.</p>'};
+const fimQuente=quem=>{const l=peloCalor(s.p.filter(x=>x[0]!==g.x));return resposta()+(l.length?'<h3>De onde veio cada temperatura</h3>'+quentes(l.map(x=>linha(x,'<small>'+(quem?quem(x)+'. ':'')+porqueFila(x[0])+'</small>'))):'')+'<p class="es-nota">'+(s.fila?semTeto(COMO)+' '+EM_FILA:COMO)+' Fonte: Mundo Botafogo. Toque num nome para ver a ficha e o link.</p>'};
 // Fim do Termômetro: todos os jogadores da base em ordem de ligação com o escondido, pela conta da partida.
 let ordem=[];const LEVA=50;
 const razao=i=>M.calor(D,i,g.x,s.regra).m.filter(x=>x[0]>0).slice(0,2).map(x=>esc(x[1])).join('; ')||'Nada em comum';
-const ligadas=(de,ate)=>ordem.slice(de,ate).map(([i,c],k)=>'<li value="'+(de+k+1)+'">'+(s.fila?'':'<i class="es-pos">'+(de+k+1)+'</i>')+busto(i)+'<div><b><button class="es-nome" data-i="'+i+'">'+nomeP(i)+'</button></b>'+(s.p.some(x=>x[0]===i)?'<em>Seu palpite</em>':'')+'<small>'+razao(i)+'</small></div>'+placa(nota(c),cor(c))+'</li>').join('');
+const ligadas=(de,ate)=>ordem.slice(de,ate).map(([i,c],k)=>'<li value="'+(de+k+1)+'">'+(s.fila?'':'<i class="es-pos">'+(de+k+1)+'</i>')+busto(i)+'<div><b><button class="es-nome" data-i="'+i+'">'+nomeP(i)+'</button></b>'+quemDisse(i)+'<small>'+razao(i)+'</small></div>'+placa(nota(c),cor(c))+'</li>').join('');
 function maisLigados(ate=LEVA,alto=0,foco){
  const f=fila();ordem=s.fila?f.l.map(x=>[x[0],f.nota.get(x[0])]):f.l.map(x=>[x[0],valor(x[0])]).filter(x=>x[1]>0);
  openBox('Mais ligados a '+esc(G(g.x)[1]),'<p class="es-comoordem">'+(s.fila?'Uma nota para cada jogador, do 99 para baixo.':'Da maior nota para a menor, pela mesma conta do jogo.')+' Toque num nome para ver a carreira.</p><button class="text" data-i="'+g.x+'">Ver a carreira de '+esc(G(g.x)[1])+'</button><ol class="es-ligados">'+ligadas(0,ate)+'</ol><button class="light es-mais">Mostrar mais '+LEVA+'</button>');
@@ -247,6 +249,7 @@ const LANCES=16,contraZe=jogo('quente-contra-o-ze',true,n=>M.contra(D,n),{nome:'
  palpite(i){if(s.done||s.lance%2||repete(i))return;this.joga(i,0)},
  ze(){clearTimeout(this.pensa);this.pensa=espera(()=>{if(s.done||!(s.lance%2))return;this.joga(M.palpiteZe(D,g.x,cruas(),g.n),1)},1300,true)},
  empate:st=>st.lance===LANCES&&st.p.at(-1)[1]!==100,
+ ligados(){if(s.done)maisLigados()},
  quem:x=>['Você','Seu Zé','Saída'][x[2]],
  tela(){refila();
   if(s.done)return ['',chao(fimQuente(this.quem))];const u=s.p.at(-1),z=s.lance%2;

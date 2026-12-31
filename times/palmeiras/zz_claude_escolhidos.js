@@ -179,10 +179,13 @@ const corAntes=c=>c>=80?'q4':c>=60?'q3':c>=40?'q2':c>=20?'q1':'q0';
 const lacuna=()=>'';
 const cor=c=>s.fila?'q'+nivel(c)+(c<-99?' larga':''):corAntes(c),nota=c=>s.fila?(c<0?'<i class="es-menos" role="img" aria-label="menos"></i>':'')+fmt(Math.abs(c)):c;
 // Termômetro, nota pela fila (29/12/2026): cada nota é de um jogador só. No empate da soma, vem antes o mais conhecido.
-const filaVale=()=>typeof duelo==='undefined'||!duelo||duelo.dia>=Date.parse('2026-12-30')/864e5?1:0;
+const filaVale=()=>2;
 // O Quente contra o Zé também, desde 30/12/2026 (zz_claude_quente_nota_unica.py). Partida já começada termina com a nota antiga. cruas: o calor de antes, para a conta do Seu Zé.
-const filaQuente=()=>(typeof duelo!=='undefined'&&duelo?duelo.dia>=Date.parse('2026-12-30')/864e5:mode!=='dia'||dateKey()>='2026-12-31')?1:0,cruas=()=>s.fila?s.p.map(x=>[x[0],x[1]===100?100:M.calor(D,x[0],g.x).c,x[2]]):s.p;
+const filaQuente=()=>2,cruas=()=>s.fila?s.p.map(x=>[x[0],x[1]===100?100:M.calor(D,x[0],g.x).c,x[2]]):s.p;
 let filaFeita=null;
+// Fila 2, desde 31/12/2026 (zz_claude_notas_sem_repetir.py): entra a busca inteira. Na 1, quem não pode ser o escondido ficava de fora, e a nota dele repetia a de alguém da fila.
+// A partida em andamento passa para ela ao abrir, com as notas refeitas; a terminada fica como estava.
+const refila=()=>{if(s.done||s.fila===2||!s.p)return;s.fila=2;s.p=s.p.map(x=>[x[0],valor(x[0]),...x.slice(2)]);save()};
 function fila(){
  const de=g.x+'|'+(s.regra||'');if(filaFeita?.de===de&&filaFeita.D===D)return filaFeita;
  const l=[];D.gente.forEach((p,i)=>{if(i!==g.x)l.push([i,M.calor(D,i,g.x,s.regra).m.reduce((t,x)=>t+x[0],0)])});
@@ -224,7 +227,7 @@ const termometro=jogo('termometro',true,n=>M.termometro(D,n),{nome:'Termômetro'
  melhor:()=>s.p.reduce((a,x)=>Math.max(a,x[1]),-1e9),
  linha(x,cl){return linha(x,s.pq.includes(x[0])?'<small>'+esc((M.calor(D,x[0],g.x).m[0]||[0,'Nada em comum'])[1])+'</small>':(s.pq.length<2?botao('dizer','Por quê?','text es-pq','',x[0]):'')+lacuna(x[0]),cl)},
  // O último palpite fica no alto, para não se perder numa lista comprida; os outros vão do mais quente ao mais frio.
- tela(){
+ tela(){refila();
   if(s.done)return ['',chao(fimQuente())];const u=s.p.at(-1),r=peloCalor(s.p.slice(0,-1));
   return [marcas(['Palpites',s.p.length,'gema'],['Melhor',s.p.length?nota(this.melhor()):'–'],['“Por quê?”',2-s.pq.length])+campo('',u?'Outro palpite':'Chute qualquer jogador'),
    u?chao(quentes([this.linha(u,'novo')])+(r.length?'<div class="es-rola">'+quentes(r.map(x=>this.linha(x,'')))+'</div>':''),'es-lista'):chao('<div class="es-comeco"><i class="es-verso">?</i><p>Sem pista nenhuma. O primeiro nome é por sua conta.</p></div>')]
@@ -245,7 +248,7 @@ const LANCES=16,contraZe=jogo('quente-contra-o-ze',true,n=>M.contra(D,n),{nome:'
  ze(){clearTimeout(this.pensa);this.pensa=espera(()=>{if(s.done||!(s.lance%2))return;this.joga(M.palpiteZe(D,g.x,cruas(),g.n),1)},1300,true)},
  empate:st=>st.lance===LANCES&&st.p.at(-1)[1]!==100,
  quem:x=>['Você','Seu Zé','Saída'][x[2]],
- tela(){
+ tela(){refila();
   if(s.done)return ['',chao(fimQuente(this.quem))];const u=s.p.at(-1),z=s.lance%2;
   return [marcas(['Seus palpites',8-Math.ceil(s.lance/2),'gema'],['Do Seu Zé',8-Math.floor(s.lance/2)])+campo('',z?'Vez do Seu Zé':'Sua vez: quem é?','',z),
    chao(ze(z?'Deixa eu ver…':u[2]===1?'Digo '+esc(soNome(u[0]))+'. Deu '+(s.fila?numero(u[1]):u[1])+'.':'Primeiro você. Eu aproveito.',z?'pensa':'normal')+'<div class="es-rola">'+quentes(peloCalor(s.p).map(x=>linha(x,'<small>'+this.quem(x)+'</small>'+lacuna(x[0]),x===u&&s.lance?'novo':'')))+'</div>','es-lista')]

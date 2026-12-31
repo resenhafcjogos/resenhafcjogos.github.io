@@ -322,11 +322,11 @@ const comZe={...comum,...porVez,id:'bingo-do-seu-ze',nome:'Bingo do Seu Zé',uni
  get versao(){return typeof mode!=='undefined'&&mode==='treino'?3:1},
  get chamada(){return zeComTempo()?'Feche 2 linhas antes dele: '+SEG_ZE+' segundos por bola.':'Feche 2 linhas antes do Seu Zé.'},
  regra:()=>'As bolas são as mesmas para os dois, em cartelas diferentes. Quem fechar duas linhas primeiro grita bingo. '+(zeComTempo()?'São '+SEG_ZE+' segundos por bola. ':'')+'Se você errar, o Seu Zé marca uma casa de graça.',
- get passos(){return ['As bolas são as mesmas para os dois, em cartelas diferentes. Toque num clube em que o jogador atuou ou deixe passar: tem bola que não serve em nenhuma casa.','Quem fechar duas linhas primeiro, deitadas ou em pé, grita bingo. Na mesma bola, a vez é sua.',...zeComTempo()?['São '+SEG_ZE+' segundos por bola. Zerou, ela passa sozinha, e o Seu Zé ainda joga na dele. Com o relógio parado, a bola fica escondida.','O Seu Zé sabe muito. Todo dia dá para ganhar dele, mas por poucas bolas.']:[],'Errou? O Seu Zé marca uma casa de graça.']},
+ get passos(){return ['As bolas são as mesmas para os dois, em cartelas diferentes. Toque num clube em que o jogador atuou ou deixe passar: tem bola que não serve em nenhuma casa.','Quem fechar duas linhas primeiro, deitadas ou em pé, grita bingo. Na mesma bola, a vez é sua. Se as bolas acabarem antes, ganha quem tiver mais linhas; linhas iguais, empate.',...zeComTempo()?['São '+SEG_ZE+' segundos por bola. Zerou, ela passa sozinha, e o Seu Zé ainda joga na dele. Com o relógio parado, a bola fica escondida.','O Seu Zé sabe muito. Todo dia dá para ganhar dele, mas por poucas bolas.']:[],'Errou? O Seu Zé marca uma casa de graça.']},
  teclado:solo.teclado,
  sortear:n=>desafio(1,n,doArquivo('bingo-do-seu-ze')),
  inicio(){Object.assign(s,{o:{},z:{},n:0,erros:0,jogadas:[],fala:'',humor:'normal',...(s.d[4]?{tempo:1,resta:M.REGRAS.b.tempo}:{})})},
- lado:()=>'<div class="bg-lado"><div class="bg-ze"><canvas width="48" height="48" data-ze="'+(s.done?(s.win?'triste':'ri'):s.humor||'normal')+'" aria-hidden="true"></canvas><p class="bg-balao" role="status">'+esc(s.fala||'Quem fechar duas linhas leva. Vamos?')+'</p></div>'+cartela(s.z,g.ze,false)+'</div>',
+ lado:()=>'<div class="bg-lado"><div class="bg-ze"><canvas width="48" height="48" data-ze="'+(s.done?(s.win?'triste':empatou()?'normal':'ri'):s.humor||'normal')+'" aria-hidden="true"></canvas><p class="bg-balao" role="status">'+esc(s.fala||'Quem fechar duas linhas leva. Vamos?')+'</p></div>'+cartela(s.z,g.ze,false)+'</div>',
  tela(){const chao='<div class="bg-chao">'+cartela(s.o,g.cartela)+this.lado()+'</div>';return s.done?['',chao+passados()]:['<div class="bg-mesa">'+(s.tempo?bolaComTempo():bola())+'<div class="bg-info">'+marcas(linhas(),2,'Você','verde')+marcas(linhas(s.z),2,'Seu Zé','rival')+'</div></div>'+recado(),chao+(s.tempo?tampa('São '+SEG_ZE+' segundos por bola. Zerou, ela passa sozinha, e o Seu Zé ainda joga.'):'')]},
  segue(n,j){
   s.n++;if(s.tempo)s.resta=M.REGRAS.b.tempo;
@@ -343,8 +343,9 @@ const comZe={...comum,...porVez,id:'bingo-do-seu-ze',nome:'Bingo do Seu Zé',uni
   else if(L.length&&l===1&&g.ze.some((_,q)=>falta(s.z,q))){s.fala='Tô por uma, hein!';s.humor='grita'}else if(!L.length)s.humor='pensa';
   L.forEach(q=>festa('ze',q))
  },
+ empate:st=>!!st.z&&linhas(st.z)<2&&linhas(st.o)===linhas(st.z),
  pontos:()=>Math.min(2,linhas()),quase:()=>linhas()===1&&g.cartela.some((_,i)=>falta(s.o,i)),letreiro:()=>linhas()+' a '+linhas(s.z),
- resultado(){const u=porUma();return s.win?['Bingo! O Seu Zé pagou.','Você fechou duas linhas em '+conta(s.n,'bola','bolas')+', '+comErro()+'.']:s.desistiu?['Você saiu da mesa.','O Seu Zé ficou com a cartela.']:['O Seu Zé gritou bingo.',u.length?'Você estava por uma: faltava '+lista(u.slice(0,3))+'.':'Foi em '+conta(s.n,'bola','bolas')+'. Você marcou '+conta(cheias(s.o),'casa','casas')+'.']},
+ resultado(){const u=porUma();return s.win?['Bingo! O Seu Zé pagou.','Você fechou duas linhas em '+conta(s.n,'bola','bolas')+', '+comErro()+'.']:s.desistiu?['Você saiu da mesa.','O Seu Zé ficou com a cartela.']:empatou()?['Ninguém gritou bingo.','As bolas acabaram com '+(linhas()?conta(linhas(),'linha','linhas')+' para cada um.':'os dois sem linha.')]:['O Seu Zé gritou bingo.',u.length?'Você estava por uma: faltava '+lista(u.slice(0,3))+'.':'Foi em '+conta(s.n,'bola','bolas')+'. Você marcou '+conta(cheias(s.o),'casa','casas')+'.']},
  partilha:()=>(s.win?'ganhei do Seu Zé em '+conta(s.n,'bola','bolas'):'o Seu Zé levou')+'\n'+quadrinhos()+'\nE você?'
 };
 // ---------- C: a esteira. O tempo é do primeiro da fila e só corre com a tela visível, sem janela aberta e depois do Começar.

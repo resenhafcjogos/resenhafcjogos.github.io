@@ -945,7 +945,7 @@ const cartaD=(id,i,extra='',cls='')=>'<button class="na-mao '+cls+'" data-a="'+(
 const domino={id:'domino-de-boteco',classe:'dv-b',nome:'Dominó de Boteco',versao:4,unidade:6,
  chamada:'Encaixe quem jogou no clube da ponta.',
  regra:'Encaixe quem jogou no clube de uma das pontas. Errou, recebe uma pedra do Seu Zé.',
- passos:['Escolha um jogador da sua mão e uma das duas pontas. Se ele jogou no clube da ponta, a pedra encaixa.','A pedra vira e mostra outro clube dele, que passa a ser a ponta nova: entre os oito clubes do dia, o que ele mais defendeu.','Errou? Você recebe uma pedra do Seu Zé e perde a vez. Para ele vale igual.','Não tem ninguém? Toque em Não tenho. Se tinha, recebe uma pedra também.','A mão do Seu Zé fica aberta. Pense na ponta que você deixa: se ele não souber fechar, erra e pega uma pedra sua.','Ganha quem ficar sem pedra. Se ninguém tiver o que jogar, ganha quem tem menos. No empate, a vitória é sua.'],
+ passos:['Escolha um jogador da sua mão e uma das duas pontas. Se ele jogou no clube da ponta, a pedra encaixa.','A pedra vira e mostra outro clube dele, que passa a ser a ponta nova: entre os oito clubes do dia, o que ele mais defendeu.','Errou? Você recebe uma pedra do Seu Zé e perde a vez. Para ele vale igual.','Não tem ninguém? Toque em Não tenho. Se tinha, recebe uma pedra também.','A mão do Seu Zé fica aberta. Pense na ponta que você deixa: se ele não souber fechar, erra e pega uma pedra sua.','Ganha quem ficar sem pedra. Se ninguém tiver o que jogar, ganha quem tem menos. Se os dois tiverem o mesmo tanto, é empate.'],
  fonte:'Só entram jogadores com carreira sem lacuna conhecida. O clube que a pedra mostra é passagem confirmada, com 10 jogos ou mais.',
  sortear:n=>{if(mode==='dia')return doCalendario(n);for(let t=0;;t++){const x=MDO.mesaB(D,MDO.sorte('treinoB',n,t));if(x)return x}},
  inicio(){s.e=MDO.inicioB(g);s.mao=null;s.log=[];s.fala='Pode começar, freguês. Hoje eu jogo de mão aberta.';s.humor='ri'},
@@ -1007,12 +1007,13 @@ const domino={id:'domino-de-boteco',classe:'dv-b',nome:'Dominó de Boteco',versa
  },
  zeVez(){if(s.done||s.e.vez!==1)return;const [id,p]=MDO.zeJoga(D,g,s.e);this.faz(1,id,p)},
  tecla(e){const n=+e.key;if(s.e.vez)return;if(n>=1&&n<=9)app.querySelectorAll('.na-mao')[n-1]?.click();else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();this.naPonta(+(e.key==='ArrowRight'))}else if(e.key.toLowerCase()==='n')this.naoTenho()},
+ empate:st=>!!st.e?.dele&&st.e.fim!=null&&st.e.mao.length===st.e.dele.length,
  pontos:()=>Math.max(0,6-s.e.mao.length),quase:()=>s.e.mao.length<=2,letreiro:()=>s.e.mao.length+' x '+s.e.dele.length,
  resultado(){
   const a=s.e.mao.length,b=s.e.dele.length;
   if(s.desistiu)return ['O Seu Zé levou essa','Você saiu com '+plural(a,'pedra','pedras')+' na mão, e ele com '+b+'.'];
   if(s.fechou==='bateu')return s.win?['O Seu Zé paga a rodada!','Você ficou sem pedra, e ele com '+b+'.']:['O Seu Zé bateu primeiro','Ele ficou sem pedra, e você com '+a+'.'];
-  return [s.win?'O Seu Zé paga a rodada!':'O Seu Zé levou essa',(s.fechou==='travou'?'A mesa travou: ninguém tinha o que jogar. ':'Acabaram as jogadas. ')+'Você com '+a+', ele com '+b+(a===b?'. Empate é seu.':'.')]
+  return [s.win?'O Seu Zé paga a rodada!':a===b?'Cada um paga a sua':'O Seu Zé levou essa',(s.fechou==='travou'?'A mesa travou: ninguém tinha o que jogar. ':'Acabaram as jogadas. ')+'Você com '+a+', ele com '+b+(a===b&&s.win?'. Empate é seu.':'.')]
  },
  partilha(){return '🍻 '+(s.win?'Ganhei do Seu Zé':'O Seu Zé ganhou')+', '+s.e.mao.length+' x '+s.e.dele.length+' pedras\n'+s.log.filter(x=>'erp'.includes(x)).map(x=>({e:'🟢',r:'🔴',p:'⚪'}[x])).join('')}
 };
@@ -1700,6 +1701,8 @@ return {
  // A regra inteira aparece até a primeira jogada; depois fica só a chamada.
  regra:()=>'<span class="longa">'+(typeof atual().regra==='function'?atual().regra():atual().regra)+'</span><span class="curta">'+atual().chamada+'</span>',
  // partilha: o resultado em texto. Sem uso desde 23/12/2026, quando o botão de mandar no grupo saiu de todos os jogos.
+ // Terminou igual: nem vitória nem derrota. Cada jogo que pode empatar diz quando foi (empate).
+ empate(i,st){try{return i>=PRIMEIRO&&!st.desistiu&&!!(deAntes(i,st)?.jogo||jogo(i)).empate?.(st)}catch{return false}},
  pontos:()=>atual().pontos(),quase:()=>atual().quase(),letreiro:()=>atual().letreiro(),resultado:()=>atual().resultado(),partilha:()=>atual().partilha(),
  fontes:()=>'<h3>Campo Minado, Gangorra, Dominó, Duvido!, Bastão e Truco</h3><p>Estes seis usam sempre os próprios dados, tirados da base histórica. No Campo Minado, casa segura é quem tem pelo menos 10 jogos confirmados no clube ou no país da pergunta, e bomba é quem tem a carreira sem lacuna conhecida e nenhum registro lá. Os gols e jogos da Gangorra e do Truco são o total do Transfermarkt em todas as competições, em passagens encerradas desde 2003, e nunca ficam abaixo da Wikipedia. No Duvido!, só serve quem tem passagem profissional confirmada com 10 jogos ou mais, e só está errado quem tem a carreira sem lacuna e nenhum vínculo com o clube ou o país do tema. No Passa o Bastão, nome digitado que a base não confirma não conta e não pune. O Seu Zé é um personagem inventado.</p><p>O Dominó de Boteco e o Efeito Dominó usam 374 jogadores e 20 clubes da base histórica. Só entra quem tem carreira sem lacuna conhecida e nenhum vínculo duvidoso com esses clubes. O clube que a pedra mostra é passagem confirmada, com 10 jogos ou mais.</p>'+outrasFontes.join('')
 }

@@ -138,7 +138,7 @@ const TEMPO_BO=15000,comTempo=()=>!(mode==='dia'&&key.slice(0,10)<'2026-12-24');
 const penal=jogo('bate-onde','bate',{nome:'Bate Onde?',unidade:0,medida:' gols',classe:'bate-onde',
  chamada:'Escolha o canto antes de ver os nomes.',
  regra:'Escolha o canto antes de ver os nomes. <b>É gol se você tocar em quem serve naquele canto; no ângulo, vale dois.</b> Cada batida põe mais dois nomes no canto. São <b>15 segundos</b> por cobrança.',
- passos:['O rival já bateu os cinco pênaltis dele. Faça mais gols do que ele.','Cada canto mostra o que pede e quantos nomes vão aparecer. Só um deles serve.','O meio pede uma coisa sobre o jogador no Santos; o rasteiro, duas; o ângulo, três. Os outros nomes falham em uma só. No ângulo, o gol vale dois.','Bateu num canto, ele fica mais difícil: entram mais dois nomes, e o pedido muda. Embaixo está o que vem depois. Planeje a ordem.','Uma vez por jogo, dá para fazer a paradinha: você já viu os nomes, desiste e troca de canto.','São 15 segundos por cobrança, contados de quando os nomes aparecem. Zerou, o goleiro pegou.','Empatou em cinco, vai para as alternadas: o rival bate primeiro.'],
+ passos:['O rival já bateu os cinco pênaltis dele. Faça mais gols do que ele.','Cada canto mostra o que pede e quantos nomes vão aparecer. Só um deles serve.','O meio pede uma coisa sobre o jogador no Santos; o rasteiro, duas; o ângulo, três. Os outros nomes falham em uma só. No ângulo, o gol vale dois.','Bateu num canto, ele fica mais difícil: entram mais dois nomes, e o pedido muda. Embaixo está o que vem depois. Planeje a ordem.','Uma vez por jogo, dá para fazer a paradinha: você já viu os nomes, desiste e troca de canto.','São 15 segundos por cobrança, contados de quando os nomes aparecem. Zerou, o goleiro pegou.','Empatou em cinco, vai para as alternadas: o rival bate primeiro. Cinco alternadas iguais, e a disputa termina empatada.'],
  teclado:'No computador: 1, 2 e 3 escolhem o canto; depois, os números escolhem o nome e P faz a paradinha.',
  fonte:'Todos passaram pelo Santos entre '+TIME.ini+' e '+TIME.fim+'. Anos, jogos, gols e títulos são das tabelas de cada temporada; companheiro e técnico, das fichas de jogo. O nome certo cumpre tudo com prova, e os outros com certeza falham em pelo menos uma condição.',
  inicio(){Object.assign(s,{vez:[0,0,0],lances:[],aberto:null,parou:null,ult:null})},
@@ -195,7 +195,8 @@ const penal=jogo('bate-onde','bate',{nome:'Bate Onde?',unidade:0,medida:' gols',
   s.lances.push(u);s.vez[c]++;s.aberto=null;s.ult=u;const f=this.fim();this.bola=[c,ok];salva();
   espera(()=>{this.bola=null;if(f!=null)return terminar(f===1);redesenhar('.bo-canto[data-v="'+c+'"]')},f==null?1050:1500)
  },
- // null = segue; 1 = ganhou; 0 = perdeu
+ empate(st){return !!st.empate||st===s&&s.lances.length>=M.FUNDO&&this.gols()===this.rival()},
+ // null = segue; 1 = ganhou; 0 = não ganhou
  fim(){
   const n=s.lances.length,eu=this.gols(),r=g.rival.reduce((a,b)=>a+b,0);
   if(n<=5){if(eu>r)return 1;if(eu+2*(5-n)<r)return 0;return n<5||eu===r?null:0}
@@ -204,7 +205,7 @@ const penal=jogo('bate-onde','bate',{nome:'Bate Onde?',unidade:0,medida:' gols',
  ficha(a){const x=this.q(Math.floor(a/100),a%100);fichaCarreira(x.certo,x.pede.map(c=>c[0]))},
  tecla(e){const q=+e.key;if(s.aberto==null){if(q>=1&&q<=3)this.canto(q-1)}else if(q>=1&&q<=9)this.chutar(q-1);else if(e.key.toLowerCase()==='p')this.paradinha()},
  pontos(){return this.gols()},quase(){return this.rival()-this.gols()<=1},letreiro(){return this.gols()+' a '+this.rival()},
- resultado(){const eu=this.gols(),r=this.rival(),a=s.lances.length>5?' nas alternadas':'';return s.win?[s.lances.every(x=>x[3])?'Não perdeu nenhum!':'Classificado!',eu+' a '+r+a+'.']:[s.desistiu?'Partida encerrada.':'O goleiro levou a melhor.',eu+' a '+r+' para o rival'+a+'.']},
+ resultado(){const eu=this.gols(),r=this.rival(),a=s.lances.length>5?' nas alternadas':'';return s.win?[s.lances.every(x=>x[3])?'Não perdeu nenhum!':'Classificado!',eu+' a '+r+a+'.']:[s.desistiu?'Partida encerrada.':empatou()?'Ninguém errou sozinho.':'O goleiro levou a melhor.',eu+' a '+r+(empatou()?'':' para o rival')+a+'.']},
  partilha(){return (s.win?'Ganhei':'Perdi')+' por '+this.gols()+' a '+this.rival()+(s.lances.length>5?' nas alternadas':'')+'\n'+s.lances.map(x=>(x[3]?x[0]===2?'⚽⚽':'⚽':'🧤')+SETA[x[0]]).join(' ')}
 });
 Novos.juntar([avessas,penal],'<h3>Grid às Avessas e Bate Onde?</h3><p>Só com quem jogou no Santos de '+TIME.ini+' a '+TIME.fim+'. No lugar dos clubes entram critérios: década, ano, título, técnico, companheiro, posição, marca, origem e os outros clubes grandes da carreira. Anos, jogos, gols e títulos são das tabelas de cada temporada; companheiro e técnico só contam com ficha de jogo que prove. Quem está em dúvida num critério não aparece naquele desafio.</p>')

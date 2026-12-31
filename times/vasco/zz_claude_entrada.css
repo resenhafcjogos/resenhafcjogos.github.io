@@ -38,7 +38,7 @@ body[data-tela=inicio]{display:flex;flex-direction:column;min-height:100vh;min-h
 .fila .tile:nth-child(n).foi{background:var(--gema)}
 .fila .tile:nth-child(n) .pontos{display:flex;align-items:center;gap:8px;min-width:0;font:400 23px/1 var(--pintada)}.fila .tile:nth-child(n) .pontos .placa{height:40px;min-width:35px;font-size:27px}
 /* Ganhou ou perdeu: nos jogos que não têm conta de pontos. As cores são as do carimbo do fim. */
-.fila .tile:nth-child(n) .pontos .placa.ganhou{background:#1c8a45;color:#fff}.fila .tile:nth-child(n) .pontos .placa.perdeu{background:#d92c1f;color:#fff}
+.fila .tile:nth-child(n) .pontos .placa.ganhou{background:#1c8a45;color:#fff}.fila .tile:nth-child(n) .pontos .placa.perdeu{background:#d92c1f;color:#fff}.fila .tile:nth-child(n) .pontos .placa.empatou{background:var(--cal);color:var(--preto)}
 @media(hover:hover){.fila .tile:nth-child(n):hover{transform:none;background:var(--gema-clara);box-shadow:var(--sombra)}.fila .tile:nth-child(n).foi:hover{background:#ffd457}}
 .fila .tile:nth-child(n):active{transform:translate(2px,3px);box-shadow:1px 1px 0 #0005}
 /* O último cartão do grupo estica até o fim da fileira, para nenhuma ficar aberta. */

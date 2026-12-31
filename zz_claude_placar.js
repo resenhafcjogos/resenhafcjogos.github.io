@@ -17,20 +17,23 @@ function mosaico(cv,W,H,pintar,cor){
 }
 const letreiro=(txt,cor)=>(c,W,H)=>{let f=H*.98;do{c.font='900 '+f+'px Londrina,"Arial Narrow",sans-serif';f-=.5}while(c.measureText(txt).width>W*.86&&f>6);c.fillStyle=cor;c.textAlign='center';c.textBaseline='middle';c.fillText(txt,W/2,H*.56)};
 // Mosaico do fim de jogo, com o placar da pessoa: verde na vitória, vermelho na derrota, mesmo quando faltou pouco.
-function mosaicoDoFim(){const cv=$('#mosaico');if(!cv)return null;const r=cv.getBoundingClientRect();if(!r.width)return null;const H=estreita()?18:24;return mosaico(cv,Math.round(r.width/r.height*H),H,letreiro(placarFinal(),'#fff7dc'),{venceu:'#1c8a45',perdeu:'#b3261e',encerrou:'#66635c'}[veredito()[0]])}
+function mosaicoDoFim(){const cv=$('#mosaico');if(!cv)return null;const r=cv.getBoundingClientRect();if(!r.width)return null;const H=estreita()?18:24;return mosaico(cv,Math.round(r.width/r.height*H),H,letreiro(placarFinal(),'#fff7dc'),{venceu:'#1c8a45',perdeu:'#b3261e',encerrou:'#66635c',empatou:'#66635c'}[veredito()[0]])}
 
 // ---------- fim de jogo: vitória, quase e derrota têm frase, cor e movimento próprios
 const placarFinal=()=>nv?Novos.letreiro():s.points+' de '+units[k];
-const resultado=()=>s.win?'ganhou':nv?(Novos.quase()?'quase':'perdeu'):[.75,.8,2,.8,2,.6,.5,2][k]<=s.points/units[k]?'quase':'perdeu';
+// Terminou igual, contra o Seu Zé, contra o rival do 1x1 ou a dois no celular. No 1x1 quem diz é o Contra (s.empate).
+const empatou=()=>!!s?.done&&!s.win&&!s.desistiu&&(!!s.empate||nv&&!s.c?.wo&&!(typeof duelo!=='undefined'&&duelo?.contra)&&Novos.empate(k,s));
+const resultado=()=>s.win?'ganhou':empatou()?'empatou':nv?(Novos.quase()?'quase':'perdeu'):[.75,.8,2,.8,2,.6,.5,2][k]<=s.points/units[k]?'quase':'perdeu';
 // O sinal de ganhou ou perdeu, igual em todos os jogos: a palavra na placa, a cor da barra e o carimbo no meio da tela. A dois ou em grupo não há quem perca pela casa: só acabou.
 const adversarios=()=>nv&&(!!s.dois||s.e?.m==='dois'||Novos.grupo(k));
-const veredito=()=>adversarios()?['encerrou','Fim de jogo']:s.win?['venceu','Ganhou!']:s.estourou?['perdeu','Tempo!']:s.desistiu?['perdeu','Desistiu']:['perdeu','Perdeu'];
+const veredito=()=>empatou()?['empatou','Empate']:adversarios()?['encerrou','Fim de jogo']:s.win?['venceu','Ganhou!']:s.estourou?['perdeu','Tempo!']:s.desistiu?['perdeu','Desistiu']:['perdeu','Perdeu'];
+const IGUAL_FIM='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 17h34M7 31h34" stroke="currentColor" stroke-width="9"/></svg>';
 const TACA_FIM='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13 6h22v13q0 11-11 11T13 19Z" fill="currentColor"/><path d="M13 10H6q0 11 9 12M35 10h7q0 11-9 12" fill="none" stroke="currentColor" stroke-width="4"/><path d="M21 29h6v7h7v6H14v-6h7Z" fill="currentColor"/></svg>',XIS_FIM='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 10 38 38M38 10 10 38" stroke="currentColor" stroke-width="9" stroke-linecap="square"/></svg>';
 // Fica pouco mais de um segundo e meio, não segura nenhum toque e sai no primeiro.
 function carimboDoFim(){
  const jogo=app.querySelector('.game.fim'),[cl,txt]=veredito();if(!jogo)return;
  document.querySelector('.carimbo-fim')?.remove();
- const c=document.createElement('div');c.className='carimbo-fim '+cl;c.setAttribute('aria-hidden','true');c.innerHTML='<div>'+(cl==='venceu'?TACA_FIM:cl==='perdeu'?XIS_FIM:'')+'<b>'+txt+'</b></div>';jogo.append(c);
+ const c=document.createElement('div');c.className='carimbo-fim '+cl;c.setAttribute('aria-hidden','true');c.innerHTML='<div>'+(cl==='venceu'?TACA_FIM:cl==='perdeu'?XIS_FIM:cl==='empatou'?IGUAL_FIM:'')+'<b>'+txt+'</b></div>';jogo.append(c);
  const p=c.firstChild,parado=matchMedia('(prefers-reduced-motion:reduce)').matches;let foi=false;
  p.animate(parado?[{opacity:0},{opacity:1}]:cl==='venceu'?[{transform:'translateY(-70px) scale(.6) rotate(-10deg)',opacity:0},{transform:'translateY(0) scale(1.1) rotate(-2deg)',opacity:1,offset:.6},{transform:'none',opacity:1}]:[{transform:'scale(1.7)',opacity:0},{transform:'scale(.96)',opacity:1,offset:.6},{transform:'none',opacity:1}],{duration:parado?120:300,easing:'ease-out'});
  const sai=()=>{if(foi)return;foi=true;removeEventListener('pointerdown',sai,true);removeEventListener('keydown',sai,true);clearTimeout(t);c.animate([{opacity:1},{opacity:0}],{duration:parado?120:200,fill:'forwards'}).finished.then(()=>c.remove(),()=>c.remove())},t=setTimeout(sai,1700);

@@ -6,6 +6,7 @@ window.SELOS_SABER={"rede":"<path d=\"M12 12H108V62C108 88 86 104 60 115 34 104 
 (()=>{
 'use strict';
 const TIME=window.MEU_TIME_SITE||typeof PERIODO!=='undefined',EU=!!window.MODO_EUROPEU,BR=!TIME&&!EU;
+const MARCANTE=20819; // 01/01/2027: Só Pela Escalação só com jogos marcantes
 const PRIMEIRO_DIA=20814,DIAS=400; // 27/12/2026
 const META=[
  ['cai-na-rede','rede','Cai na Rede','Em que lugar o clube terminou?',' na rede'],
@@ -49,7 +50,7 @@ RFC.arrasta=(X,solta)=>{const raiz=X.cena.getRootNode();X.cena.querySelectorAll(
 const porExtenso=({clubes:C,paises:A,fontes:U,nomes:J,partidas:P})=>P.map(([c,d,a,b,x,y,fora,u,p,l])=>[c,+d.slice(0,4),'',d,C[a],C[b],[x,y],'',C[fora?b:a],l.map(i=>[J[i],i]),U[u],A[p],A[p]]);
 function abreMundo(){
  // se outro destes jogos abriu primeiro, as partidas a mais ainda não tinham baixado: refaz
- if(mundo&&(mundo.raiz.ANTIGAS||!window.DADOS_NOVOS['partidas-escalado']))return mundo;const N=window.DADOS_NOVOS,D=N['motores-saber-dados'],raiz={...D,CONF:{...D.CONF}};
+ const N=window.DADOS_NOVOS,MARCANTES=N['motores-saber-marcantes'];if(mundo&&(mundo.raiz.ANTIGAS||!N['partidas-escalado'])){mundo.raiz.MARCANTES??=MARCANTES;return mundo}const D=N['motores-saber-dados'],raiz={...D,MARCANTES,CONF:{...D.CONF}};
  // Só Pela Escalação: as partidas a mais entram depois das de sempre, para nenhum número antigo mudar.
  const mais=N['partidas-escalado'];if(mais){raiz.ANTIGAS=D.PARTIDAS.length;raiz.PARTIDAS=[...D.PARTIDAS,...(Array.isArray(mais)?mais:porExtenso(mais))]}
  if(typeof PERIODO!=='undefined'&&!PERIODO.tudo)Object.assign(raiz.CONF,{ini:PERIODO.ini,fim:PERIODO.fim});
@@ -70,12 +71,12 @@ function X(id){let x=abertas.get(s);if(x)return x;const dono=s,{G,def}=mundo,viv
 const topo=x=>x.def.topo?'<div class="sb-topo">'+x.def.topo(x).replaceAll('class="placar"','class="sb-p"')+'</div>':'';
 const FALTA={rede:'Este jogo usa o Brasileirão de pontos corridos, de 2006 para cá, e precisa de pelo menos cinco anos.',resto:'Faltam jogos ou fichas neste período para montar este desafio.'};
 const jogo=([id,m,nome,chamada,medida])=>({id,nome,versao:1,unidade:0,medida,chamada,classe:'sb-jogo sb-'+m,passos:PASSOS[m],
- arquivos:[...(BR?['saber-'+m]:[]),...(m==='escalado'&&!TIME?['partidas-escalado']:[]),'motores-saber-dados','motores-saber','motores-saber-telas'],
+ arquivos:[...(BR?['saber-'+m]:[]),...(m==='escalado'?['motores-saber-marcantes',...(TIME?[]:['partidas-escalado'])]:[]),'motores-saber-dados','motores-saber','motores-saber-telas'],
  regra(){return mundo?.def[m]?.regra||chamada},
  fonte:()=>mundo?.def[m]?.dados||'Os dados e as fontes de cada resposta aparecem no fim da partida.',
- sortear(n){const w=abreMundo();if(!w.def[m])return{falta:1};if(m==='escalado'&&mode==='dia'&&!s.e)s.ano=n<PRIMEIRO_DIA+2?0:2;if(BR&&mode==='dia'){const d=window.DADOS_NOVOS['saber-'+m];return m==='cao'?w.G.cao.gera(w.sorte('cao'+d.sementes[((n-PRIMEIRO_DIA)%DIAS+DIAS)%DIAS])):d.dias[((n-PRIMEIRO_DIA)%DIAS+DIAS)%DIAS]}if(m!=='escalado')return w.G[m].gera(w.sorte(id+'-'+n));
-  // s.ano: 0, a regra do começo; 1, seis jogos do mesmo ano; 2, seis jogos do mesmo time em anos vizinhos; 3, a mesma no Europeu, já com as partidas das ligas. Quem já abriu nome ou rasgou ingresso termina como começou.
-  const e=s.e,virgem=!e||mode==='treino'&&!(typeof duelo!=='undefined'&&duelo)&&!s.done&&!e.fim&&!e.h.length&&!e.x.length&&e.ab===1;if(virgem&&mode!=='dia'){s.ano=EU?3:2;if(e)e.m=14}return w.G[m].gera(w.sorte(id+'-'+n),null,s.ano)},
+ sortear(n){const w=abreMundo();if(!w.def[m])return{falta:1};if(m==='escalado'&&mode==='dia'&&!s.e)s.ano=n>=MARCANTE?4:n<PRIMEIRO_DIA+2?0:2;if(BR&&mode==='dia'){const d=window.DADOS_NOVOS['saber-'+m];return m==='cao'?w.G.cao.gera(w.sorte('cao'+d.sementes[((n-PRIMEIRO_DIA)%DIAS+DIAS)%DIAS])):d.dias[((n-PRIMEIRO_DIA)%DIAS+DIAS)%DIAS]}if(m!=='escalado')return w.G[m].gera(w.sorte(id+'-'+n));
+  // s.ano: 0, a regra do começo; 1, seis jogos do mesmo ano; 2, seis jogos do mesmo time em anos vizinhos; 3, a mesma no Europeu, já com as partidas das ligas; 4, a 2 só com jogos marcantes, desde 01/01/2027 no dia e no 1x1. Quem já abriu nome ou rasgou ingresso termina como começou.
+  const e=s.e,virgem=!e||mode==='treino'&&!(typeof duelo!=='undefined'&&duelo)&&!s.done&&!e.fim&&!e.h.length&&!e.x.length&&e.ab===1;if(virgem&&mode!=='dia'){s.ano=typeof duelo!=='undefined'&&duelo&&duelo.dia<MARCANTE?EU?3:2:4;if(e)e.m=14}return w.G[m].gera(w.sorte(id+'-'+n),null,s.ano)},
  inicio(){s.e=g.falta?{fim:''}:mundo.G[m].ini(g,s.ano!==0)},
  tela(){if(g.falta)return['',s.done?'':'<div class="sb-falta"><p>'+(FALTA[m]||FALTA.resto)+'</p><p>Troque o período na tela dos jogos.</p></div>'];
   if(s.done&&!s.e.fim)s.e.fim=s.win?'ganhou':s.desistiu?'desistiu':'perdeu';return[s.done?'':topo(X(m)),'<div class="sb-casa"></div>']},

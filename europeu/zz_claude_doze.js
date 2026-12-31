@@ -63,8 +63,8 @@ const jogo=(id,o)=>Object.assign({quase:()=>false,medida:' pontos',unidade:0,toq
   if(isHB&&byId[i])return profile(i);
   const j=M.J[i];openBox(esc(j[0]),fotoFicha(i,j[0],[idadeDe(i),j[9]&&'nascido em '+esc(j[9])].filter(Boolean).join(', '),'h')+(j[2]?'<p>Maior venda: '+venda(i)+' ('+vendaTxt(i)+').</p>':'')+'<p>A ficha completa está na base.</p>')
  },
- pontos(){return o.pontos(est())},quase(){return !!o.quase?.(est())},letreiro(){return o.letreiro(est())},
- resultado(){const e=est();return e.m==='dois'?[e.fim==='desistiu'?'Partida encerrada.':e.fim==='ganhou'?'Jogador 1 venceu':'Jogador 2 venceu',o.conta(e)]:[o.titulo(e),o.conta(e)]},
+ pontos(){return o.pontos(est())},empate:st=>!!o.empate?.(st.e||{}),quase(){return !!o.quase?.(est())},letreiro(){return o.letreiro(est())},
+ resultado(){const e=est();return e.m==='dois'?[e.fim==='desistiu'?'Partida encerrada.':o.empate?.(e)?'Ninguém levou':e.fim==='ganhou'?'Jogador 1 venceu':'Jogador 2 venceu',o.conta(e)]:[o.titulo(e),o.conta(e)]},
  partilha(){const e=est();return (e.fim==='desistiu'?'Desisti. ':'')+G().texto(g,e)}
 });
 const conta=(um,varios)=>st=>st.points===1?' '+um:' '+varios,DOIS=[['normal','Seu Zé'],['dois','Dois no celular']];
@@ -305,7 +305,7 @@ const pilha=(e,p,a)=>{const m=e.mt[p],t=m.at(-1);return (a?'<button type="button
 // "no Milan de 2003 a 2009": os clubes em que os dois jogaram juntos, no máximo dois.
 const juntos=l=>junta(l.slice().sort((a,b)=>b[2]-b[1]-a[2]+a[1]).slice(0,2).map(x=>art(timeDe(x[0]),'no')+(x[1]===x[2]?' em '+x[1]:' de '+x[1]+' a '+x[2])));
 const rouba=jogo('rouba-monte',{nome:'Rouba-Monte',chamada:'O monte é seu até alguém mostrar um companheiro.',regra:'Junte dois que <b>jogaram juntos no mesmo time</b>. Se bater com a carta de cima do rival, leve o monte dele.',
- passos:['Escolha uma carta da mão e junte a uma da mesa que <b>jogou com ele no mesmo time, na mesma época</b>. As duas vão para o seu monte, com a sua por cima.','Se a sua carta jogou junto com a carta de cima do monte do Zé, <b>roube o monte inteiro</b>. Ele pode fazer o mesmo com você.','Cada carta tem poucos companheiros no baralho. As cartas do Zé ficam abertas: veja o que ele pode roubar antes de jogar. Errou, a carta fica na mesa. Ganha o maior monte.'],
+ passos:['Escolha uma carta da mão e junte a uma da mesa que <b>jogou com ele no mesmo time, na mesma época</b>. As duas vão para o seu monte, com a sua por cima.','Se a sua carta jogou junto com a carta de cima do monte do Zé, <b>roube o monte inteiro</b>. Ele pode fazer o mesmo com você.','Cada carta tem poucos companheiros no baralho. As cartas do Zé ficam abertas: veja o que ele pode roubar antes de jogar. Errou, a carta fica na mesa. Ganha o maior monte; montes iguais, empate.'],
  fonte:'Vale qualquer clube do mundo; seleção não conta. Juntos quer dizer: os dois com jogo pelo time na mesma temporada, ou dois anos ou mais em comum no clube. Dupla em dúvida nunca aparece no mesmo baralho.',
  topo:e=>quadro('Você',placa(e.mt[0].length,'gema'),'x',placa(e.mt[1].length),'Zé')+recado(e.vez?'Seu Zé está pensando...':'Restam '+(g.c.length-e.k)+' no baralho.'),
  tela(e){
@@ -326,7 +326,8 @@ const rouba=jogo('rouba-monte',{nome:'Rouba-Monte',chamada:'O monte é seu até 
  pegar(i){ui.sel=ui.sel===i?null:i;redesenhar()},
  soltar(t){if(ui.sel==null)return toast('Escolha primeiro uma carta da sua mão');this.vai(ui.sel,t)},
  monte(){this.soltar('monte')},juntar(i){this.soltar(i)},deixar(){this.soltar(null)},
- titulo:e=>e.fim==='ganhou'?'O monte é seu!':e.fim==='desistiu'?'Entregou o monte':e.emp?'Empate não leva':'Seu Zé levou o monte',
+ empate:e=>!!e.emp,
+ titulo:e=>e.fim==='ganhou'?'O monte é seu!':e.fim==='desistiu'?'Entregou o monte':e.emp?'Montes iguais':'Seu Zé levou o monte',
  conta:e=>e.mt[0].length+' x '+e.mt[1].length+'. Você roubou '+e.rb[0]+' e foi roubado '+e.rb[1]+'.',
  fim:()=>'<h3>Quem jogou com quem neste baralho</h3>'+lista(g.c,i=>['jogou com',junta(g.c.filter(x=>x!==i&&G().bate(i,x)).map(x=>esc(nome(x))))||'ninguém daqui']),
  pontos:e=>e.mt[0].length,medida:conta('carta','cartas'),quase:e=>e.fim==='perdeu'&&e.mt[1].length-e.mt[0].length<=2,letreiro:e=>e.mt[0].length+' x '+e.mt[1].length
@@ -338,7 +339,7 @@ const quem=(e,q)=>e.m==='dois'?'Jogador '+(q+1):q?'Seu Zé':'Você';
 const somaJ=l=>l.reduce((a,i)=>a+G().jogos(i),0);
 const chapa=(e,l,q,v)=>'<div class="dz-chapa'+(v?' dz-vez':'')+'"><h3><span>'+quem(e,q)+'</span><span>'+somaJ(l)+'</span></h3><div>'+l.map(i=>'<span><span>'+esc(nome(i))+'</span><b>'+G().jogos(i)+'</b></span>').join('')+'</div></div>';
 const parImpar=jogo('par-ou-impar',{nome:'Par ou Ímpar',modos:DOIS,chamada:'Escolha de time na pelada: só vale pegar quem está na ponta da fila.',regra:'Pegue sempre de uma <b>ponta</b>. Vence o time com mais jogos de Champions.',
- passos:['Oito jogadores em fila. Na sua vez, pegue o da ponta de cima ou o da ponta de baixo, os dois em amarelo.','Ao pegar um, você abre o próximo para o rival. Às vezes vale levar o pior.','Vence a fila quem somar mais <b>jogos de Champions na carreira</b>. Ganha quem levar duas de três filas.'],
+ passos:['Oito jogadores em fila. Na sua vez, pegue o da ponta de cima ou o da ponta de baixo, os dois em amarelo.','Ao pegar um, você abre o próximo para o rival. Às vezes vale levar o pior.','Vence a fila quem somar mais <b>jogos de Champions na carreira</b>. Ganha quem levar duas de três filas. Se no fim os dois tiverem o mesmo tanto, é empate.'],
  fonte:'Jogos na Champions League, na conta do Transfermarkt. Só entra quem jogou pelo menos 20 e já saiu dos clubes da Europa, para o número não mudar no meio da temporada.',
  topo:e=>quadro('Filas',placa(e.res.filter(z=>z[0]>z[1]).length,'gema'),'x',placa(e.res.filter(z=>z[1]>z[0]).length))+recado(e.pausa?'Fila encerrada.':e.vez?e.m==='ze'?'Seu Zé está escolhendo...':'Vez do Jogador 2.':e.m==='ze'?'Sua vez.':'Vez do Jogador 1.'),
  tela(e){
@@ -349,7 +350,8 @@ const parImpar=jogo('par-ou-impar',{nome:'Par ou Ímpar',modos:DOIS,chamada:'Esc
  depois(e){if(e.m==='ze'&&e.vez&&!e.pausa)zePensa(1050,()=>this.pegar(G().ze(s.e)))},
  pegar(x){if(jogar(x))segue()},
  proxima(){if(!s.e.pausa)return;G().segue(g,s.e);segue('[data-a="pegar"]')},
- titulo:e=>e.fim==='ganhou'?'Seu time é melhor!':e.fim==='desistiu'?'Foi jogar no gol':'Seu Zé escolheu melhor',
+ empate:e=>e.res?.length===3&&!e.res.reduce((a,z)=>a+Math.sign(z[0]-z[1]),0),
+ titulo:e=>e.fim==='ganhou'?'Seu time é melhor!':e.fim==='perdeu'&&parImpar.empate({e})?'Times do mesmo nível':e.fim==='desistiu'?'Foi jogar no gol':'Seu Zé escolheu melhor',
  conta:e=>e.res.map(z=>z[0]+' x '+z[1]).join(' · ')||'Nenhuma fila completa.',
  fim:e=>g.F.map((f,n)=>{const z=e.res[n];return '<h3>Fila '+(n+1)+(z?': '+z[0]+' x '+z[1]:': não foi jogada')+'</h3>'+lista(f,i=>['',G().jogos(i)+' jogos',z?z[2].includes(i)?'certo':'errado':''])}).join('')+'<p class="dz-legenda">Em verde, os do '+(e.m==='dois'?'Jogador 1':'seu time')+'; em vermelho, os do rival.</p>',
  pontos:e=>e.res.filter(z=>z[0]>z[1]).length,medida:conta('fila','filas'),quase:e=>e.fim==='perdeu'&&e.res.some(z=>z[0]>z[1]),letreiro:e=>e.res.filter(z=>z[0]>z[1]).length+' x '+e.res.filter(z=>z[1]>z[0]).length

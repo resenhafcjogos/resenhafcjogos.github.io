@@ -203,13 +203,15 @@ const FAIXA=['fino','médio','gordo'];
 const envelope=jogo('envelope-fechado','envelope',{nome:'Envelope Fechado',unidade:0,medida:' gols',
  chamada:'Cem moedas para comprar os artilheiros.',
  regra:'Você tem 100 moedas e cada jogador tem um preço. <b>Compre quem fez mais gols pelo Atlético-MG.</b> Quem você não comprar fica com o rival.',
- passos:['Os gols são os que cada um fez pelo Atlético-MG, em todas as passagens. O número está dentro do envelope.','Toque em Comprar para levar e toque de novo para devolver.','Pronto? Abra os envelopes. Se os seus fizeram mais gols que os do rival, você ganha. Empate é do rival.','Perdeu? Tem mais uma chance, já sabendo os gols de quem você comprou.'],
+ passos:['Os gols são os que cada um fez pelo Atlético-MG, em todas as passagens. O número está dentro do envelope.','Toque em Comprar para levar e toque de novo para devolver.','Pronto? Abra os envelopes. Se os seus fizeram mais gols que os do rival, você ganha. Gols iguais, empate.','Não ganhou? Tem mais uma chance, já sabendo os gols de quem você comprou.'],
  teclado:'No computador: teclas 1 a 6 compram ou devolvem, e Enter abre os envelopes.',
  fonte:'Gols e jogos pelo Atlético-MG em todas as competições, nas fichas de jogo. Quem ainda está no clube conta até os últimos jogos da base.',
  // O preço é um a mais que o lance do rival no sorteio. s.lances guarda o preço de quem foi comprado e zero nos outros.
  inicio(){Object.assign(s,{lances:Array(6).fill(0),rodadas:[]})},
  soma:l=>l.reduce((a,b)=>a+b,0),preco:i=>g.lances[i]+1,sobra(){return M.MOEDAS-this.soma(s.lances)},
  ganhou(l){const [a,b]=M.placarEnv(g,l);return a>b},
+ // Só a última compra decide: igual na primeira, ainda há a segunda chance.
+ empate(st){if(st.empate)return true;if(st!==s||s.rodadas.length<M.PROPOSTAS)return false;const [a,b]=this.somas();return a===b},
  // Os gols aparecem no fim e, na segunda chance, em quem foi comprado na primeira.
  aberto(i){const n=this.abrindo==null?s.rodadas.length:s.rodadas.length-1;return s.done||s.rodadas.slice(0,n).some(l=>l[i])||this.abrindo>=i&&s.lances[i]>0},
  barra(){
@@ -255,7 +257,7 @@ const envelope=jogo('envelope-fechado','envelope',{nome:'Envelope Fechado',unida
  },
  somas:()=>M.placarEnv(g,s.rodadas.at(-1)||s.lances),
  pontos(){return s.rodadas.length?this.somas()[0]:0},quase(){const [a,b]=this.somas();return s.rodadas.length>0&&b-a<=20},letreiro(){return s.rodadas.length?this.somas().join(' a '):'Fechado'},
- resultado(){const [a,b]=this.somas(),t='Seu time fez '+plural(a,'gol','gols')+'; o do rival, '+b+'.';return s.win?[s.rodadas.length===1?'Comprou bem de primeira!':'Virou na segunda chance!',t]:[s.desistiu?'Partida encerrada.':'O rival ficou com mais gols.',s.rodadas.length?t:'Você não abriu os envelopes.']},
+ resultado(){const [a,b]=this.somas(),t='Seu time fez '+plural(a,'gol','gols')+'; o do rival, '+b+'.';return s.win?[s.rodadas.length===1?'Comprou bem de primeira!':'Virou na segunda chance!',t]:[s.desistiu?'Partida encerrada.':empatou()?'Os dois times fizeram o mesmo.':'O rival ficou com mais gols.',s.rodadas.length?t:'Você não abriu os envelopes.']},
  partilha(){return (s.win?'Ganhei do rival na '+(s.rodadas.length===1?'primeira compra':'segunda chance'):'Perdi para o rival')+'\n'+s.rodadas.map(l=>{const [a,b]=M.placarEnv(g,l);return '✉️ '+a+' x '+b+' em gols, '+plural(l.filter((x,i)=>x>g.lances[i]).length,'jogador','jogadores')}).join('\n')}
 });
 

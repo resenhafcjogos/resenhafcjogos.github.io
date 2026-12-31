@@ -144,16 +144,23 @@ const final=p=>TIME?p[3]:p[0]+p[1]+p[8];
 G.escalado={R:3,N:6,META:14,serve:TODAS.length>=12,marca:p=>p[3]+p[8],
  // a partida guarda a própria meta (s.m): as que começaram na regra antiga continuam valendo 19
  meta:s=>s.m||19,
+ // Desde 31/12/2026 (regra 4) só entram as partidas marcantes: motores-saber-marcantes.js. Nos times, período com menos de 40 completa com as de maior nota.
+ famosas(){if(this.fm)return this.fm;const {n=0,l=[]}=raiz.MARCANTES||{},de=new Map(TODAS.map(i=>[P()[i][3]+(TIME?'':P()[i][8]),i])),F=[];l.forEach((x,k)=>{if(de.has(x)&&(k<n||F.length<40))F.push(de.get(x))});return this.fm=F.sort((a,b)=>a-b)},
  // cinco ingressos errados para a partida i: o mesmo time, na menor janela de anos que der. Nunca dois jogos contra o mesmo rival na mesma copa do mesmo ano.
- vizinhos(i,r,ate,velhas){if(!porTime){porTime=new Map();for(const j of TODAS){const t=P()[j][8];porTime.has(t)?porTime.get(t).push(j):porTime.set(t,[j])}}
-  const p=P()[i],k=q=>q[0]+q[1]+rival(q),l=porTime.get(p[8]).filter(j=>j!==i&&!(velhas&&j>=raiz.ANTIGAS)&&k(P()[j])!==k(p)),cm=new Map(),em=j=>{if(!cm.has(j))cm.set(j,comum(p,P()[j]));return cm.get(j)};
+ vizinhos(i,r,ate,velhas,so){if(!porTime){porTime=new Map();for(const j of TODAS){const t=P()[j][8];porTime.has(t)?porTime.get(t).push(j):porTime.set(t,[j])}}
+  const p=P()[i],k=q=>q[0]+q[1]+rival(q),l=porTime.get(p[8]).filter(j=>j!==i&&!(velhas&&j>=raiz.ANTIGAS)&&!(so&&!so.has(j))&&k(P()[j])!==k(p)),cm=new Map(),em=j=>{if(!cm.has(j))cm.set(j,comum(p,P()[j]));return cm.get(j)};
   for(const[w,lim]of JANELAS.slice(0,ate)){const c=l.filter(j=>Math.abs(P()[j][1]-p[1])<=w&&em(j)<=lim);if(c.length<5)continue;
    // a partida certa pode ser a mais velha, a mais nova ou a do meio
    for(const a of r.mistura(Array.from({length:w+1},(_,x)=>p[1]-x))){const o=[],v=new Set();for(const j of r.mistura(c)){const q=P()[j];if(q[1]<a||q[1]>a+w||v.has(k(q)))continue;v.add(k(q));o.push(j);if(o.length===5)return o}}}return null},
  // De 29/12/2026 em diante (e em todo treino novo) os seis jogos são do mesmo ano sempre que há partidas para isso: saber em que ano alguém jogou não basta.
  fartas(){if(this.lf)return this.lf;const c=VALE.map(i=>{const p=P()[i],f=new Set([final(p)]);for(const j of VALE){const q=P()[j];if(q[1]===p[1]&&!f.has(final(q))&&p[9].filter(x=>q[9].some(z=>z[1]===x[1])).length<=7)f.add(final(q))}return f.size-1});
   for(let n=5;n>1;n--){const l=VALE.filter((_,k)=>c[k]>=n);if(l.length>=(TIME?30:100)||n===2&&l.length>=12)return this.lf=l}return this.lf=VALE},
- gera(r,fora,ano){const l=[],us=new Set(),DE=ano?this.fartas():VALE,ts=new Set();for(let k=0;k<3;k++){
+ // Partida certa e erradas saem das marcantes, do mesmo time e de até quatro anos de distância; só abre mais se não houver outro jeito.
+ marcantes(r,fora){const F=this.famosas(),so=new Set(F),anos=TODAS.map(i=>P()[i][1]),longe=Math.min(4,Math.floor((Math.max(...anos)-Math.min(...anos))/4)),l=[],us=new Set(),ts=new Set();
+  for(let k=0;k<3;k++)for(let z=0;z<1500;z++){const f=z<900&&F.length>=12,L=f?F:TODAS,i=L[r.i(L.length)],p=P()[i],a=this.marca(p);if(us.has(a)||us.has(final(p))||z<700&&fora&&(fora.has(a)||z<350&&fora.has('t'+p[8]))||z<500&&(TIME?l.some(x=>Math.abs(P()[x.i][1]-p[1])<longe):ts.has(p[8])))continue;
+   const v=this.vizinhos(i,r,z<600?7:99,false,f?so:null);if(!v)continue;us.add(a);us.add(final(p));ts.add(p[8]);l.push({i,o:r.mistura([i,...v])});break}
+  return l.length===3?{r:l}:null},
+ gera(r,fora,ano){if(ano===4){const x=this.marcantes(r,fora);if(x)return x;ano=K.modo==='eu'?3:2}const l=[],us=new Set(),DE=ano?this.fartas():VALE,ts=new Set();for(let k=0;k<3;k++){
    if(ano>=2){const eu2=ano===2&&K.modo==='eu',DAQUI=eu2?VALE:TODAS;let ok=0;for(let z=0;z<600&&!ok;z++){const i=DAQUI[r.i(DAQUI.length)],p=P()[i],a=this.marca(p);if(us.has(a)||us.has(final(p))||z<400&&fora&&(fora.has(a)||z<200&&fora.has('t'+p[8]))||z<300&&(TIME?l.some(x=>Math.abs(P()[x.i][1]-p[1])<4):ts.has(p[8])))continue;
      // regra 3: a mesma, com as partidas das ligas europeias. A regra 2 do Europeu, de poucos anos vizinhos, só vale para quem já estava no meio dela
      const v=this.vizinhos(i,r,eu2||z>=240?99:z<80?3:z<160?5:8,eu2);if(!v)continue;us.add(a);us.add(final(p));ts.add(p[8]);l.push({i,o:r.mistura([i,...v])});ok=1}if(ok)continue}

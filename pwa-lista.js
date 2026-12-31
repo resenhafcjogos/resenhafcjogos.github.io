@@ -1,5 +1,5 @@
 self.PACOTE={
- "versao": "1a35d595b07845bdfe",
+ "versao": "1bc189e9fcf41927a7",
  "arquivos": [
   "app-180.png",
   "app-192.png",
@@ -132,6 +132,7 @@ self.PACOTE={
   "zz_claude_novos/motores-escolhidos.js",
   "zz_claude_novos/motores-infiltrado.js",
   "zz_claude_novos/motores-saber-dados.js",
+  "zz_claude_novos/motores-saber-marcantes.js",
   "zz_claude_novos/motores-saber-telas.js",
   "zz_claude_novos/motores-saber.js",
   "zz_claude_novos/motores-seis.js",
@@ -190,5 +191,5 @@ self.PACOTE={
   "zz_claude_temas.js",
   "zz_claude_visitas.js"
  ],
- "bytes": 23906656
+ "bytes": 23924717
 };

@@ -725,7 +725,7 @@ const cartaD=(id,i,extra='',cls='')=>'<button class="na-mao '+cls+'" data-a="'+(
 const domino={id:'domino-de-boteco',arquivos:['domino-de-boteco','fatos-flu'],classe:'dv-b',nome:'Dominó de Boteco',versao:4,unidade:6,
  chamada:'Encaixe quem serve na ponta.',
  regra:'Encaixe quem serve em uma das pontas: um ano, um técnico, um companheiro, um título. Errou, recebe uma pedra do Seu Zé.',
- passos:['Escolha um jogador da sua mão e uma das duas pontas. Se ele serve no que a ponta pede, a pedra encaixa.','A pedra vira e mostra a ponta nova: a próxima da fila Pontas de hoje em que ele também serve, sempre para a direita, dando a volta.','Errou? Você recebe uma pedra do Seu Zé e perde a vez. Para ele vale igual.','Não tem ninguém? Toque em Não tenho. Se tinha, recebe uma pedra também.','A mão do Seu Zé fica aberta. Pense na ponta que você deixa: se ele não souber fechar, erra e pega uma pedra sua.','Ganha quem ficar sem pedra. Se ninguém tiver o que jogar, ganha quem tem menos. No empate, a vitória é sua.'],
+ passos:['Escolha um jogador da sua mão e uma das duas pontas. Se ele serve no que a ponta pede, a pedra encaixa.','A pedra vira e mostra a ponta nova: a próxima da fila Pontas de hoje em que ele também serve, sempre para a direita, dando a volta.','Errou? Você recebe uma pedra do Seu Zé e perde a vez. Para ele vale igual.','Não tem ninguém? Toque em Não tenho. Se tinha, recebe uma pedra também.','A mão do Seu Zé fica aberta. Pense na ponta que você deixa: se ele não souber fechar, erra e pega uma pedra sua.','Ganha quem ficar sem pedra. Se ninguém tiver o que jogar, ganha quem tem menos. Se os dois tiverem o mesmo tanto, é empate.'],
  fonte:'Todos jogaram no São Paulo entre '+TIME.ini+' e '+TIME.fim+'. Quem está em dúvida em alguma ponta da mesa não entra nela. Dados das fichas de jogo.',
  sortear:n=>{for(let t=0;globalThis.VIGIA?.()??1;t++){const x=MDO.mesaB(D,MDO.sorte('treinoB',n,t));if(x)return x}},
  inicio(){s.e=MDO.inicioB(g);s.mao=null;s.log=[];s.fala='Pode começar, freguês. Hoje eu jogo de mão aberta.';s.humor='ri'},
@@ -787,12 +787,13 @@ const domino={id:'domino-de-boteco',arquivos:['domino-de-boteco','fatos-flu'],cl
  },
  zeVez(){if(s.done||s.e.vez!==1)return;const [id,p]=MDO.zeJoga(D,g,s.e);this.faz(1,id,p)},
  tecla(e){const n=+e.key;if(s.e.vez)return;if(n>=1&&n<=9)app.querySelectorAll('.na-mao')[n-1]?.click();else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();this.naPonta(+(e.key==='ArrowRight'))}else if(e.key.toLowerCase()==='n')this.naoTenho()},
+ empate:st=>!!st.e?.dele&&st.e.fim!=null&&st.e.mao.length===st.e.dele.length,
  pontos:()=>Math.max(0,6-s.e.mao.length),quase:()=>s.e.mao.length<=2,letreiro:()=>s.e.mao.length+' x '+s.e.dele.length,
  resultado(){
   const a=s.e.mao.length,b=s.e.dele.length;
   if(s.desistiu)return ['O Seu Zé levou essa','Você saiu com '+plural(a,'pedra','pedras')+' na mão, e ele com '+b+'.'];
   if(s.fechou==='bateu')return s.win?['O Seu Zé paga a rodada!','Você ficou sem pedra, e ele com '+b+'.']:['O Seu Zé bateu primeiro','Ele ficou sem pedra, e você com '+a+'.'];
-  return [s.win?'O Seu Zé paga a rodada!':'O Seu Zé levou essa',(s.fechou==='travou'?'A mesa travou: ninguém tinha o que jogar. ':'Acabaram as jogadas. ')+'Você com '+a+', ele com '+b+(a===b?'. Empate é seu.':'.')]
+  return [s.win?'O Seu Zé paga a rodada!':a===b?'Cada um paga a sua':'O Seu Zé levou essa',(s.fechou==='travou'?'A mesa travou: ninguém tinha o que jogar. ':'Acabaram as jogadas. ')+'Você com '+a+', ele com '+b+(a===b&&s.win?'. Empate é seu.':'.')]
  },
  partilha(){return '🍻 '+(s.win?'Ganhei do Seu Zé':'O Seu Zé ganhou')+', '+s.e.mao.length+' x '+s.e.dele.length+' pedras\n'+s.log.filter(x=>'erp'.includes(x)).map(x=>({e:'🟢',r:'🔴',p:'⚪'}[x])).join('')}
 };
@@ -1322,6 +1323,8 @@ return {
  // A regra inteira aparece até a primeira jogada; depois fica só a chamada.
  regra:()=>'<span class="longa">'+(typeof atual().regra==='function'?atual().regra():atual().regra)+'</span><span class="curta">'+atual().chamada+'</span>',
  // partilha: o resultado em texto. Sem uso desde 23/12/2026, quando o botão de mandar no grupo saiu de todos os jogos.
+ // Terminou igual: nem vitória nem derrota. Cada jogo que pode empatar diz quando foi (empate).
+ empate(i,st){try{return i>=PRIMEIRO&&!st.desistiu&&!!(deAntes(i,st)?.jogo||jogo(i)).empate?.(st)}catch{return false}},
  pontos:()=>atual().pontos(),quase:()=>atual().quase(),letreiro:()=>atual().letreiro(),resultado:()=>atual().resultado(),partilha:()=>atual().partilha(),
  fontes:()=>'<h3>Campo Minado, Gangorra, Dominó, Duvido!, Bastão e Truco</h3><p>Todos os jogadores entraram em campo pelo São Paulo entre '+TIME.ini+' e '+TIME.fim+'. Jogos, gols, anos e títulos vêm das fichas de jogo. Companheiros e técnicos são provados por ficha de jogo: RSSSF Brasil, Arquivo Histórico do São Paulo e súmulas da CBF. Os outros clubes vêm da base histórica do site. Quando há dúvida, o jogador não aparece naquela pergunta. O Seu Zé é um personagem inventado.</p>'+outrasFontes.join('')
 }

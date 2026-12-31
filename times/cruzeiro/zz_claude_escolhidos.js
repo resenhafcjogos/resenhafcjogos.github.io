@@ -65,10 +65,11 @@ const FALA={sim:['A minha é rara, hein. Quero ver.','Essa aqui só quem viu lem
 const pedido=q=>'<span class="es-pedido">'+q.cs.map(brasao).join('')+'<span>'+esc(q.t)+'</span></span>';
 const ladoB=jogo('duelo-lado-b',true,n=>M.duelo(D,n),{nome:'Duelo Lado B',chamada:'Sua resposta contra a do Seu Zé.',
  regra:'Você e o Seu Zé respondem ao mesmo pedido. <b>A resposta menos óbvia leva o ponto.</b> Se confiar na sua, dobre.',
- passos:['São cinco rodadas, todas sobre quem jogou no Cruzeiro de '+TIME.ini+' a '+TIME.fim+'. A carta do Seu Zé já está na mesa, virada.','Ele diz se a dele é rara ou fácil. Fala a verdade em três de cada quatro rodadas.','Depois de ver o nível da sua, escolha: virar valendo 1 ou dobrar valendo 2 para quem ganhar.','Mesmo nível empata e ninguém pontua. Nome errado dá 1 ponto ao Seu Zé. Vence quem somar mais.'],
+ passos:['São cinco rodadas, todas sobre quem jogou no Cruzeiro de '+TIME.ini+' a '+TIME.fim+'. A carta do Seu Zé já está na mesa, virada.','Ele diz se a dele é rara ou fácil. Fala a verdade em três de cada quatro rodadas.','Depois de ver o nível da sua, escolha: virar valendo 1 ou dobrar valendo 2 para quem ganhar.','Mesmo nível empata e ninguém pontua. Nome errado dá 1 ponto ao Seu Zé. Vence quem somar mais; somas iguais, empate.'],
  teclado:'No teclado: digite três letras, setas para escolher, Enter para confirmar. V vira, D dobra.',
  fonte:'A raridade sai da base: é mais óbvio quem tem mais jogos, gols e títulos pelo Cruzeiro. Quem está em dúvida na base não vale ponto nem conta como erro.',
  inicio(){Object.assign(s,{r:0,fase:'pensa',h:[],i:null})},depois(){if(s.fase==='pensa')focar()},
+ empate:st=>st.h?.length===5&&!st.h.reduce((a,h)=>a+h.g,0),
  soma(){return s.h.reduce((a,h)=>(a[h.g>0?0:1]+=Math.abs(h.g),a),[0,0])},
  palpite(i){
   if(s.done||s.fase!=='pensa')return;const j=M.julga(g.q[s.r],i);
@@ -91,7 +92,7 @@ const ladoB=jogo('duelo-lado-b',true,n=>M.duelo(D,n),{nome:'Duelo Lado B',chamad
  },
  tecla(e){const t=e.key.toLowerCase();if(s.fase==='decide'&&t==='v')this.virar();else if(s.fase==='decide'&&t==='d')this.dobrar();else if(s.fase==='mostra'&&t==='enter'&&!/^(BUTTON|A)$/.test(document.activeElement?.tagName)){e.preventDefault();this.seguir()}},
  pontos(){return this.soma()[0]},quase(){const [a,b]=this.soma();return !s.desistiu&&b-a<2},letreiro(){return this.soma().join(' x ')},
- resultado(){const [a,b]=this.soma();return [s.desistiu?'Partida encerrada.':a>b?'O Seu Zé pagou o café.':a===b?'Empate. O Seu Zé diz que ganhou.':'Deu Seu Zé.','Você '+a+', Seu Zé '+b+'.']},
+ resultado(){const [a,b]=this.soma();return [s.desistiu?'Partida encerrada.':a>b?'O Seu Zé pagou o café.':a===b?'Cada um paga o seu café.':'Deu Seu Zé.','Você '+a+', Seu Zé '+b+'.']},
  partilha(){const [a,b]=this.soma();return 'Eu '+a+' x '+b+' Seu Zé\n'+s.h.map(h=>h.g>1?'🔥':h.g>0?'✅':h.g<0?'❌':'➖').join('')}
 });
 
@@ -146,10 +147,11 @@ const META=30,posicao=jogo('vale-a-posicao',false,n=>M.lista(D,n,0),{nome:'Vale 
 const valeDez=k=>s.inv?10-k:k+1;
 const dueloDez=jogo('duelo-dos-dez',false,n=>M.lista(D,n,2),{nome:'Duelo dos Dez',chamada:'Um nome você, um nome o Seu Zé.',
  regra:'Um nome de cada vez. <b>O 1º da lista vale 10, o 10º vale 1</b>, e quem errar três vezes para. Vence quem somar mais.',
- passos:['A lista é sempre do Cruzeiro, de '+TIME.ini+' a '+TIME.fim+'. Você começa, depois é a vez do Seu Zé, e assim por diante.','Quanto mais alto na lista, mais vale: o 1º dá 10 pontos, o 2º dá 9, até o 10º, que dá 1.','Errar ou passar gasta uma das três chances. Quem gastar as três para, e o outro segue sozinho.','O Seu Zé também lembra mais dos primeiros: diga logo os do alto, antes dele. Vence quem somar mais.'],fonte:DEZ_FONTE,
+ passos:['A lista é sempre do Cruzeiro, de '+TIME.ini+' a '+TIME.fim+'. Você começa, depois é a vez do Seu Zé, e assim por diante.','Quanto mais alto na lista, mais vale: o 1º dá 10 pontos, o 2º dá 9, até o 10º, que dá 1.','Errar ou passar gasta uma das três chances. Quem gastar as três para, e o outro segue sozinho.','O Seu Zé também lembra mais dos primeiros: diga logo os do alto, antes dele. Vence quem somar mais; somas iguais, empate.'],fonte:DEZ_FONTE,
  // dono: 0 você, 1 o Seu Zé. lance: quantas vezes ele já falou; recarregar a página repete a mesma fala dele, nunca uma a mais.
  inicio(){Object.assign(s,{f:Array(10).fill(null),dono:Array(10).fill(null),fora:[],passou:0,inv:1,errosZe:0,vez:0,lance:0,diz:'Pode começar, freguês.'})},
  depois(){if(s.vez)this.ze();else focar()},
+ empate:st=>!!st.dono&&!st.dono.reduce((a,x,k)=>x==null?a:a+(x?-1:1)*(st.inv?10-k:k+1),0),
  soma:q=>s.dono.reduce((a,x,k)=>a+(x===q?valeDez(k):0),0),errei:()=>s.fora.length+s.passou,
  passar(){if(s.done||s.vez)return;s.passou++;this.troca(0)},
  palpite(i){if(s.done||s.vez)return;const k=ve(i);if(k==null)return;if(k<0){s.fora.push(i);toast(foraLista(i),'erro')}else{s.f[k]=i;s.dono[k]=0;toast(G(i)[1]+': '+(k+1)+'º, +'+valeDez(k))}this.troca(0)},
@@ -235,12 +237,13 @@ const termometro=jogo('termometro',true,n=>M.termometro(D,n),{nome:'Termômetro'
 // ---------- 53. Quente contra o Zé: este começa com um nome medido
 const LANCES=16,contraZe=jogo('quente-contra-o-ze',true,n=>M.contra(D,n),{nome:'Quente contra o Zé',chamada:'Os dois veem tudo. Quem acha primeiro?',
  regra:'Um palpite você, um palpite o Seu Zé. <b>Os dois veem todas as temperaturas</b>, então cada nome seu também ajuda ele.',
- passos:['Há um jogador escondido. Cada nome dito marca de 0 a 99 o quanto se parece com ele.',COMO,'Você começa. O Seu Zé usa as mesmas temperaturas, mas faz a conta de cabeça e às vezes se engana.','Vence quem disser o escondido. Depois de oito palpites de cada um, ninguém leva.'],fonte:ESCONDIDO,
+ passos:['Há um jogador escondido. Cada nome dito marca de 0 a 99 o quanto se parece com ele.',COMO,'Você começa. O Seu Zé usa as mesmas temperaturas, mas faz a conta de cabeça e às vezes se engana.','Vence quem disser o escondido. Depois de oito palpites de cada um, é empate.'],fonte:ESCONDIDO,
  // p: [jogador, calor, quem disse: 0 você, 1 o Seu Zé, 2 a saída]. lance par é a sua vez.
  inicio(){Object.assign(s,{fila:filaQuente(),lance:0});s.p=[[g.ini,valor(g.ini),2]]},depois(){if(s.lance%2)this.ze();else focar()},
  joga(i,q){const c=valor(i);s.p.push([i,c,q]);s.lance++;if(c===100)return terminar(!q);if(s.lance===LANCES)return terminar(false);jogada();if(!q)toast(s.fila?FAIXA[nivel(c)]+': '+numero(c):M.faixa(c)+': '+c)},
  palpite(i){if(s.done||s.lance%2||repete(i))return;this.joga(i,0)},
  ze(){clearTimeout(this.pensa);this.pensa=espera(()=>{if(s.done||!(s.lance%2))return;this.joga(M.palpiteZe(D,g.x,cruas(),g.n),1)},1300,true)},
+ empate:st=>st.lance===LANCES&&st.p.at(-1)[1]!==100,
  quem:x=>['Você','Seu Zé','Saída'][x[2]],
  tela(){
   if(s.done)return ['',chao(fimQuente(this.quem))];const u=s.p.at(-1),z=s.lance%2;

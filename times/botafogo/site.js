@@ -100,7 +100,7 @@ const SO_RESULTADO=new Set('carreira companheiros gangorra domino-de-boteco duvi
 function placarDoCartao(i,st){
  // Escalação: acertos sobre o total, na cor do resultado. Vale no dia e no treino.
  if(i===1){const n=st.vagas||11;return '<span class="pontos" role="img" aria-label="'+(st.win?'Ganhou':'Perdeu')+', '+st.points+' de '+n+'">'+placa(st.points+'/'+n,st.win?'ganhou':'perdeu')+'</span>'}
- if(SO_RESULTADO.has(i)||i===5&&novoEm(5,st))return '<span class="pontos">'+placa(st.win?'Ganhou':'Perdeu',st.win?'ganhou':'perdeu')+'</span>';
+ if(SO_RESULTADO.has(i)||i===5&&novoEm(5,st))return '<span class="pontos">'+(st.win||!(st.empate||Novos.empate(i,st))?placa(st.win?'Ganhou':'Perdeu',st.win?'ganhou':'perdeu'):placa('Empate','empatou'))+'</span>';
  return '<span class="pontos" role="img" aria-label="'+fmt(st.points)+deQuanto(i,st)+'">'+placa(fmt(st.points))+deQuanto(i,st)+'</span>'
 }
 // A entrada: um cartão por jogo, sempre no mesmo lugar, em grupos. No alto, quanto falta em cada grupo e o que ficou pela metade.
@@ -130,7 +130,7 @@ function irAoSetor(n){const h=$('#nome-setor-'+n);h.scrollIntoView({behavior:mat
 function stats(){
  let hist=get('hist')||{},vals=Object.values(hist),wins=vals.filter(x=>x.win).length,streak=0;
  let days=new Set(Object.keys(hist).filter(a=>hist[a].win).map(a=>Date.parse(a.split('.')[0])/86400000));let day=dayNum();if(!days.has(day))day--;while(days.has(day--))streak++;
- app.innerHTML='<section class="panel"><h1>Estatísticas</h1><p>Só os desafios do dia'+(NO_SITE?' do '+TIME.curto:'')+', neste navegador.</p><div class="stats">'+[[vals.length,'Concluídos'],[wins,'Vitórias'],[streak,'Dias seguidos com vitória']].map(([n,l])=>'<div><strong>'+n+'</strong>'+l+'</div>').join('')+'</div>'+(isHB?'':'<p>O desafio do dia usa a <a href="?base=historica#estatisticas">base histórica</a>. Os números acima são de antes dessa mudança.</p>')+'<div'+(isHB?'':' hidden')+'><h2>Hoje</h2><div class="hoje">'+DO_DIA.map(i=>[games[i],i]).map(([[n],i])=>'<a class="row" href="#'+slugs[i]+'/dia"><b>'+logo(i)+n+'</b><span>'+(daily(i)?.done?(daily(i).win?'Vitória':'Encerrado'):daily(i)?'Em andamento':'Jogar')+'</span></a>').join('')+'</div></div></section>'
+ app.innerHTML='<section class="panel"><h1>Estatísticas</h1><p>Só os desafios do dia'+(NO_SITE?' do '+TIME.curto:'')+', neste navegador.</p><div class="stats">'+[[vals.length,'Concluídos'],[wins,'Vitórias'],[streak,'Dias seguidos com vitória']].map(([n,l])=>'<div><strong>'+n+'</strong>'+l+'</div>').join('')+'</div>'+(isHB?'':'<p>O desafio do dia usa a <a href="?base=historica#estatisticas">base histórica</a>. Os números acima são de antes dessa mudança.</p>')+'<div'+(isHB?'':' hidden')+'><h2>Hoje</h2><div class="hoje">'+DO_DIA.map(i=>[games[i],i]).map(([[n],i])=>'<a class="row" href="#'+slugs[i]+'/dia"><b>'+logo(i)+n+'</b><span>'+(daily(i)?.done?(daily(i).win?'Vitória':daily(i).empate||Novos.empate(i,daily(i))?'Empate':'Encerrado'):daily(i)?'Em andamento':'Jogar')+'</span></a>').join('')+'</div></div></section>'
 }
 function elAcervo(){
  app.innerHTML='<section class="panel"><h1>Acervo</h1>'+switchSource()+'<p>'+fmt(players.length)+' jogadores em 40 clubes. Elencos de referência de 2026, com as divisões de 2027 do Elencando. As passagens históricas ficam na ficha de cada jogador.</p><div class="filters"><input id="find" placeholder="Buscar jogador ou apelido" type="search" aria-label="Buscar jogador" oninput="filterDB()"><select id="club" aria-label="Clube" onchange="filterDB()"><option value="">Todos os clubes</option>'+pool.slice().sort((a,b)=>clubs[a].localeCompare(clubs[b],'pt-BR')).map(c=>'<option value="'+c+'">'+clubs[c]+'</option>').join('')+'</select><select id="season" aria-label="Divisão de 2027" onchange="filterDB()"><option value="">Séries A e B</option><option value="A">Série A</option><option value="B">Série B</option></select></div><div id="db"></div><p><button class="text" onclick="info()">Consultar dados e fontes</button></p></section>';seletorClubes('club');filterDB()
@@ -207,6 +207,8 @@ const viradaDoDia=()=>k>=0&&mode==='dia'&&!key.startsWith(dateKey());
 const avisoNovoDia=()=>viradaDoDia()?'<div class="novo-dia" role="status"><span><b>Saiu o desafio novo.</b> '+(s.done?'Este resultado vale':'Pode terminar este: ele vale')+' para '+dateTitle(dataDaPartida()).replace(/ de \d+$/,'')+'.</span><button class="light" onclick="route()">Jogar o de hoje</button></div>':'';
 function finish(win){
  if(s.done)return;
+ // No 1x1 contra o rival quem decide é o Contra. No que ainda é contra o Seu Zé, a vitória não muda no meio do desafio.
+ if(nv&&!duelo?.contra&&!(duelo&&win)&&Novos.empate(k,s)){s.empate=1;win=false}
  s.done=true;s.win=win;s.points=nv?Novos.pontos():k>=5?placarNovo():[2,4].includes(k)?(win?units[k]-s.tries.length:0):nfilled();save();
  if(mode==='dia'&&contaNoDia()){let hist=get('hist')||{};if(!hist[key]){hist[key]={win,points:s.points,...(s.ajuda?{ajuda:1}:{})};set('hist',hist)}}
  render();verResultado();carimboDoFim();if(duelo)Duelo.fim();else if(typeof Conta!=='undefined')Conta.fimDeJogo()
